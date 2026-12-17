@@ -1,0 +1,1000 @@
+﻿<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<title>Mewgenics — Трекер v5</title>
+<style>
+  :root {
+    --bg: #14181f; --side: #1b222c; --card: #222b38; --row: #293444;
+    --acc: #66c0f4; --grn: #4c9e45; --red: #b83b3b; --yel: #e5c07b;
+    --txt: #e5e9f0; --mut: #8f98a0; --brd: #323e4f;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+  body { background: var(--bg); color: var(--txt); display: flex; min-height: 100vh; font-size: 13px; }
+  button, input, select { font-family: inherit; color: inherit; }
+  .sidebar { width: 112px; background: var(--side); border-right: 1px solid var(--brd); padding: 10px 8px; display: flex; flex-direction: column; align-items: center; gap: 8px; flex-shrink: 0; }
+  .btn-s { width: 100%; padding: 6px 8px; border: none; border-radius: 5px; font-weight: 600; font-size: 11px; cursor: pointer; background: var(--grn); color: #fff; }
+  .btn-s.sec { background: var(--card); border: 1px solid var(--brd); color: var(--txt); }
+  .btn-s.dng { background: rgba(184,59,59,0.22); border: 1px solid var(--red); color: #ff8a8a; }
+  .btn-s:hover { filter: brightness(1.15); }
+  .status { font-size: 10px; color: var(--mut); text-align: center; min-height: 13px; }
+  .div { width: 100%; height: 1px; background: var(--brd); margin: 2px 0; }
+  .r-list { display: flex; flex-direction: column; gap: 6px; width: 100%; align-items: center; }
+  .r-item { display: flex; align-items: center; gap: 4px; width: 100%; justify-content: center; }
+  .r-tab { width: 44px; height: 40px; background: var(--card); border: 1px solid var(--brd); border-radius: 7px; color: var(--mut); font-size: 16px; font-weight: 700; cursor: pointer; }
+  .r-tab.act { background: var(--acc); border-color: var(--acc); color: #101822; box-shadow: 0 0 10px rgba(102,192,244,0.35); }
+  .r-del { width: 20px; height: 20px; background: transparent; border: none; color: var(--mut); cursor: pointer; font-size: 14px; border-radius: 4px; }
+  .r-del:hover { background: rgba(184,59,59,0.25); color: #ff7b7b; }
+  .btn-add-r { width: 44px; height: 32px; background: var(--card); border: 1px dashed var(--brd); border-radius: 7px; color: var(--acc); font-size: 18px; font-weight: 700; cursor: pointer; margin-right: 24px; }
+  .workspace { flex: 1; display: flex; flex-wrap: wrap; gap: 16px; padding: 14px 16px; align-items: flex-start; }
+  .col-left { flex: 1 1 340px; max-width: 440px; }
+  .col-right { flex: 1 1 420px; max-width: 680px; background: var(--side); border: 1px solid var(--brd); border-radius: 8px; padding: 12px; }
+  .hdr { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; gap: 8px; }
+  .title { font-size: 18px; font-weight: 700; color: var(--acc); }
+  .sub { font-size: 11px; color: var(--mut); }
+  .st-tbl { width: 100%; border-collapse: separate; border-spacing: 0 4px; margin-bottom: 14px; }
+  .st-tbl tr { background: var(--card); }
+  .st-tbl td { padding: 6px 10px; border-top: 1px solid var(--brd); border-bottom: 1px solid var(--brd); }
+  .st-tbl td:first-child { border-left: 1px solid var(--brd); border-radius: 5px 0 0 5px; }
+  .st-tbl td:last-child { border-right: 1px solid var(--brd); border-radius: 0 5px 5px 0; text-align: right; }
+  .st-wrap { display: flex; align-items: center; gap: 7px; font-weight: 500; }
+  .ico { width: 16px; height: 16px; flex-shrink: 0; }
+  .badge-max { display: inline-block; padding: 2px 7px; border-radius: 4px; font-weight: 700; font-size: 12px; background: var(--row); }
+  .cnt-max { font-size: 11px; color: var(--mut); margin-left: 6px; }
+  .ac-box { position: relative; display: flex; align-items: center; background: var(--card); border: 1px solid var(--brd); border-radius: 6px; margin-bottom: 8px; }
+  .ac-ghost { position: absolute; left: 10px; color: #5c6878; pointer-events: none; white-space: pre; font-size: 13px; }
+  .ac-inp { width: 100%; background: transparent; border: none; padding: 7px 10px; font-size: 13px; outline: none; position: relative; z-index: 2; }
+  .c-list { display: flex; flex-direction: column; gap: 5px; }
+  .c-row { display: flex; align-items: center; background: var(--card); border: 1px solid var(--brd); border-radius: 5px; padding: 5px 8px; gap: 6px; }
+  .c-row.dead { background: rgba(184, 59, 59, 0.22); border-color: rgba(214, 69, 69, 0.55); }
+  .c-num { color: var(--mut); font-weight: 600; width: 22px; }
+  .c-code { font-family: monospace; font-size: 11px; color: var(--mut); background: var(--bg); padding: 1px 4px; border-radius: 3px; }
+  .c-name { flex: 1; font-weight: 600; cursor: pointer; }
+  .c-name:hover { color: var(--acc); text-decoration: underline; }
+  .tag { font-size: 10px; padding: 1px 5px; border-radius: 3px; background: var(--row); color: var(--mut); }
+  .tag.warn { background: rgba(229,192,123,0.18); color: var(--yel); border: 1px solid rgba(229,192,123,0.4); }
+  .tag.dead-t { background: rgba(184,59,59,0.35); color: #ff9c9c; border: 1px solid var(--red); }
+  .c-del { background: transparent; border: 1px solid transparent; color: var(--mut); border-radius: 4px; padding: 1px 6px; cursor: pointer; font-weight: 700; }
+  .c-del.conf { background: var(--red); color: #fff; border-color: #ff8a8a; }
+  .tabs { display: flex; gap: 5px; margin-bottom: 12px; border-bottom: 1px solid var(--brd); padding-bottom: 8px; flex-wrap: wrap; }
+  .tab-b { padding: 5px 10px; background: var(--card); border: 1px solid var(--brd); border-radius: 5px; cursor: pointer; font-weight: 600; font-size: 12px; color: var(--mut); }
+  .tab-b.act { background: var(--acc); color: #101822; border-color: var(--acc); }
+  .box { background: var(--card); border: 1px solid var(--brd); border-radius: 6px; padding: 10px; margin-bottom: 10px; }
+  .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 8px; }
+  .lbl { display: block; font-size: 11px; color: var(--mut); margin-bottom: 3px; }
+  .inp, .sel { width: 100%; background: var(--bg); border: 1px solid var(--brd); border-radius: 4px; padding: 5px 7px; font-size: 12px; outline: none; }
+  .inp:focus, .sel:focus { border-color: var(--acc); }
+  .st-inputs { display: grid; grid-template-columns: repeat(7, 1fr); gap: 4px; margin-bottom: 8px; }
+  .st-in-cell { background: var(--bg); border: 1px solid var(--brd); border-radius: 4px; padding: 4px 2px; text-align: center; }
+  .st-in-cell input { width: 100%; background: transparent; border: none; text-align: center; font-weight: 700; font-size: 13px; outline: none; margin-top: 2px; }
+  .chips { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 4px; margin-bottom: 8px; }
+  .chip { font-size: 11px; padding: 2px 7px; border-radius: 10px; background: var(--bg); border: 1px solid var(--brd); cursor: pointer; user-select: none; }
+  .chip.on { background: rgba(102,192,244,0.2); border-color: var(--acc); color: var(--acc); }
+  .chip.dis.on { background: rgba(184,59,59,0.25); border-color: var(--red); color: #ff8a8a; }
+  .pair-card { background: var(--bg); border: 1px solid var(--brd); border-radius: 5px; padding: 7px 9px; margin-top: 6px; }
+  .pair-top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 5px; font-weight: 600; }
+  .mini-stats { display: flex; gap: 5px; flex-wrap: wrap; }
+  .ms-pill { display: inline-flex; align-items: center; gap: 3px; padding: 2px 5px; border-radius: 4px; font-size: 11px; font-weight: 700; background: var(--card); }
+  .ms-pill svg { width: 12px; height: 12px; }
+  .tree-wrap { position: relative; overflow: auto; background: var(--bg); border: 1px solid var(--brd); border-radius: 6px; min-height: 280px; max-height: 520px; }
+  .tree-node { position: absolute; width: 126px; padding: 5px 6px; border-radius: 6px; background: var(--card); border: 2px solid var(--brd); text-align: center; cursor: pointer; z-index: 2; transition: transform 0.1s, box-shadow 0.1s; user-select: none; }
+  .tree-node:hover { transform: translateY(-2px); z-index: 5; }
+  .tree-node.m { border-color: #4aa3df; }
+  .tree-node.f { border-color: #e07a9f; }
+  .tree-node.u { border-color: #b48ead; }
+  .tree-node.focus.m { border-color: #00e5ff; background: rgba(0, 229, 255, 0.16); box-shadow: 0 0 14px rgba(0, 229, 255, 0.45); }
+  .tree-node.focus.f { border-color: #ff4da6; background: rgba(255, 77, 166, 0.18); box-shadow: 0 0 14px rgba(255, 77, 166, 0.45); }
+  .tree-node.focus.u { border-color: #e066ff; background: rgba(224, 102, 255, 0.18); box-shadow: 0 0 14px rgba(224, 102, 255, 0.45); }
+  .tree-node.dead-n { opacity: 0.72; }
+  .tree-tip { position: fixed; pointer-events: none; background: #0f1319; border: 1px solid var(--acc); color: var(--txt); padding: 4px 8px; border-radius: 4px; font-size: 11px; z-index: 99; display: none; box-shadow: 0 4px 12px rgba(0,0,0,0.6); }
+  .tree-line { pointer-events: none; fill: none; stroke: #46556b; stroke-width: 2; cursor: pointer; transition: stroke 0.12s, stroke-width 0.12s; }
+  .tree-line-hit { fill: none; stroke: transparent; stroke-width: 12; cursor: pointer; }
+  .tree-line.hi { stroke: #ffd166; stroke-width: 3.5; filter: drop-shadow(0 0 4px #ffd166); }
+</style>
+</head>
+<body>
+  <aside class="sidebar">
+    <button class="btn-s" id="saveBtn">Сохранить</button>
+    <div class="status" id="saveStatus">Автосохранение</div>
+    <button class="btn-s sec" id="expBtn">Скачать копию</button>
+    <button class="btn-s sec" id="impBtn">Загрузить копию</button>
+    <input type="file" id="impFile" accept=".json" style="display:none">
+    <div class="div"></div>
+    <div class="r-list" id="roomList"></div>
+    <button class="btn-add-r" id="addRoomBtn" title="Добавить комнату">+</button>
+  </aside>
+  <div class="workspace">
+    <main class="col-left" id="leftArea"></main>
+    <section class="col-right" id="rightArea"></section>
+  </div>
+  <div class="tree-tip" id="treeTip"></div>
+<script>
+(function() {
+  const SVG_NS = 'http://w3.org';
+  const STATS = [
+    { k: 'str', l: 'Сила', c: '#e06c75', p: 'M14.5 2L22 9.5l-2.1 2.1-1.4-1.4-8.8 8.8 1.4 1.4L9 22.5 5.5 19 2 22.5.5 21 4 17.5.5 14l2.1-2.1 1.4 1.4 8.8-8.8-1.4-1.4L14.5 2z' },
+    { k: 'rng', l: 'Дальность', c: '#e5c07b', p: 'M12 4a8 8 0 1 0 0 16 8 8 0 0 0 0-16zm0 2a6 6 0 1 1 0 12 6 6 0 0 1 0-12zm0 3a3 3 0 1 0 0 6 3 3 0 0 0 0-6z' },
+    { k: 'hp',  l: 'ХП', c: '#e05252', p: 'M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z' },
+    { k: 'int', l: 'Интеллект', c: '#61afef', p: 'M12 3a6 6 0 0 0-6 6c0 2.2 1.2 4.1 3 5.2V17a1 1 0 0 0 1 1h4a1 1 0 0 0 1-1v-2.8c1.8-1.1 3-3 3-5.2a6 6 0 0 0-6-6zm-2 17h4v2h-4v-2z' },
+    { k: 'spd', l: 'Скорость', c: '#56b6c2', p: 'M13 2L3 14h7v8l11-12h-8V2z' },
+    { k: 'cha', l: 'Харизма', c: '#c678dd', p: 'M12 2l2.9 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l7.1-1.01L12 2z' },
+    { k: 'lck', l: 'Удача', c: '#98c379', p: 'M12 11a4 4 0 1 0-4-4c0 1.5.8 2.8 2 3.5-.7-1.2-2-2-3.5-2a4 4 0 1 0 0 8c1.5 0 2.8-.8 3.5-2-.7 1.2-2 2-2 3.5a4 4 0 1 0 8 0c0-1.5-.8-2.8-2-3.5.7 1.2 2 2 3.5 2a4 4 0 1 0 0-8c-1.5 0-2.8.8-3.5 2 .7-1.2 2-2 2-3.5a4 4 0 0 0-4 4z' }
+  ];
+
+  const DEFAULT_TRAITS = JSON.parse(decodeURIComponent('%5B%7B%22id%22%3A%22d_acid_reflux%22%2C%22type%22%3A%22dis%22%2C%22name%22%3A%22%D0%9A%D0%B8%D1%81%D0%BB%D0%BE%D1%82%D0%BD%D1%8B%D0%B9%20%D1%80%D0%B5%D1%84%D0%BB%D1%8E%D0%BA%D1%81%22%2C%22desc%22%3A%22%D0%91%D0%B0%D0%B7%D0%BE%D0%B2%D0%B0%D1%8F%20%D0%B0%D1%82%D0%B0%D0%BA%D0%B0%20%D1%81%D1%82%D0%B0%D0%BD%D0%BE%D0%B2%D0%B8%D1%82%D1%81%D1%8F%20%D0%BD%D0%B0%D0%B2%D0%B5%D1%81%D0%BD%D0%BE%D0%B9%20%D0%BF%D0%BE%20%D0%BE%D0%B1%D0%BB%D0%B0%D1%81%D1%82%D0%B8%2C%20%D0%BD%D0%BE%20%D0%BD%D0%B0%D0%BD%D0%BE%D1%81%D0%B8%D1%82%202%20%D1%83%D1%80%D0%BE%D0%BD%D0%B0%20%D0%B2%D0%B0%D0%BC.%22%7D%2C%7B%22id%22%3A%22d_asr_fight%22%2C%22type%22%3A%22dis%22%2C%22name%22%3A%22%D0%9E%D1%81%D1%82%D1%80%D0%B0%D1%8F%20%D1%80%D0%B5%D0%B0%D0%BA%D1%86%D0%B8%D1%8F%3A%20%D0%91%D0%B5%D0%B9%22%2C%22desc%22%3A%22-2%20%D0%A1%D0%BA%D0%BE%D1%80%D0%BE%D1%81%D1%82%D1%8C.%20%2B6%20%D0%A1%D0%B8%D0%BB%D0%B0%2C%20%D0%BA%D0%BE%D0%B3%D0%B4%D0%B0%20%D1%83%20%D0%B2%D0%B0%D1%81%205%20%D0%B8%D0%BB%D0%B8%20%D0%BC%D0%B5%D0%BD%D1%8C%D1%88%D0%B5%20%D0%A5%D0%9F.%22%7D%2C%7B%22id%22%3A%22d_asr_flight%22%2C%22type%22%3A%22dis%22%2C%22name%22%3A%22%D0%9E%D1%81%D1%82%D1%80%D0%B0%D1%8F%20%D1%80%D0%B5%D0%B0%D0%BA%D1%86%D0%B8%D1%8F%3A%20%D0%91%D0%B5%D0%B3%D0%B8%22%2C%22desc%22%3A%22-2%20%D0%A1%D0%B8%D0%BB%D0%B0.%20%2B6%20%D0%A1%D0%BA%D0%BE%D1%80%D0%BE%D1%81%D1%82%D1%8C%2C%20%D0%BA%D0%BE%D0%B3%D0%B4%D0%B0%20%D1%83%20%D0%B2%D0%B0%D1%81%205%20%D0%B8%D0%BB%D0%B8%20%D0%BC%D0%B5%D0%BD%D1%8C%D1%88%D0%B5%20%D0%A5%D0%9F.%22%7D%2C%7B%22id%22%3A%22d_addict%22%2C%22type%22%3A%22dis%22%2C%22name%22%3A%22%D0%97%D0%B0%D0%B2%D0%B8%D1%81%D0%B8%D0%BC%D0%BE%D1%81%D1%82%D1%8C%22%2C%22desc%22%3A%22%D0%A1%D1%82%D0%B0%D1%80%D1%82%20%D0%B1%D0%BE%D1%8F%20%D1%81%D0%BE%20%D0%92%D1%81%D0%B5%D0%BC%D0%B8%20%D1%81%D1%82%D0%B0%D1%82%D0%B0%D0%BC%D0%B8%20-2.%20%2B3%20%D0%BA%D0%BE%20%D0%B2%D1%81%D0%B5%D0%BC%20%D1%81%D1%82%D0%B0%D1%82%D0%B0%D0%BC%20%D0%BF%D1%80%D0%B8%20%D0%BF%D0%BE%D0%B5%D0%B4%D0%B0%D0%BD%D0%B8%D0%B8%20%D0%BF%D0%B8%D0%BB%D1%8E%D0%BB%D0%B8.%2050%25%20%D1%88%D0%B0%D0%BD%D1%81%20%D0%BD%D0%B0%D0%B9%D1%82%D0%B8%20%D0%BF%D0%B8%D0%BB%D1%8E%D0%BB%D1%8E%20%D0%B2%20%D0%BA%D0%BE%D0%BD%D1%86%D0%B5%20%D0%B1%D0%BE%D1%8F.%22%7D%2C%7B%22id%22%3A%22d_adhd%22%2C%22type%22%3A%22dis%22%2C%22name%22%3A%22%D0%A1%D0%94%D0%92%D0%93%22%2C%22desc%22%3A%22%2B2%20%D0%A1%D0%BA%D0%BE%D1%80%D0%BE%D1%81%D1%82%D1%8C%2C%20%2B1%20%D0%98%D0%BD%D1%82%D0%B5%D0%BB%D0%BB%D0%B5%D0%BA%D1%82.%20%D0%A3%20%D0%B2%D0%B0%D1%81%205%20%D1%81%D0%B5%D0%BA%D1%83%D0%BD%D0%B4%20%D0%BD%D0%B0%20%D1%85%D0%BE%D0%B4%2C%20%D0%B8%D0%BD%D0%B0%D1%87%D0%B5%20%D0%BA%D0%BE%D1%82%20%D0%B4%D0%B5%D0%B9%D1%81%D1%82%D0%B2%D1%83%D0%B5%D1%82%20%D1%81%D0%B0%D0%BC.%22%7D%2C%7B%22id%22%3A%22d_albinism%22%2C%22type%22%3A%22dis%22%2C%22name%22%3A%22%D0%90%D0%BB%D1%8C%D0%B1%D0%B8%D0%BD%D0%B8%D0%B7%D0%BC%22%2C%22desc%22%3A%22%D0%9F%D0%BE%D0%BB%D1%83%D1%87%D0%B0%D0%B5%D0%BC%D1%8B%D0%B9%20%D1%83%D1%80%D0%BE%D0%BD%20%D0%BE%D1%82%20%D0%BE%D0%B3%D0%BD%D1%8F%20%D0%BD%D0%B0%D0%BA%D0%BB%D0%B0%D0%B4%D1%8B%D0%B2%D0%B0%D0%B5%D1%82%20%2B3%20%D0%93%D0%BE%D1%80%D0%B5%D0%BD%D0%B8%D1%8F.%20%D0%91%D0%B0%D0%B7%D0%BE%D0%B2%D0%B0%D1%8F%20%D0%B0%D1%82%D0%B0%D0%BA%D0%B0%20%D0%B8%D0%BC%D0%B5%D0%B5%D1%82%2025%25%20%D1%88%D0%B0%D0%BD%D1%81%20%D0%BD%D0%B0%D0%BB%D0%BE%D0%B6%D0%B8%D1%82%D1%8C%20%D0%A1%D1%82%D1%80%D0%B0%D1%85.%22%7D%2C%7B%22id%22%3A%22d_anemia%22%2C%22type%22%3A%22dis%22%2C%22name%22%3A%22%D0%90%D0%BD%D0%B5%D0%BC%D0%B8%D1%8F%22%2C%22desc%22%3A%22%D0%9F%D1%80%D0%B8%20%D0%BF%D0%BE%D0%BB%D1%83%D1%87%D0%B5%D0%BD%D0%B8%D0%B8%20%D1%83%D1%80%D0%BE%D0%BD%D0%B0%2010%25%20%D1%88%D0%B0%D0%BD%D1%81%20%D0%BF%D0%BE%D0%BB%D1%83%D1%87%D0%B8%D1%82%D1%8C%20%D0%9A%D1%80%D0%BE%D0%B2%D0%BE%D1%82%D0%B5%D1%87%D0%B5%D0%BD%D0%B8%D0%B5%201.%20%2B2%20%D0%97%D0%B0%D1%80%D1%8F%D0%B4%D0%B0%20%D0%B7%D0%B0%20%D0%BA%D0%B0%D0%B6%D0%B4%D1%8B%D0%B9%20%D1%83%D1%80%D0%BE%D0%BD%20%D0%BE%D1%82%20%D0%BA%D1%80%D0%BE%D0%B2%D0%BE%D1%82%D0%B5%D1%87%D0%B5%D0%BD%D0%B8%D1%8F.%22%7D%2C%7B%22id%22%3A%22d_anxiety%22%2C%22type%22%3A%22dis%22%2C%22name%22%3A%22%D0%A2%D1%80%D0%B5%D0%B2%D0%BE%D0%B6%D0%BD%D0%BE%D1%81%D1%82%D1%8C%22%2C%22desc%22%3A%22%2B10%25%20%D1%88%D0%B0%D0%BD%D1%81%20%D1%83%D0%BA%D0%BB%D0%BE%D0%BD%D0%B5%D0%BD%D0%B8%D1%8F.%20%D0%9F%D1%80%D0%B8%20%D0%BF%D0%BE%D0%BB%D1%83%D1%87%D0%B5%D0%BD%D0%B8%D0%B8%20%D1%83%D1%80%D0%BE%D0%BD%D0%B0%20%D0%B2%D1%8B%20%D1%83%D0%B1%D0%B5%D0%B3%D0%B0%D0%B5%D1%82%D0%B5%20%D0%BE%D1%82%20%D0%B8%D1%81%D1%82%D0%BE%D1%87%D0%BD%D0%B8%D0%BA%D0%B0.%22%7D%2C%7B%22id%22%3A%22d_autism%22%2C%22type%22%3A%22dis%22%2C%22name%22%3A%22%D0%90%D1%83%D1%82%D0%B8%D0%B7%D0%BC%22%2C%22desc%22%3A%22%2B2%20%D0%98%D0%BD%D1%82%D0%B5%D0%BB%D0%BB%D0%B5%D0%BA%D1%82%2C%20-2%20%D0%A5%D0%B0%D1%80%D0%B8%D0%B7%D0%BC%D0%B0.%20%D0%92%D1%80%D0%BE%D0%B6%D0%B4%D1%91%D0%BD%D0%BD%D1%8B%D0%B5%20%D1%81%D0%BF%D0%BE%D1%81%D0%BE%D0%B1%D0%BD%D0%BE%D1%81%D1%82%D0%B8%20%D1%81%D1%82%D0%BE%D1%8F%D1%82%20%D0%BD%D0%B0%202%20%D0%BC%D0%B0%D0%BD%D1%8B%20%D0%BC%D0%B5%D0%BD%D1%8C%D1%88%D0%B5%2C%20%D0%BE%D1%81%D1%82%D0%B0%D0%BB%D1%8C%D0%BD%D1%8B%D0%B5%20%D0%B7%D0%B0%D0%BA%D0%BB%D0%B8%D0%BD%D0%B0%D0%BD%D0%B8%D1%8F%20%D0%BD%D0%B0%201%20%D0%B4%D0%BE%D1%80%D0%BE%D0%B6%D0%B5.%22%7D%2C%7B%22id%22%3A%22d_bad_gas%22%2C%22type%22%3A%22dis%22%2C%22name%22%3A%22%D0%9C%D0%B5%D1%82%D0%B5%D0%BE%D1%80%D0%B8%D0%B7%D0%BC%22%2C%22desc%22%3A%22%D0%92%201-%D0%B9%20%D1%80%D0%B0%D1%83%D0%BD%D0%B4%20%D1%85%D0%BE%D0%B4%D0%B8%D1%82%D0%B5%20%D0%BF%D0%BE%D1%81%D0%BB%D0%B5%D0%B4%D0%BD%D0%B8%D0%BC.%20%D0%92%20%D0%BD%D0%B0%D1%87%D0%B0%D0%BB%D0%B5%20%D1%8D%D1%82%D0%BE%D0%B3%D0%BE%20%D1%85%D0%BE%D0%B4%D0%B0%20%D0%B4%D0%B5%D0%BB%D0%B0%D0%B5%D1%82%D0%B5%20%D0%9C%D0%B5%D0%B3%D0%B0-%D0%BF%D1%83%D0%BA%2C%20%D0%BD%D0%B0%D0%BA%D0%BB%D0%B0%D0%B4%D1%8B%D0%B2%D0%B0%D1%8E%D1%89%D0%B8%D0%B9%20%D0%AF%D0%B4%202.%22%7D%2C%7B%22id%22%3A%22d_bipolar%22%2C%22type%22%3A%22dis%22%2C%22name%22%3A%22%D0%91%D0%B8%D0%BF%D0%BE%D0%BB%D1%8F%D1%80%D0%BD%D0%BE%D0%B5%20%D1%80%D0%B0%D1%81%D1%81%D1%82%D1%80%D0%BE%D0%B9%D1%81%D1%82%D0%B2%D0%BE%22%2C%22desc%22%3A%22%D0%92%20%D0%BD%D0%B0%D1%87%D0%B0%D0%BB%D0%B5%20%D0%B1%D0%BE%D1%8F%20%D1%81%D0%BB%D1%83%D1%87%D0%B0%D0%B9%D0%BD%D0%BE%20%D0%BF%D0%BE%D0%BB%D1%83%D1%87%D0%B0%D0%B5%D1%82%D0%B5%20%D0%BB%D0%B8%D0%B1%D0%BE%20%2B5%20%D0%98%D0%BD%D1%82%D0%B5%D0%BB%D0%BB%D0%B5%D0%BA%D1%82%2C%20%2B5%20%D0%A5%D0%B0%D1%80%D0%B8%D0%B7%D0%BC%D0%B0%20%D0%B8%20%2B5%20%D0%A1%D0%BA%D0%BE%D1%80%D0%BE%D1%81%D1%82%D1%8C%2C%20%D0%BB%D0%B8%D0%B1%D0%BE%20%D0%92%D1%81%D0%B5%20%D1%81%D1%82%D0%B0%D1%82%D1%8B%20-2.%22%7D%2C%7B%22id%22%3A%22d_bird_flu%22%2C%22type%22%3A%22dis%22%2C%22name%22%3A%22%D0%9F%D1%82%D0%B8%D1%87%D0%B8%D0%B9%20%D0%B3%D1%80%D0%B8%D0%BF%D0%BF%22%2C%22desc%22%3A%22%D0%A1%D1%82%D0%B0%D1%80%D1%82%20%D0%B1%D0%BE%D1%8F%20%D0%B2%20%D1%84%D0%BE%D1%80%D0%BC%D0%B5%20%D0%9F%D0%B5%D1%80%D0%B5%D1%81%D0%BC%D0%B5%D1%88%D0%BD%D0%B8%D0%BA%D0%B0.%2020%25%20%D1%88%D0%B0%D0%BD%D1%81%20%D0%B2%D1%8B%D0%B7%D0%B4%D0%BE%D1%80%D0%BE%D0%B2%D0%B5%D1%82%D1%8C%20%D0%B2%20%D0%BA%D0%BE%D0%BD%D1%86%D0%B5%20%D0%B1%D0%BE%D1%8F.%20%D0%97%D0%B0%D1%80%D0%B0%D0%B7%D0%BD%D0%BE.%22%7D%2C%7B%22id%22%3A%22d_black_fetin%22%2C%22type%22%3A%22dis%22%2C%22name%22%3A%22%D0%A7%D1%91%D1%80%D0%BD%D1%8B%D0%B9%20%D1%84%D0%B5%D1%82%D0%B8%D0%BD%20(%D0%92%D1%83%D0%BB%D0%BA%D0%B0%D0%BD)%22%2C%22desc%22%3A%2210%25%20%D1%88%D0%B0%D0%BD%D1%81%20%D0%BF%D0%B5%D1%80%D0%B5%D0%B4%D0%B0%D1%87%D0%B8%20%D1%83%D0%BF%D1%80%D0%B0%D0%B2%D0%BB%D0%B5%D0%BD%D0%B8%D1%8F%20%D0%98%D0%98%20%D0%BA%D0%B0%D0%B6%D0%B4%D1%8B%D0%B9%20%D1%85%D0%BE%D0%B4.%20%D0%9F%D1%80%D0%B8%20%D0%BD%D0%BE%D0%BA%D0%B0%D1%83%D1%82%D0%B5%20%D1%81%D0%BE%D1%8E%D0%B7%D0%BD%D0%B8%D0%BA%D0%B0%20%D0%B2%D0%BE%D1%81%D1%81%D1%82%D0%B0%D0%BD%D0%B0%D0%B2%D0%BB%D0%B8%D0%B2%D0%B0%D0%B5%D1%82%20%D0%B2%D1%81%D1%8E%20%D0%B2%D0%B0%D1%88%D1%83%20%D0%BC%D0%B0%D0%BD%D1%83.%22%7D%2C%7B%22id%22%3A%22d_glorg%22%2C%22type%22%3A%22dis%22%2C%22name%22%3A%22%D0%91%D0%BB%D0%B0%D0%B3%D0%BE%D1%81%D0%BB%D0%BE%D0%B2%D0%B5%D0%BD%D0%B8%D0%B5%20%D0%93%D0%BB%D0%BE%D1%80%D0%B3%D0%B0%22%2C%22desc%22%3A%22-2%20%D0%A5%D0%9F.%20%D0%92%D1%8B%20%D0%BC%D0%BE%D0%B6%D0%B5%D1%82%D0%B5%20%D1%81%D0%BD%D0%B8%D0%BC%D0%B0%D1%82%D1%8C%20%D0%BF%D1%80%D0%BE%D0%BA%D0%BB%D1%8F%D1%82%D1%8B%D0%B5%20%D0%BF%D1%80%D0%B5%D0%B4%D0%BC%D0%B5%D1%82%D1%8B.%22%7D%2C%7B%22id%22%3A%22d_blood_frenzy%22%2C%22type%22%3A%22dis%22%2C%22name%22%3A%22%D0%9A%D1%80%D0%BE%D0%B2%D0%B0%D0%B2%D0%BE%D0%B5%20%D0%B1%D0%B5%D0%B7%D1%83%D0%BC%D0%B8%D0%B5%22%2C%22desc%22%3A%22%D0%9F%D1%80%D0%B8%20%D1%83%D0%B1%D0%B8%D0%B9%D1%81%D1%82%D0%B2%D0%B5%20%D0%BB%D1%8E%D0%B1%D0%BE%D0%B3%D0%BE%20%D1%8E%D0%BD%D0%B8%D1%82%D0%B0%20%D0%BF%D0%BE%D0%BB%D1%83%D1%87%D0%B0%D0%B5%D1%82%D0%B5%20%D0%B4%D0%BE%D0%BF%D0%BE%D0%BB%D0%BD%D0%B8%D1%82%D0%B5%D0%BB%D1%8C%D0%BD%D1%8B%D0%B9%20%D1%85%D0%BE%D0%B4%20%D1%81%20%D0%91%D0%B5%D0%B7%D1%83%D0%BC%D0%B8%D0%B5%D0%BC.%22%7D%2C%7B%22id%22%3A%22d_boils%22%2C%22type%22%3A%22dis%22%2C%22name%22%3A%22%D0%A4%D1%83%D1%80%D1%83%D0%BD%D0%BA%D1%83%D0%BB%D1%8B%22%2C%22desc%22%3A%22-2%20%D0%A5%D0%B0%D1%80%D0%B8%D0%B7%D0%BC%D0%B0%2C%20%2B1%20%D0%A1%D1%82%D0%BE%D0%B9%D0%BA%D0%BE%D1%81%D1%82%D1%8C.%20%D0%9F%D1%80%D0%B8%20%D0%BF%D0%BE%D0%BB%D1%83%D1%87%D0%B5%D0%BD%D0%B8%D0%B8%20%D1%83%D0%B4%D0%B0%D1%80%D0%B0%20%D1%81%D0%BE%D0%B7%D0%B4%D0%B0%D1%91%D1%82%D0%B5%20%D0%BB%D1%83%D0%B6%D1%83%20%D1%81%D0%BB%D0%B8%D0%B7%D0%B8.%20%D0%9D%D0%B5%D0%BB%D1%8C%D0%B7%D1%8F%20%D0%BD%D0%BE%D1%81%D0%B8%D1%82%D1%8C%20%D0%B1%D1%80%D0%BE%D0%BD%D1%8E%20%D0%B4%D0%BB%D1%8F%20%D0%BB%D0%B8%D1%86%D0%B0.%22%7D%2C%7B%22id%22%3A%22d_borrowed%22%2C%22type%22%3A%22dis%22%2C%22name%22%3A%22%D0%92%D1%80%D0%B5%D0%BC%D1%8F%20%D0%B2%D0%B7%D0%B0%D0%B9%D0%BC%D1%8B%22%2C%22desc%22%3A%22%2B50%25%20%D1%88%D0%B0%D0%BD%D1%81%20%D1%83%D0%BA%D0%BB%D0%BE%D0%BD%D0%B5%D0%BD%D0%B8%D1%8F.%20%D0%9E%D0%B1%D1%80%D0%B5%D1%87%D1%91%D0%BD%D0%BD%D0%BE%D1%81%D1%82%D1%8C%203.%22%7D%2C%7B%22id%22%3A%22d_brain_dmg%22%2C%22type%22%3A%22dis%22%2C%22name%22%3A%22%D0%A2%D1%80%D0%B0%D0%B2%D0%BC%D0%B0%20%D0%BC%D0%BE%D0%B7%D0%B3%D0%B0%22%2C%22desc%22%3A%22%D0%9D%D0%B5%D0%BB%D1%8C%D0%B7%D1%8F%20%D0%B8%D1%81%D0%BF%D0%BE%D0%BB%D1%8C%D0%B7%D0%BE%D0%B2%D0%B0%D1%82%D1%8C%20%D0%B4%D0%B5%D0%B9%D1%81%D1%82%D0%B2%D0%B8%D1%8F%20%D0%BF%D1%80%D0%B5%D0%B4%D0%BC%D0%B5%D1%82%D0%BE%D0%B2.%20%2B2%20%D0%A1%D1%82%D0%BE%D0%B9%D0%BA%D0%BE%D1%81%D1%82%D1%8C.%22%7D%2C%7B%22id%22%3A%22d_brain_dead%22%2C%22type%22%3A%22dis%22%2C%22name%22%3A%22%D0%A1%D0%BC%D0%B5%D1%80%D1%82%D1%8C%20%D0%BC%D0%BE%D0%B7%D0%B3%D0%B0%22%2C%22desc%22%3A%22-10%20%D0%98%D0%BD%D1%82%D0%B5%D0%BB%D0%BB%D0%B5%D0%BA%D1%82%2C%20-5%20%D0%A5%D0%B0%D1%80%D0%B8%D0%B7%D0%BC%D0%B0.%20%D0%9F%D0%BE%D0%BB%D1%83%D1%87%D0%B0%D0%B5%D1%82%D0%B5%20%D0%B2%D0%B4%D0%B2%D0%BE%D0%B5%20%D0%B1%D0%BE%D0%BB%D1%8C%D1%88%D0%B5%20%D1%81%D1%82%D0%B0%D1%82%D0%BE%D0%B2%20%D0%BF%D1%80%D0%B8%20%D0%BF%D0%BE%D0%B2%D1%8B%D1%88%D0%B5%D0%BD%D0%B8%D0%B8%20%D1%83%D1%80%D0%BE%D0%B2%D0%BD%D1%8F.%20%2B1%20%D1%80%D0%B5%D1%80%D0%BE%D0%BB%D0%BB%20%D0%BF%D1%80%D0%B8%20%D0%BB%D0%B5%D0%B2%D0%B5%D0%BB-%D0%B0%D0%BF%D0%B5.%22%7D%2C%7B%22id%22%3A%22d_brave%22%2C%22type%22%3A%22dis%22%2C%22name%22%3A%22%D0%A5%D1%80%D0%B0%D0%B1%D1%80%D0%BE%D1%81%D1%82%D1%8C%22%2C%22desc%22%3A%22%D0%A5%D0%BE%D0%B4%D0%B8%D1%82%D0%B5%20%D1%80%D0%B0%D0%BD%D1%8C%D1%88%D0%B5.%20%D0%98%D0%BC%D0%BC%D1%83%D0%BD%D0%B8%D1%82%D0%B5%D1%82%20%D0%BA%20%D0%A1%D1%82%D1%80%D0%B0%D1%85%D1%83%20%D0%B8%20%D0%91%D0%B5%D0%B7%D1%83%D0%BC%D0%B8%D1%8E.%20%D0%90%D1%82%D0%B0%D0%BA%D0%B8%20%D0%BF%D0%BE%20%D0%B2%D0%B0%D0%BC%20%D0%BD%D0%B8%D0%BA%D0%BE%D0%B3%D0%B4%D0%B0%20%D0%BD%D0%B5%20%D0%BF%D1%80%D0%BE%D0%BC%D0%B0%D1%85%D0%B8%D0%B2%D0%B0%D1%8E%D1%82%D1%81%D1%8F.%22%7D%2C%7B%22id%22%3A%22d_broken_limb%22%2C%22type%22%3A%22dis%22%2C%22name%22%3A%22%D0%A1%D0%BB%D0%BE%D0%BC%D0%B0%D0%BD%D0%BD%D0%B0%D1%8F%20%D0%BA%D0%BE%D0%BD%D0%B5%D1%87%D0%BD%D0%BE%D1%81%D1%82%D1%8C%22%2C%22desc%22%3A%22-2%20%D0%A1%D0%BA%D0%BE%D1%80%D0%BE%D1%81%D1%82%D1%8C.%20%D0%9D%D0%B5%D0%BB%D1%8C%D0%B7%D1%8F%20%D1%8D%D0%BA%D0%B8%D0%BF%D0%B8%D1%80%D0%BE%D0%B2%D0%B0%D1%82%D1%8C%20%D0%B1%D1%80%D0%B5%D0%BB%D0%BE%D0%BA%D0%B8%20%D0%B8%20%D1%80%D0%B0%D1%81%D1%85%D0%BE%D0%B4%D0%BD%D0%B8%D0%BA%D0%B8.%20%2B2%20%D0%A8%D0%B8%D0%BF%D1%8B.%22%7D%2C%7B%22id%22%3A%22d_cancer%22%2C%22type%22%3A%22dis%22%2C%22name%22%3A%22%D0%A0%D0%B0%D0%BA%22%2C%22desc%22%3A%22%D0%92%20%D0%BA%D0%BE%D0%BD%D1%86%D0%B5%20%D0%BA%D0%B0%D0%B6%D0%B4%D0%BE%D0%B3%D0%BE%20%D0%B1%D0%BE%D1%8F%20%D0%BD%D0%B0%D0%B2%D1%81%D0%B5%D0%B3%D0%B4%D0%B0%20%D1%82%D0%B5%D1%80%D1%8F%D0%B5%D1%82%D0%B5%203%20%D1%81%D0%BB%D1%83%D1%87%D0%B0%D0%B9%D0%BD%D1%8B%D1%85%20%D1%81%D1%82%D0%B0%D1%82%D0%B0%20%D0%B8%20%D0%BF%D0%BE%D0%BB%D1%83%D1%87%D0%B0%D0%B5%D1%82%D0%B5%20%D1%81%D0%BB%D1%83%D1%87%D0%B0%D0%B9%D0%BD%D1%83%D1%8E%20%D0%BC%D1%83%D1%82%D0%B0%D1%86%D0%B8%D1%8E.%22%7D%2C%7B%22id%22%3A%22d_charred%22%2C%22type%22%3A%22dis%22%2C%22name%22%3A%22%D0%9E%D0%B1%D1%83%D0%B3%D0%BB%D0%B5%D0%BD%D0%BD%D1%8B%D0%B9%22%2C%22desc%22%3A%22%2B4%20%D0%91%D1%80%D0%BE%D0%BD%D1%8F.%20%D0%A3%D1%88%D0%B8%D0%B1%201.%20%D0%92%D0%B0%D1%81%20%D0%BD%D0%B5%D0%BB%D1%8C%D0%B7%D1%8F%20%D0%BF%D0%BE%D0%B4%D0%B6%D0%B5%D1%87%D1%8C.%22%7D%2C%7B%22id%22%3A%22d_chungus%22%2C%22type%22%3A%22dis%22%2C%22name%22%3A%22%D0%A7%D0%B0%D0%BD%D0%B3%D1%83%D1%81%20(%D0%9E%D0%B6%D0%B8%D1%80%D0%B5%D0%BD%D0%B8%D0%B5)%22%2C%22desc%22%3A%22%2B4%20%D0%A5%D0%9F.%22%7D%2C%7B%22id%22%3A%22d_covid%22%2C%22type%22%3A%22dis%22%2C%22name%22%3A%22%D0%9A%D0%BE%D0%B2%D0%B8%D0%B4%22%2C%22desc%22%3A%22%D0%A1%D1%82%D0%B0%D1%80%D1%82%20%D0%B1%D0%BE%D1%8F%20%D1%81%D0%BE%20%D0%92%D1%81%D0%B5%D0%BC%D0%B8%20%D1%81%D1%82%D0%B0%D1%82%D0%B0%D0%BC%D0%B8%20%D0%B2%D0%BD%D0%B8%D0%B7%2C%20%D0%AF%D0%B4%D0%BE%D0%BC%201%20%D0%B8%20%D0%A1%D0%BB%D0%B0%D0%B1%D0%BE%D1%81%D1%82%D1%8C%D1%8E%201.%20%D0%91%D0%B0%D0%B7%D0%BE%D0%B2%D0%B0%D1%8F%20%D0%B0%D1%82%D0%B0%D0%BA%D0%B0%20%D0%BD%D0%B0%D0%BA%D0%BB%D0%B0%D0%B4%D1%8B%D0%B2%D0%B0%D0%B5%D1%82%20%D0%AF%D0%B4%201%20%D0%B8%20%D0%A1%D0%BB%D0%B0%D0%B1%D0%BE%D1%81%D1%82%D1%8C%201.%2015%25%20%D1%88%D0%B0%D0%BD%D1%81%20%D0%B2%D1%8B%D0%B7%D0%B4%D0%BE%D1%80%D0%BE%D0%B2%D0%B5%D1%82%D1%8C%20%D0%B2%20%D0%BA%D0%BE%D0%BD%D1%86%D0%B5%20%D1%80%D0%B0%D1%83%D0%BD%D0%B4%D0%B0.%20%D0%97%D0%B0%D1%80%D0%B0%D0%B7%D0%BD%D0%BE.%22%7D%2C%7B%22id%22%3A%22d_crohns%22%2C%22type%22%3A%22dis%22%2C%22name%22%3A%22%D0%91%D0%BE%D0%BB%D0%B5%D0%B7%D0%BD%D1%8C%20%D0%9A%D1%80%D0%BE%D0%BD%D0%B0%22%2C%22desc%22%3A%22%D0%92%20%D0%BA%D0%BE%D0%BD%D1%86%D0%B5%20%D1%85%D0%BE%D0%B4%D0%B0%2020%25%20%D1%88%D0%B0%D0%BD%D1%81%20%D0%BE%D0%B1%D0%B3%D0%B0%D0%B4%D0%B8%D1%82%D1%8C%20%D0%B2%D1%81%D1%91%20%D0%B2%D0%BE%D0%BA%D1%80%D1%83%D0%B3.%22%7D%2C%7B%22id%22%3A%22d_dark_one%22%2C%22type%22%3A%22dis%22%2C%22name%22%3A%22%D0%A2%D1%91%D0%BC%D0%BD%D1%8B%D0%B9%22%2C%22desc%22%3A%22%D0%92%20%D0%BA%D0%BE%D0%BD%D1%86%D0%B5%20%D1%85%D0%BE%D0%B4%D0%B0%20%D0%BD%D0%B0%D0%BD%D0%BE%D1%81%D0%B8%D1%82%201%20%D1%83%D1%80%D0%BE%D0%BD%20%D0%B2%D1%81%D0%B5%D0%BC%20%D1%8E%D0%BD%D0%B8%D1%82%D0%B0%D0%BC%20%D0%B8%20%D0%BB%D0%B5%D1%87%D0%B8%D1%82%D1%81%D1%8F%20%D0%BD%D0%B0%20%D0%BD%D0%B0%D0%BD%D0%B5%D1%81%D1%91%D0%BD%D0%BD%D1%8B%D0%B9%20%D1%83%D1%80%D0%BE%D0%BD.%20%D0%9F%D1%80%D0%B8%20%D0%BD%D0%BE%D0%BA%D0%B0%D1%83%D1%82%D0%B5%20%D1%81%D0%BE%D1%8E%D0%B7%D0%BD%D0%B8%D0%BA%D0%B0%20%D0%BF%D0%BE%D0%BB%D1%83%D1%87%D0%B0%D0%B5%D1%82%20%D0%92%D1%81%D0%B5%20%D1%81%D1%82%D0%B0%D1%82%D1%8B%20%D0%B2%D0%B2%D0%B5%D1%80%D1%85.%22%7D%2C%7B%22id%22%3A%22d_declawed%22%2C%22type%22%3A%22dis%22%2C%22name%22%3A%22%D0%91%D0%B5%D0%B7%20%D0%BA%D0%BE%D0%B3%D1%82%D0%B5%D0%B9%22%2C%22desc%22%3A%22%2B2%20%D0%A5%D0%B0%D1%80%D0%B8%D0%B7%D0%BC%D0%B0%2C%20-3%20%D0%A1%D0%B8%D0%BB%D0%B0.%20%D0%9D%D0%B5%D0%BB%D1%8C%D0%B7%D1%8F%20%D1%8D%D0%BA%D0%B8%D0%BF%D0%B8%D1%80%D0%BE%D0%B2%D0%B0%D1%82%D1%8C%20%D0%BE%D1%80%D1%83%D0%B6%D0%B8%D0%B5.%22%7D%2C%7B%22id%22%3A%22d_deep_cut%22%2C%22type%22%3A%22dis%22%2C%22name%22%3A%22%D0%93%D0%BB%D1%83%D0%B1%D0%BE%D0%BA%D0%B8%D0%B9%20%D0%BF%D0%BE%D1%80%D0%B5%D0%B7%22%2C%22desc%22%3A%22-2%20%D0%A5%D0%9F.%20%D0%9A%D1%80%D0%BE%D0%B2%D0%BE%D1%82%D0%B5%D1%87%D0%B5%D0%BD%D0%B8%D0%B5%201.%20%D0%9D%D0%B5%D0%BB%D1%8C%D0%B7%D1%8F%20%D0%BD%D0%BE%D1%81%D0%B8%D1%82%D1%8C%20%D0%B1%D1%80%D0%B5%D0%BB%D0%BE%D0%BA%D0%B8%20%D0%B8%20%D1%80%D0%B0%D1%81%D1%85%D0%BE%D0%B4%D0%BD%D0%B8%D0%BA%D0%B8.%20%D0%91%D0%BE%D0%BD%D1%83%D1%81%D0%BD%D0%B0%D1%8F%20%D1%81%D0%BF%D0%BE%D1%81%D0%BE%D0%B1%D0%BD%D0%BE%D1%81%D1%82%D1%8C%3A%20Bloodzerk.%22%7D%2C%7B%22id%22%3A%22d_deja_vu%22%2C%22type%22%3A%22dis%22%2C%22name%22%3A%22%D0%94%D0%B5%D0%B6%D0%B0%D0%B2%D1%8E%22%2C%22desc%22%3A%2210%25%20%D1%88%D0%B0%D0%BD%D1%81%20%D0%BE%D1%82%D0%BC%D0%B5%D0%BD%D1%8B%20%D0%B4%D0%B5%D0%B9%D1%81%D1%82%D0%B2%D0%B8%D0%B9.%20%D0%98%D1%81%D1%87%D0%B5%D0%B7%D0%B0%D0%B5%D1%82%2C%20%D0%BA%D0%BE%D0%B3%D0%B4%D0%B0%20%D0%BA%D0%BE%D1%82%20%D0%B2%D0%BE%D0%B7%D0%B2%D1%80%D0%B0%D1%89%D0%B0%D0%B5%D1%82%D1%81%D1%8F%20%D0%B2%20%D0%B4%D0%BE%D0%BC.%22%7D%2C%7B%22id%22%3A%22d_depression%22%2C%22type%22%3A%22dis%22%2C%22name%22%3A%22%D0%94%D0%B5%D0%BF%D1%80%D0%B5%D1%81%D1%81%D0%B8%D1%8F%22%2C%22desc%22%3A%22-1%20%D0%BA%D0%BE%20%D0%B2%D1%81%D0%B5%D0%BC%207%20%D1%81%D1%82%D0%B0%D1%82%D0%B0%D0%BC.%20%D0%A1%D0%BE%D1%81%D0%B5%D0%B4%D0%BD%D0%B8%D0%B5%20%D1%8E%D0%BD%D0%B8%D1%82%D1%8B%20%D0%BF%D0%BE%D0%BB%D1%83%D1%87%D0%B0%D1%8E%D1%82%20%D0%92%D1%81%D0%B5%20%D1%81%D1%82%D0%B0%D1%82%D1%8B%20-2.%22%7D%2C%7B%22id%22%3A%22d_diabetes%22%2C%22type%22%3A%22dis%22%2C%22name%22%3A%22%D0%94%D0%B8%D0%B0%D0%B1%D0%B5%D1%82%22%2C%22desc%22%3A%22%D0%95%D1%81%D0%BB%D0%B8%20%D0%BD%D0%B5%20%D0%B5%D0%BB%D0%B8%20%D0%B2%20%D1%81%D0%B2%D0%BE%D0%B9%20%D1%85%D0%BE%D0%B4%20%E2%80%94%20%D0%92%D1%81%D0%B5%20%D1%81%D1%82%D0%B0%D1%82%D1%8B%20%D0%B2%D0%BD%D0%B8%D0%B7%20%D0%B8%20%D0%97%D0%B0%D0%BC%D0%B5%D1%88%D0%B0%D1%82%D0%B5%D0%BB%D1%8C%D1%81%D1%82%D0%B2%D0%BE%201.%20%D0%9F%D0%BE%D0%B5%D0%B4%D0%B0%D0%BD%D0%B8%D0%B5%20%D0%B5%D0%B4%D1%8B%20%D1%81%D0%BD%D0%B8%D0%BC%D0%B0%D0%B5%D1%82%20%D0%B2%D1%81%D0%B5%20%D0%B4%D0%B5%D0%B1%D0%B0%D1%84%D1%84%D1%8B%20%D0%B8%20%D0%B4%D0%B0%D1%91%D1%82%20%2B1%20%D0%98%D0%BD%D1%82%D0%B5%D0%BB%D0%BB%D0%B5%D0%BA%D1%82.%22%7D%2C%7B%22id%22%3A%22d_distemper%22%2C%22type%22%3A%22dis%22%2C%22name%22%3A%22%D0%A7%D1%83%D0%BC%D0%BA%D0%B0%22%2C%22desc%22%3A%22%D0%92%20%D0%BA%D0%BE%D0%BD%D1%86%D0%B5%20%D0%BA%D0%B0%D0%B6%D0%B4%D0%BE%D0%B3%D0%BE%20%D0%B1%D0%BE%D1%8F%20%D0%BD%D0%B0%D0%B2%D1%81%D0%B5%D0%B3%D0%B4%D0%B0%20%2B10%25%20%D1%88%D0%B0%D0%BD%D1%81%20%D0%BA%D1%80%D0%B8%D1%82%D0%B0%2C%20%2B25%25%20%D0%BA%D1%80%D0%B8%D1%82.%20%D1%83%D1%80%D0%BE%D0%BD%20%D0%B8%20%2B5%25%20%D1%88%D0%B0%D0%BD%D1%81%20%D0%BF%D1%80%D0%BE%D0%BC%D0%B0%D1%85%D0%B0.%20%D0%9D%D0%B5%D0%BB%D1%8C%D0%B7%D1%8F%20%D0%BD%D0%BE%D1%81%D0%B8%D1%82%D1%8C%20%D0%B1%D1%80%D0%BE%D0%BD%D1%8E%20%D0%B4%D0%BB%D1%8F%20%D0%BB%D0%B8%D1%86%D0%B0.%22%7D%2C%7B%22id%22%3A%22d_downs%22%2C%22type%22%3A%22dis%22%2C%22name%22%3A%22%D0%A1%D0%B8%D0%BD%D0%B4%D1%80%D0%BE%D0%BC%20%D0%94%D0%B0%D1%83%D0%BD%D0%B0%22%2C%22desc%22%3A%22%2B3%20%D0%A5%D0%9F%2C%20%2B7%20%D0%A5%D0%B0%D1%80%D0%B8%D0%B7%D0%BC%D0%B0%2C%20-8%20%D0%98%D0%BD%D1%82%D0%B5%D0%BB%D0%BB%D0%B5%D0%BA%D1%82.%22%7D%2C%7B%22id%22%3A%22d_dwarfism%22%2C%22type%22%3A%22dis%22%2C%22name%22%3A%22%D0%9A%D0%B0%D1%80%D0%BB%D0%B8%D0%BA%D0%BE%D0%B2%D0%BE%D1%81%D1%82%D1%8C%22%2C%22desc%22%3A%22%2B2%20%D0%94%D0%B0%D0%BB%D1%8C%D0%BD%D0%BE%D1%81%D1%82%D1%8C%2C%20%2B2%20%D0%A1%D0%BA%D0%BE%D1%80%D0%BE%D1%81%D1%82%D1%8C%2C%20%2B2%20%D0%A3%D0%B4%D0%B0%D1%87%D0%B0%2C%20-2%20%D0%A1%D0%B8%D0%BB%D0%B0%2C%20-2%20%D0%A5%D0%9F.%20%2B10%25%20%D1%88%D0%B0%D0%BD%D1%81%20%D1%83%D0%BA%D0%BB%D0%BE%D0%BD%D0%B5%D0%BD%D0%B8%D1%8F.%22%7D%2C%7B%22id%22%3A%22d_dysentery%22%2C%22type%22%3A%22dis%22%2C%22name%22%3A%22%D0%94%D0%B8%D0%B7%D0%B5%D0%BD%D1%82%D0%B5%D1%80%D0%B8%D1%8F%22%2C%22desc%22%3A%2250%25%20%D1%88%D0%B0%D0%BD%D1%81%20%D0%BE%D1%81%D1%82%D0%B0%D0%B2%D0%B8%D1%82%D1%8C%20%D0%B3%D0%BE%D1%80%D1%8F%D1%89%D1%83%D1%8E%20%D0%BA%D1%83%D1%87%D1%83%20%D0%BF%D1%80%D1%8F%D0%BC%D0%BE%20%D0%BF%D0%BE%D0%B7%D0%B0%D0%B4%D0%B8%20%D1%81%D0%B5%D0%B1%D1%8F%20%D0%B2%20%D0%BA%D0%BE%D0%BD%D1%86%D0%B5%20%D1%85%D0%BE%D0%B4%D0%B0.%22%7D%2C%7B%22id%22%3A%22d_dyskinesia%22%2C%22type%22%3A%22dis%22%2C%22name%22%3A%22%D0%94%D0%B8%D1%81%D0%BA%D0%B8%D0%BD%D0%B5%D0%B7%D0%B8%D1%8F%22%2C%22desc%22%3A%22%D0%97%D0%B0%D0%BA%D0%B0%D0%BD%D1%87%D0%B8%D0%B2%D0%B0%D1%8F%20%D0%B4%D0%B2%D0%B8%D0%B6%D0%B5%D0%BD%D0%B8%D0%B5%2C%20%D0%BE%D1%82%D1%82%D0%B0%D0%BB%D0%BA%D0%B8%D0%B2%D0%B0%D0%B5%D1%82%D0%B5%20%D0%B2%D1%81%D0%B5%D1%85%20%D1%81%D0%BE%D1%81%D0%B5%D0%B4%D0%BD%D0%B8%D1%85%20%D1%8E%D0%BD%D0%B8%D1%82%D0%BE%D0%B2%20%D0%BD%D0%B0%201%20%D0%BA%D0%BB%D0%B5%D1%82%D0%BA%D1%83.%22%7D%2C%7B%22id%22%3A%22d_dyslexia%22%2C%22type%22%3A%22dis%22%2C%22name%22%3A%22%D0%94%D0%B8%D1%81%D0%BB%D0%B5%D0%BA%D1%81%D0%B8%D1%8F%22%2C%22desc%22%3A%22%D0%92%20%D0%B1%D0%BE%D1%8E%20%D1%86%D0%B8%D1%84%D1%80%D1%8B%203%20%D0%B8%205%20%D0%B2%20%D1%81%D1%82%D0%BE%D0%B8%D0%BC%D0%BE%D1%81%D1%82%D0%B8%20%D0%BC%D0%B0%D0%BD%D1%8B%20%D0%B8%20%D1%83%D1%80%D0%BE%D0%BD%D0%B5%20%D0%B7%D0%B0%D0%BA%D0%BB%D0%B8%D0%BD%D0%B0%D0%BD%D0%B8%D0%B9%20%D0%BC%D0%B5%D0%BD%D1%8F%D1%8E%D1%82%D1%81%D1%8F%20%D0%BC%D0%B5%D1%81%D1%82%D0%B0%D0%BC%D0%B8%20(6%20%D0%B8%209%20%D1%82%D0%BE%D0%B6%D0%B5).%22%7D%2C%7B%22id%22%3A%22d_eating_dis%22%2C%22type%22%3A%22dis%22%2C%22name%22%3A%22%D0%A0%D0%B0%D1%81%D1%81%D1%82%D1%80%D0%BE%D0%B9%D1%81%D1%82%D0%B2%D0%BE%20%D0%BF%D0%B8%D1%89%D0%B5%D0%B2%D0%BE%D0%B3%D0%BE%20%D0%BF%D0%BE%D0%B2%D0%B5%D0%B4%D0%B5%D0%BD%D0%B8%D1%8F%22%2C%22desc%22%3A%22%D0%A3%D0%B4%D0%B2%D0%B0%D0%B8%D0%B2%D0%B0%D0%B5%D1%82%20%D1%8D%D1%84%D1%84%D0%B5%D0%BA%D1%82%20%D1%80%D0%B0%D1%81%D1%85%D0%BE%D0%B4%D0%BD%D0%B8%D0%BA%D0%BE%D0%B2%2C%20%D0%BD%D0%BE%20%D0%B2%D1%8B%20%D0%B2%20%D0%B7%D0%B0%D0%BC%D0%B5%D1%88%D0%B0%D1%82%D0%B5%D0%BB%D1%8C%D1%81%D1%82%D0%B2%D0%B5%20%D0%BE%D1%82%20%D1%82%D0%BE%D0%B3%D0%BE%2C%20%D0%BA%D0%B0%D0%BA%20%D0%B8%D1%85%20%D0%B5%D1%81%D1%82%D1%8C.%22%7D%2C%7B%22id%22%3A%22d_ebola%22%2C%22type%22%3A%22dis%22%2C%22name%22%3A%22%D0%AD%D0%B1%D0%BE%D0%BB%D0%B0%22%2C%22desc%22%3A%22%D0%A1%D1%82%D0%B0%D1%80%D1%82%20%D0%B1%D0%BE%D1%8F%20%D1%81%20%D0%9A%D1%80%D0%BE%D0%B2%D0%BE%D1%82%D0%B5%D1%87%D0%B5%D0%BD%D0%B8%D0%B5%D0%BC%203.%20%D0%91%D0%B0%D0%B7%D0%BE%D0%B2%D0%B0%D1%8F%20%D0%B0%D1%82%D0%B0%D0%BA%D0%B0%20%D0%BD%D0%B0%D0%BA%D0%BB%D0%B0%D0%B4%D1%8B%D0%B2%D0%B0%D0%B5%D1%82%20%D0%9A%D1%80%D0%BE%D0%B2%D0%BE%D1%82%D0%B5%D1%87%D0%B5%D0%BD%D0%B8%D0%B5%202.%205%25%20%D1%88%D0%B0%D0%BD%D1%81%20%D0%B2%D1%8B%D0%B7%D0%B4%D0%BE%D1%80%D0%BE%D0%B2%D0%B5%D1%82%D1%8C%20%D0%B2%20%D0%BA%D0%BE%D0%BD%D1%86%D0%B5%20%D1%80%D0%B0%D1%83%D0%BD%D0%B4%D0%B0.%20%D0%97%D0%B0%D1%80%D0%B0%D0%B7%D0%BD%D0%BE.%22%7D%2C%7B%22id%22%3A%22d_elephant%22%2C%22type%22%3A%22dis%22%2C%22name%22%3A%22%D0%A1%D0%BB%D0%BE%D0%BD%D0%BE%D0%B2%D0%BE%D1%81%D1%82%D1%8C%22%2C%22desc%22%3A%22%D0%92%20%D0%BA%D0%BE%D0%BD%D1%86%D0%B5%20%D0%B1%D0%BE%D1%8F%20%D0%BD%D0%B0%D0%B2%D1%81%D0%B5%D0%B3%D0%B4%D0%B0%20-1%20%D0%A1%D0%BA%D0%BE%D1%80%D0%BE%D1%81%D1%82%D1%8C%20%D0%B8%20%2B2%20%D1%81%D1%82%D0%B0%D1%80%D1%82%D0%BE%D0%B2%D0%BE%D0%B9%20%D0%91%D1%80%D0%BE%D0%BD%D0%B8.%20%D0%9F%D0%BE%D1%81%D0%BB%D0%B5%208%20%D0%B1%D0%BE%D1%91%D0%B2%20%D0%BF%D0%BE%D0%BB%D1%83%D1%87%D0%B0%D0%B5%D1%82%20%D0%A2%D0%BE%D0%BF%D0%BE%D1%82.%22%7D%2C%7B%22id%22%3A%22d_empath%22%2C%22type%22%3A%22dis%22%2C%22name%22%3A%22%D0%AD%D0%BC%D0%BF%D0%B0%D1%82%22%2C%22desc%22%3A%22%D0%9F%D0%BE%D0%BB%D1%83%D1%87%D0%B0%D0%B5%D1%82%D0%B5%201%20%D1%83%D1%80%D0%BE%D0%BD%2C%20%D0%BA%D0%BE%D0%B3%D0%B4%D0%B0%20%D0%BD%D0%B0%D0%BD%D0%BE%D1%81%D0%B8%D1%82%D0%B5%20%D1%83%D1%80%D0%BE%D0%BD.%20%D0%92%D0%B0%D1%88%D0%B5%20%D0%BB%D0%B5%D1%87%D0%B5%D0%BD%D0%B8%D0%B5%20%D0%B8%D1%81%D1%86%D0%B5%D0%BB%D1%8F%D0%B5%D1%82%20%D0%BD%D0%B0%201%20%D0%B1%D0%BE%D0%BB%D1%8C%D1%88%D0%B5.%22%7D%2C%7B%22id%22%3A%22d_eternal_youth%22%2C%22type%22%3A%22dis%22%2C%22name%22%3A%22%D0%92%D0%B5%D1%87%D0%BD%D0%B0%D1%8F%20%D0%BC%D0%BE%D0%BB%D0%BE%D0%B4%D0%BE%D1%81%D1%82%D1%8C%20(%D0%9A%D0%BE%D1%82%D1%91%D0%BD%D0%BE%D0%BA)%22%2C%22desc%22%3A%22%D0%92%D0%B5%D1%87%D0%BD%D1%8B%D0%B9%20%D0%B1%D0%B5%D1%81%D1%81%D0%BC%D0%B5%D1%80%D1%82%D0%BD%D1%8B%D0%B9%20%D1%80%D0%B5%D0%B1%D1%91%D0%BD%D0%BE%D0%BA%20(%D0%9D%D0%95%20%D1%81%D1%82%D0%B0%D1%80%D0%B5%D0%B5%D1%82%20%D0%B8%20%D0%9D%D0%95%20%D1%80%D0%B0%D0%B7%D0%BC%D0%BD%D0%BE%D0%B6%D0%B0%D0%B5%D1%82%D1%81%D1%8F).%20%D0%94%D0%B0%D1%91%D1%82%20%D0%BA%D0%BE%D0%BC%D0%BD%D0%B0%D1%82%D0%B5%3A%20%2B1%20%D0%9A%D0%BE%D0%BC%D1%84%D0%BE%D1%80%D1%82%2C%20%2B1%20%D0%A1%D1%82%D0%B8%D0%BC%D1%83%D0%BB%D1%8F%D1%86%D0%B8%D1%8F%2C%20%2B1%20%D0%9F%D1%80%D0%B8%D0%B2%D0%BB%D0%B5%D0%BA%D0%B0%D1%82%D0%B5%D0%BB%D1%8C%D0%BD%D0%BE%D1%81%D1%82%D1%8C.%22%7D%2C%7B%22id%22%3A%22d_fatty_liver%22%2C%22type%22%3A%22dis%22%2C%22name%22%3A%22%D0%96%D0%B8%D1%80%D0%BE%D0%B2%D0%B0%D1%8F%20%D0%B4%D0%B8%D1%81%D1%82%D1%80%D0%BE%D1%84%D0%B8%D1%8F%20%D0%BF%D0%B5%D1%87%D0%B5%D0%BD%D0%B8%22%2C%22desc%22%3A%22%2B8%20%D0%A5%D0%9F.%20%D0%9A%D0%B0%D0%B6%D0%B4%D1%8B%D0%B9%20%D1%80%D0%B0%D0%B7%20%D0%BF%D1%80%D0%B8%20%D0%BF%D0%BE%D1%82%D0%B5%D1%80%D0%B5%20%D0%A5%D0%9F%20%D0%B2%D1%8B%20%D0%BD%D0%B0%D0%B2%D1%81%D0%B5%D0%B3%D0%B4%D0%B0%20%D1%82%D0%B5%D1%80%D1%8F%D0%B5%D1%82%D0%B5%201%20%D0%BC%D0%B0%D0%BA%D1%81.%20%D0%A5%D0%9F.%22%7D%2C%7B%22id%22%3A%22d_fiv%22%2C%22type%22%3A%22dis%22%2C%22name%22%3A%22%D0%9A%D0%BE%D1%88%D0%B0%D1%87%D0%B8%D0%B9%20%D0%92%D0%98%D0%A7%20(FIV)%22%2C%22desc%22%3A%22%D0%91%D0%B0%D0%B7%D0%BE%D0%B2%D0%B0%D1%8F%20%D0%B0%D1%82%D0%B0%D0%BA%D0%B0%20%D0%B8%20%D0%BA%D0%BE%D0%BD%D1%82%D0%B0%D0%BA%D1%82%20%D0%BD%D0%B0%D0%BA%D0%BB%D0%B0%D0%B4%D1%8B%D0%B2%D0%B0%D1%8E%D1%82%20%D0%AF%D0%B4%203%20%D0%B8%20%D0%A1%D0%BB%D0%B0%D0%B1%D0%BE%D1%81%D1%82%D1%8C%201.%20%D0%92%20%D0%BA%D0%BE%D0%BD%D1%86%D0%B5%20%D0%B1%D0%BE%D1%8F%20%D0%BD%D0%B0%D0%B2%D1%81%D0%B5%D0%B3%D0%B4%D0%B0%20-1%20%D0%A5%D0%9F%20%D0%B8%20-1%20%D0%A1%D0%BA%D0%BE%D1%80%D0%BE%D1%81%D1%82%D1%8C.%22%7D%2C%7B%22id%22%3A%22d_fidgety%22%2C%22type%22%3A%22dis%22%2C%22name%22%3A%22%D0%9D%D0%B5%D0%BF%D0%BE%D1%81%D0%B5%D0%B4%D0%BB%D0%B8%D0%B2%D0%BE%D1%81%D1%82%D1%8C%22%2C%22desc%22%3A%22%D0%92%20%D0%BA%D0%BE%D0%BD%D1%86%D0%B5%20%D1%85%D0%BE%D0%B4%D0%B0%20%D0%B0%D0%B2%D1%82%D0%BE%D0%BC%D0%B0%D1%82%D0%B8%D1%87%D0%B5%D1%81%D0%BA%D0%B8%20%D0%B1%D0%B5%D1%81%D0%BF%D0%BB%D0%B0%D1%82%D0%BD%D0%BE%20%D0%B0%D1%82%D0%B0%D0%BA%D1%83%D0%B5%D1%82%D0%B5%20%D0%BE%D1%80%D1%83%D0%B6%D0%B8%D0%B5%D0%BC%20%D1%81%D0%BB%D1%83%D1%87%D0%B0%D0%B9%D0%BD%D0%BE%D0%B3%D0%BE%20%D1%8E%D0%BD%D0%B8%D1%82%D0%B0%20%D0%B2%20%D1%80%D0%B0%D0%B4%D0%B8%D1%83%D1%81%D0%B5.%22%7D%2C%7B%22id%22%3A%22d_flaming_fists%22%2C%22type%22%3A%22dis%22%2C%22name%22%3A%22%D0%9F%D1%8B%D0%BB%D0%B0%D1%8E%D1%89%D0%B8%D0%B5%20%D0%BA%D1%83%D0%BB%D0%B0%D0%BA%D0%B8%22%2C%22desc%22%3A%22%D0%91%D0%B0%D0%B7%D0%BE%D0%B2%D1%8B%D0%B5%20%D0%B0%D1%82%D0%B0%D0%BA%D0%B8%20%D0%BD%D0%B0%D0%BA%D0%BB%D0%B0%D0%B4%D1%8B%D0%B2%D0%B0%D1%8E%D1%82%20%D0%93%D0%BE%D1%80%D0%B5%D0%BD%D0%B8%D0%B5%201.%20%D0%A1%D1%82%D0%B0%D1%80%D1%82%20%D0%B1%D0%BE%D1%8F%20%D1%81%20%D0%93%D0%BE%D1%80%D0%B5%D0%BD%D0%B8%D0%B5%D0%BC%201.%22%7D%2C%7B%22id%22%3A%22d_fossilized%22%2C%22type%22%3A%22dis%22%2C%22name%22%3A%22%D0%9E%D0%BA%D0%B0%D0%BC%D0%B5%D0%BD%D0%B5%D0%BB%D0%BE%D1%81%D1%82%D1%8C%22%2C%22desc%22%3A%22%2B2%20%D0%A1%D1%82%D0%BE%D0%B9%D0%BA%D0%BE%D1%81%D1%82%D1%8C.%20%D0%A1%D0%BA%D0%BE%D0%BB%D1%8C%D0%B7%D0%B8%D1%82%D0%B5%20%D0%BA%D0%B0%D0%BA%20%D0%BA%D0%B0%D0%BC%D0%B5%D0%BD%D1%8C%20%D0%BF%D1%80%D0%B8%20%D0%BA%D0%B0%D0%B6%D0%B4%D0%BE%D0%BC%20%D0%BF%D0%BE%D0%BB%D1%83%D1%87%D0%B5%D0%BD%D0%B8%D0%B8%20%D1%83%D0%B4%D0%B0%D1%80%D0%B0.%22%7D%2C%7B%22id%22%3A%22d_gambling%22%2C%22type%22%3A%22dis%22%2C%22name%22%3A%22%D0%98%D0%B3%D1%80%D0%BE%D0%BC%D0%B0%D0%BD%D0%B8%D1%8F%22%2C%22desc%22%3A%22%2B33%25%20%D1%88%D0%B0%D0%BD%D1%81%20%D0%BF%D1%80%D0%BE%D0%BC%D0%B0%D1%85%D0%B0.%20100%25%20%D1%88%D0%B0%D0%BD%D1%81%20%D0%BA%D1%80%D0%B8%D1%82%D0%B8%D1%87%D0%B5%D1%81%D0%BA%D0%BE%D0%B3%D0%BE%20%D1%83%D0%B4%D0%B0%D1%80%D0%B0.%22%7D%2C%7B%22id%22%3A%22d_gargantuan%22%2C%22type%22%3A%22dis%22%2C%22name%22%3A%22%D0%93%D0%B0%D1%80%D0%B3%D0%B0%D0%BD%D1%82%D1%8E%D0%B0%22%2C%22desc%22%3A%22%2B10%20%D0%A1%D0%B8%D0%BB%D0%B0%2C%20%2B5%20%D0%A5%D0%9F%2C%20-10%20%D0%A1%D0%BA%D0%BE%D1%80%D0%BE%D1%81%D1%82%D1%8C.%20%D0%92%D1%8B%20%D0%BF%D0%BE%D0%BB%D0%BD%D0%BE%D1%81%D1%82%D1%8C%D1%8E%20%D0%BD%D0%B5%D0%BF%D0%BE%D0%B4%D0%B2%D0%B8%D0%B6%D0%BD%D1%8B.%22%7D%2C%7B%22id%22%3A%22d_gastritis%22%2C%22type%22%3A%22dis%22%2C%22name%22%3A%22%D0%93%D0%B0%D1%81%D1%82%D1%80%D0%B8%D1%82%22%2C%22desc%22%3A%22%D0%92%20%D0%BA%D0%BE%D0%BD%D1%86%D0%B5%20%D1%85%D0%BE%D0%B4%D0%B0%20%D0%BF%D1%83%D0%BA%D0%B0%D0%B5%D1%82%D0%B5%20%D0%B8%20%D0%BE%D1%82%D1%80%D0%B0%D0%B2%D0%BB%D1%8F%D0%B5%D1%82%D0%B5%20%D0%B2%D1%81%D0%B5%D1%85%20%D1%81%D0%BE%D1%81%D0%B5%D0%B4%D0%BD%D0%B8%D1%85%20%D1%8E%D0%BD%D0%B8%D1%82%D0%BE%D0%B2.%22%7D%2C%7B%22id%22%3A%22d_gigachad%22%2C%22type%22%3A%22dis%22%2C%22name%22%3A%22%D0%93%D0%B8%D0%B3%D0%B0%D1%87%D0%B0%D0%B4%22%2C%22desc%22%3A%22%2B8%20%D0%A5%D0%B0%D1%80%D0%B8%D0%B7%D0%BC%D0%B0%2C%20-5%20%D0%98%D0%BD%D1%82%D0%B5%D0%BB%D0%BB%D0%B5%D0%BA%D1%82.%22%7D%2C%7B%22id%22%3A%22d_gigantism%22%2C%22type%22%3A%22dis%22%2C%22name%22%3A%22%D0%93%D0%B8%D0%B3%D0%B0%D0%BD%D1%82%D0%B8%D0%B7%D0%BC%22%2C%22desc%22%3A%22%2B2%20%D0%A1%D0%B8%D0%BB%D0%B0%2C%20%2B2%20%D0%A5%D0%9F%2C%20-2%20%D0%94%D0%B0%D0%BB%D1%8C%D0%BD%D0%BE%D1%81%D1%82%D1%8C%2C%20-2%20%D0%A1%D0%BA%D0%BE%D1%80%D0%BE%D1%81%D1%82%D1%8C%2C%20-2%20%D0%A3%D0%B4%D0%B0%D1%87%D0%B0.%20%D0%A2%D0%BE%D0%BF%D0%BE%D1%82.%22%7D%2C%7B%22id%22%3A%22d_head_trauma%22%2C%22type%22%3A%22dis%22%2C%22name%22%3A%22%D0%A7%D0%B5%D1%80%D0%B5%D0%BF%D0%BD%D0%BE-%D0%BC%D0%BE%D0%B7%D0%B3%D0%BE%D0%B2%D0%B0%D1%8F%20%D1%82%D1%80%D0%B0%D0%B2%D0%BC%D0%B0%22%2C%22desc%22%3A%22-3%20%D0%98%D0%BD%D1%82%D0%B5%D0%BB%D0%BB%D0%B5%D0%BA%D1%82.%20%D0%9D%D0%B5%D0%BB%D1%8C%D0%B7%D1%8F%20%D0%BD%D0%BE%D1%81%D0%B8%D1%82%D1%8C%20%D1%88%D0%BB%D0%B5%D0%BC.%20%D0%97%D0%B0%D0%BA%D0%BB%D0%B8%D0%BD%D0%B0%D0%BD%D0%B8%D1%8F%20%D0%B1%D0%B5%D0%B7%20%D0%BE%D1%88%D0%B5%D0%B9%D0%BD%D0%B8%D0%BA%D0%B0%20%D1%81%D1%82%D0%BE%D1%8F%D1%82%20%D0%BD%D0%B0%202%20%D0%BC%D0%B0%D0%BD%D1%8B%20%D0%BC%D0%B5%D0%BD%D1%8C%D1%88%D0%B5.%22%7D%2C%7B%22id%22%3A%22d_hypersomnia%22%2C%22type%22%3A%22dis%22%2C%22name%22%3A%22%D0%93%D0%B8%D0%BF%D0%B5%D1%80%D1%81%D0%BE%D0%BC%D0%BD%D0%B8%D1%8F%22%2C%22desc%22%3A%22%D0%9D%D0%B0%D1%87%D0%B8%D0%BD%D0%B0%D0%B5%D1%82%D0%B5%20%D0%BA%D0%B0%D0%B6%D0%B4%D1%8B%D0%B9%20%D0%B1%D0%BE%D0%B9%20%D1%81%D0%BF%D1%8F%D1%89%D0%B8%D0%BC%20%D0%B8%20%D1%81%20%D0%BF%D0%BE%D0%BB%D0%BD%D1%8B%D0%BC%20%D0%B7%D0%B4%D0%BE%D1%80%D0%BE%D0%B2%D1%8C%D0%B5%D0%BC.%22%7D%2C%7B%22id%22%3A%22d_hypomania%22%2C%22type%22%3A%22dis%22%2C%22name%22%3A%22%D0%93%D0%B8%D0%BF%D0%BE%D0%BC%D0%B0%D0%BD%D0%B8%D1%8F%22%2C%22desc%22%3A%22%D0%9D%D0%B0%D1%87%D0%B8%D0%BD%D0%B0%D0%B5%D1%82%D0%B5%20%D0%B1%D0%BE%D0%B9%20%D1%81%203%20%D0%B1%D0%BE%D0%BD%D1%83%D1%81%D0%BD%D1%8B%D0%BC%D0%B8%20%D1%85%D0%BE%D0%B4%D0%B0%D0%BC%D0%B8%2C%20%D0%BD%D0%BE%20%D0%B1%D0%BE%D0%BB%D1%8C%D1%88%D0%B5%20%D0%BD%D0%B8%D0%BA%D0%BE%D0%B3%D0%B4%D0%B0%20%D0%BD%D0%B5%20%D1%85%D0%BE%D0%B4%D0%B8%D1%82%D0%B5.%22%7D%2C%7B%22id%22%3A%22d_immortal%22%2C%22type%22%3A%22dis%22%2C%22name%22%3A%22%D0%91%D0%B5%D1%81%D1%81%D0%BC%D0%B5%D1%80%D1%82%D0%BD%D1%8B%D0%B9%22%2C%22desc%22%3A%22%D0%92%D0%B5%D1%81%D1%8C%20%D0%BF%D0%BE%D0%BB%D1%83%D1%87%D0%B0%D0%B5%D0%BC%D1%8B%D0%B9%20%D1%83%D1%80%D0%BE%D0%BD%20%D1%81%D0%BD%D0%B8%D0%B6%D0%B0%D0%B5%D1%82%D1%81%D1%8F%20%D0%B4%D0%BE%201.%20%D0%9F%D1%80%D0%B8%20%D0%BF%D0%BE%D0%BB%D1%83%D1%87%D0%B5%D0%BD%D0%B8%D0%B8%20%D1%83%D1%80%D0%BE%D0%BD%D0%B0%20%D0%BF%D0%BE%D0%BB%D1%83%D1%87%D0%B0%D0%B5%D1%82%D0%B5%20%D1%81%D0%BB%D1%83%D1%87%D0%B0%D0%B9%D0%BD%D1%83%D1%8E%20%D1%82%D1%80%D0%B0%D0%B2%D0%BC%D1%83.%22%7D%2C%7B%22id%22%3A%22d_impostor%22%2C%22type%22%3A%22dis%22%2C%22name%22%3A%22%D0%A1%D0%B8%D0%BD%D0%B4%D1%80%D0%BE%D0%BC%20%D1%81%D0%B0%D0%BC%D0%BE%D0%B7%D0%B2%D0%B0%D0%BD%D1%86%D0%B0%22%2C%22desc%22%3A%22%D0%92%D1%8B%20%D0%B2%D0%B5%D1%81%D1%8C%D0%BC%D0%B0%20%D0%BF%D0%BE%D0%B4%D0%BE%D0%B7%D1%80%D0%B8%D1%82%D0%B5%D0%BB%D1%8C%D0%BD%D1%8B...%22%7D%2C%7B%22id%22%3A%22d_incontinence%22%2C%22type%22%3A%22dis%22%2C%22name%22%3A%22%D0%9D%D0%B5%D0%B4%D0%B5%D1%80%D0%B6%D0%B0%D0%BD%D0%B8%D0%B5%22%2C%22desc%22%3A%22%D0%9F%D1%80%D0%B8%20%D0%BF%D0%BE%D0%BB%D1%83%D1%87%D0%B5%D0%BD%D0%B8%D0%B8%20%D1%83%D1%80%D0%BE%D0%BD%D0%B0%20%D0%B2%D1%8B%20%D0%BF%D0%B8%D1%81%D0%B0%D0%B5%D1%82%D0%B5%D1%81%D1%8C.%22%7D%2C%7B%22id%22%3A%22d_infestation%22%2C%22type%22%3A%22dis%22%2C%22name%22%3A%22%D0%97%D0%B0%D1%80%D0%B0%D0%B6%D0%B5%D0%BD%D0%B8%D0%B5%20%D0%BF%D0%B0%D1%80%D0%B0%D0%B7%D0%B8%D1%82%D0%B0%D0%BC%D0%B8%22%2C%22desc%22%3A%22%D0%92%20%D0%BD%D0%B0%D1%87%D0%B0%D0%BB%D0%B5%20%D1%85%D0%BE%D0%B4%D0%B0%2050%25%20%D1%88%D0%B0%D0%BD%D1%81%20%D0%BF%D1%80%D0%B8%D0%B7%D0%B2%D0%B0%D1%82%D1%8C%20%D1%84%D0%B0%D0%BC%D0%B8%D0%BB%D1%8C%D1%8F%D1%80%D0%B0-%D0%9B%D0%B8%D1%87%D0%B8%D0%BD%D0%BA%D1%83%20%D0%B8%2015%25%20%D1%88%D0%B0%D0%BD%D1%81%20%D0%BF%D1%80%D0%B8%D0%B7%D0%B2%D0%B0%D1%82%D1%8C%20%D0%B2%D1%80%D0%B0%D0%B6%D0%B5%D1%81%D0%BA%D1%83%D1%8E%20%D0%91%D0%BB%D0%BE%D1%85%D1%83.%22%7D%2C%7B%22id%22%3A%22d_insomnia%22%2C%22type%22%3A%22dis%22%2C%22name%22%3A%22%D0%91%D0%B5%D1%81%D1%81%D0%BE%D0%BD%D0%BD%D0%B8%D1%86%D0%B0%22%2C%22desc%22%3A%22%D0%92%D1%8B%20%D0%BD%D0%B5%20%D0%BC%D0%BE%D0%B6%D0%B5%D1%82%D0%B5%20%D1%83%D1%81%D0%BD%D1%83%D1%82%D1%8C.%20%D0%9C%D0%BE%D0%B6%D0%B5%D1%82%D0%B5%20%D0%B4%D0%B2%D0%B8%D0%B3%D0%B0%D1%82%D1%8C%D1%81%D1%8F%20%D0%BB%D0%B8%D1%88%D0%BD%D0%B8%D0%B9%20%D1%80%D0%B0%D0%B7%20%D0%BA%D0%B0%D0%B6%D0%B4%D1%8B%D0%B9%20%D1%85%D0%BE%D0%B4.%20%D0%A1%203-%D0%B3%D0%BE%20%D1%80%D0%B0%D1%83%D0%BD%D0%B4%D0%B0%20%D0%BD%D0%B0%D1%81%D1%82%D1%83%D0%BF%D0%B0%D0%B5%D1%82%20%D0%98%D1%81%D1%82%D0%BE%D1%89%D0%B5%D0%BD%D0%B8%D0%B5.%22%7D%2C%7B%22id%22%3A%22d_prolapse%22%2C%22type%22%3A%22dis%22%2C%22name%22%3A%22%D0%92%D1%8B%D0%BF%D0%B0%D0%B4%D0%B5%D0%BD%D0%B8%D0%B5%20%D0%BA%D0%B8%D1%88%D0%BA%D0%B8%22%2C%22desc%22%3A%22%D0%92%D1%8B%20%D0%BF%D0%BE%D0%BB%D1%83%D1%87%D0%B0%D0%B5%D1%82%D0%B5%20%D0%B4%D0%B2%D0%BE%D0%B9%D0%BD%D0%BE%D0%B9%20%D1%83%D1%80%D0%BE%D0%BD%20%D1%81%D0%BE%20%D1%81%D0%BF%D0%B8%D0%BD%D1%8B.%22%7D%2C%7B%22id%22%3A%22d_ibs%22%2C%22type%22%3A%22dis%22%2C%22name%22%3A%22%D0%A1%D0%B8%D0%BD%D0%B4%D1%80%D0%BE%D0%BC%20%D1%80%D0%B0%D0%B7%D0%B4%D1%80%D0%B0%D0%B6%D1%91%D0%BD%D0%BD%D0%BE%D0%B3%D0%BE%20%D0%BA%D0%B8%D1%88%D0%B5%D1%87%D0%BD%D0%B8%D0%BA%D0%B0%22%2C%22desc%22%3A%22%D0%9F%D1%80%D0%B8%20%D0%BF%D0%BE%D0%BB%D1%83%D1%87%D0%B5%D0%BD%D0%B8%D0%B8%20%D1%83%D1%80%D0%BE%D0%BD%D0%B0%20%D0%B2%D1%8B%20%D0%BA%D0%B0%D0%BA%D0%B0%D0%B5%D1%82%D0%B5.%22%7D%2C%7B%22id%22%3A%22d_kamikaze%22%2C%22type%22%3A%22dis%22%2C%22name%22%3A%22%D0%9A%D0%B0%D0%BC%D0%B8%D0%BA%D0%B0%D0%B4%D0%B7%D0%B5%22%2C%22desc%22%3A%22%D0%92%D1%8B%20%D0%B2%D0%B7%D1%80%D1%8B%D0%B2%D0%B0%D0%B5%D1%82%D0%B5%D1%81%D1%8C%20%D0%BF%D1%80%D0%B8%20%D0%BD%D0%BE%D0%BA%D0%B0%D1%83%D1%82%D0%B5.%22%7D%2C%7B%22id%22%3A%22d_kidney_stone%22%2C%22type%22%3A%22dis%22%2C%22name%22%3A%22%D0%9A%D0%B0%D0%BC%D0%BD%D0%B8%20%D0%B2%20%D0%BF%D0%BE%D1%87%D0%BA%D0%B0%D1%85%22%2C%22desc%22%3A%22%D0%92%20%D0%BA%D0%BE%D0%BD%D1%86%D0%B5%20%D1%85%D0%BE%D0%B4%D0%B0%20%D0%BF%D0%BE%D0%BB%D1%83%D1%87%D0%B0%D0%B5%D1%82%D0%B5%201%20%D1%83%D1%80%D0%BE%D0%BD%20%D0%B8%20%D1%80%D0%BE%D0%B6%D0%B0%D0%B5%D1%82%D0%B5%20%D0%BF%D0%BE%D1%87%D0%B5%D1%87%D0%BD%D1%8B%D0%B9%20%D0%BA%D0%B0%D0%BC%D0%B5%D0%BD%D1%8C.%22%7D%2C%7B%22id%22%3A%22d_leprosy%22%2C%22type%22%3A%22dis%22%2C%22name%22%3A%22%D0%9F%D1%80%D0%BE%D0%BA%D0%B0%D0%B7%D0%B0%22%2C%22desc%22%3A%22%D0%A3%D1%88%D0%B8%D0%B1%202.%20%D0%9F%D1%80%D0%B8%20%D0%BF%D0%BE%D0%BB%D1%83%D1%87%D0%B5%D0%BD%D0%B8%D0%B8%20%D1%83%D0%B4%D0%B0%D1%80%D0%B0%20%D1%81%D0%BE%D0%B7%D0%B4%D0%B0%D1%91%D1%82%D0%B5%20%D0%B5%D0%B4%D1%83.%22%7D%2C%7B%22id%22%3A%22d_lycanthropy%22%2C%22type%22%3A%22dis%22%2C%22name%22%3A%22%D0%9B%D0%B8%D0%BA%D0%B0%D0%BD%D1%82%D1%80%D0%BE%D0%BF%D0%B8%D1%8F%22%2C%22desc%22%3A%2233%25%20%D1%88%D0%B0%D0%BD%D1%81%20%D0%B2%D0%BE%D0%B9%D1%82%D0%B8%20%D0%B2%20%D1%84%D0%BE%D1%80%D0%BC%D1%83%20%D0%92%D0%BE%D0%BB%D0%BA%D0%B0%20%D0%B2%20%D0%BD%D0%B0%D1%87%D0%B0%D0%BB%D0%B5%20%D1%85%D0%BE%D0%B4%D0%B0.%22%7D%2C%7B%22id%22%3A%22d_munchausen%22%2C%22type%22%3A%22dis%22%2C%22name%22%3A%22%D0%94%D0%B5%D0%BB%D0%B5%D0%B3%D0%B8%D1%80%D0%BE%D0%B2%D0%B0%D0%BD%D0%BD%D1%8B%D0%B9%20%D1%81%D0%B8%D0%BD%D0%B4%D1%80%D0%BE%D0%BC%20%D0%9C%D1%8E%D0%BD%D1%85%D0%B3%D0%B0%D1%83%D0%B7%D0%B5%D0%BD%D0%B0%22%2C%22desc%22%3A%22%D0%95%D1%81%D0%BB%D0%B8%20%D1%83%20%D0%B2%D0%B0%D1%81%20%D0%B5%D1%81%D1%82%D1%8C%202-%D0%B5%20%D1%80%D0%B0%D1%81%D1%81%D1%82%D1%80%D0%BE%D0%B9%D1%81%D1%82%D0%B2%D0%BE%2C%20%D0%B2%D1%81%D0%B5%20%D0%BE%D1%81%D1%82%D0%B0%D0%BB%D1%8C%D0%BD%D1%8B%D0%B5%20%D0%BA%D0%BE%D1%82%D1%8B%20%D0%B2%20%D0%BE%D1%82%D1%80%D1%8F%D0%B4%D0%B5%20%D0%BF%D0%BE%D0%BB%D1%83%D1%87%D0%B0%D1%8E%D1%82%20%D0%B5%D0%B3%D0%BE%20%D0%B2%20%D0%BD%D0%B0%D1%87%D0%B0%D0%BB%D0%B5%20%D0%B1%D0%BE%D1%8F.%22%7D%2C%7B%22id%22%3A%22d_narcolepsy%22%2C%22type%22%3A%22dis%22%2C%22name%22%3A%22%D0%9D%D0%B0%D1%80%D0%BA%D0%BE%D0%BB%D0%B5%D0%BF%D1%81%D0%B8%D1%8F%22%2C%22desc%22%3A%22%D0%92%20%D0%BA%D0%BE%D0%BD%D1%86%D0%B5%20%D1%85%D0%BE%D0%B4%D0%B0%20%D0%B7%D0%B0%D1%81%D1%8B%D0%BF%D0%B0%D0%B5%D1%82%D0%B5%2C%20%D0%BB%D0%B5%D1%87%D0%B8%D1%82%D0%B5%2010%20%D0%A5%D0%9F%20%D0%B8%20%D0%BF%D0%BE%D0%BB%D1%83%D1%87%D0%B0%D0%B5%D1%82%D0%B5%207%20%D0%BC%D0%B0%D0%BD%D1%8B.%22%7D%2C%7B%22id%22%3A%22d_necrophage%22%2C%22type%22%3A%22dis%22%2C%22name%22%3A%22%D0%9D%D0%B5%D0%BA%D1%80%D0%BE%D1%84%D0%B0%D0%B3%22%2C%22desc%22%3A%22%D0%92%20%D0%BD%D0%B0%D1%87%D0%B0%D0%BB%D0%B5%20%D1%85%D0%BE%D0%B4%D0%B0%2C%20%D0%B5%D1%81%D0%BB%D0%B8%20%D1%80%D1%8F%D0%B4%D0%BE%D0%BC%20%D0%B5%D1%81%D1%82%D1%8C%20%D1%82%D1%80%D1%83%D0%BF%2C%20%D0%B1%D0%B5%D0%B6%D0%B8%D1%82%D0%B5%20%D0%BA%20%D0%BD%D0%B5%D0%BC%D1%83%20%D0%B8%20%D1%81%D1%8A%D0%B5%D0%B4%D0%B0%D0%B5%D1%82%D0%B5%3A%20%D0%92%D1%81%D0%B5%20%D1%81%D1%82%D0%B0%D1%82%D1%8B%20%D0%B2%D0%B2%D0%B5%D1%80%D1%85%20%D0%B8%20%D0%BB%D0%B5%D1%87%D0%B5%D0%BD%D0%B8%D0%B5%204%20%D0%A5%D0%9F.%22%7D%2C%7B%22id%22%3A%22d_necrosis%22%2C%22type%22%3A%22dis%22%2C%22name%22%3A%22%D0%9D%D0%B5%D0%BA%D1%80%D0%BE%D0%B7%22%2C%22desc%22%3A%22%2B2%20%D0%A1%D0%B8%D0%BB%D0%B0%2C%20%2B2%20%D0%A5%D0%9F.%20%D0%9F%D1%80%D0%B8%20%D0%BF%D0%BE%D0%BB%D1%83%D1%87%D0%B5%D0%BD%D0%B8%D0%B8%20%D1%83%D1%80%D0%BE%D0%BD%D0%B0%20%D0%BF%D0%BE%D0%BB%D1%83%D1%87%D0%B0%D0%B5%D1%82%D0%B5%20-1%20%D0%A5%D0%9F%2C%20-1%20%D0%A1%D0%B8%D0%BB%D0%B0%20%D0%B8%20%D1%81%D0%BE%D0%B7%D0%B4%D0%B0%D1%91%D1%82%D0%B5%20%D0%BE%D1%82%D1%80%D0%B0%D0%B2%D0%BB%D0%B5%D0%BD%D0%BD%D1%83%D1%8E%20%D0%B5%D0%B4%D1%83.%22%7D%2C%7B%22id%22%3A%22d_nudist%22%2C%22type%22%3A%22dis%22%2C%22name%22%3A%22%D0%9D%D1%83%D0%B4%D0%B8%D1%81%D1%82%22%2C%22desc%22%3A%22%2B5%20%D0%A1%D0%BA%D0%BE%D1%80%D0%BE%D1%81%D1%82%D1%8C.%20%2B50%25%20%D1%88%D0%B0%D0%BD%D1%81%20%D1%83%D0%BA%D0%BB%D0%BE%D0%BD%D0%B5%D0%BD%D0%B8%D1%8F.%20%D0%9D%D0%B5%D0%BB%D1%8C%D0%B7%D1%8F%20%D0%BD%D0%BE%D1%81%D0%B8%D1%82%D1%8C%20%D0%B1%D1%80%D0%BE%D0%BD%D1%8E.%22%7D%2C%7B%22id%22%3A%22d_ocd%22%2C%22type%22%3A%22dis%22%2C%22name%22%3A%22%D0%9E%D0%9A%D0%A0%22%2C%22desc%22%3A%22%D0%91%D0%BE%D0%BD%D1%83%D1%81%D0%BD%D0%B0%D1%8F%20%D1%81%D0%BF%D0%BE%D1%81%D0%BE%D0%B1%D0%BD%D0%BE%D1%81%D1%82%D1%8C%3A%20%D0%A3%D0%BC%D1%8B%D0%B2%D0%B0%D0%BD%D0%B8%D0%B5.%20%D0%95%D1%81%D0%BB%D0%B8%20%D0%BD%D0%B5%20%D0%B8%D1%81%D0%BF%D0%BE%D0%BB%D1%8C%D0%B7%D0%BE%D0%B2%D0%B0%D0%BB%D0%B8%20%D0%B5%D1%91%20%D0%B2%20%D1%81%D0%B2%D0%BE%D0%B9%20%D1%85%D0%BE%D0%B4%2C%20%D0%BF%D0%BE%D0%BB%D1%83%D1%87%D0%B0%D0%B5%D1%82%D0%B5%202%20%D1%83%D1%80%D0%BE%D0%BD%D0%B0.%22%7D%2C%7B%22id%22%3A%22d_orange_fetin%22%2C%22type%22%3A%22dis%22%2C%22name%22%3A%22%D0%9E%D1%80%D0%B0%D0%BD%D0%B6%D0%B5%D0%B2%D1%8B%D0%B9%20%D1%84%D0%B5%D1%82%D0%B8%D0%BD%20(%D0%92%D1%83%D0%BB%D0%BA%D0%B0%D0%BD)%22%2C%22desc%22%3A%2210%25%20%D1%88%D0%B0%D0%BD%D1%81%20%D0%BF%D0%B5%D1%80%D0%B5%D0%B4%D0%B0%D1%87%D0%B8%20%D1%83%D0%BF%D1%80%D0%B0%D0%B2%D0%BB%D0%B5%D0%BD%D0%B8%D1%8F%20%D0%98%D0%98%20%D0%BA%D0%B0%D0%B6%D0%B4%D1%8B%D0%B9%20%D1%85%D0%BE%D0%B4.%20%D0%9F%D1%80%D0%B8%20%D1%83%D0%B1%D0%B8%D0%B9%D1%81%D1%82%D0%B2%D0%B5%20%D0%B2%D1%80%D0%B0%D0%B3%D0%B0%20%D0%BF%D0%BE%D0%BB%D1%83%D1%87%D0%B0%D0%B5%D1%82%D0%B5%203%20%D0%BC%D0%B0%D0%BD%D1%8B%20%D0%B8%20%D0%BB%D0%B5%D1%87%D0%B8%D1%82%D0%B5%202%20%D0%A5%D0%9F.%22%7D%2C%7B%22id%22%3A%22d_osteogen%22%2C%22type%22%3A%22dis%22%2C%22name%22%3A%22%D0%9D%D0%B5%D1%81%D0%BE%D0%B2%D0%B5%D1%80%D1%88%D0%B5%D0%BD%D0%BD%D1%8B%D0%B9%20%D0%BE%D1%81%D1%82%D0%B5%D0%BE%D0%B3%D0%B5%D0%BD%D0%B5%D0%B7%22%2C%22desc%22%3A%22%2B2%20%D0%A3%D1%88%D0%B8%D0%B1%2C%20%2B2%20%D0%9A%D1%80%D0%BE%D0%B2%D0%B0%D0%B2%D1%8B%D0%B5%20%D1%88%D0%B8%D0%BF%D1%8B%2C%20%2B2%20%D0%A8%D0%B8%D0%BF%D1%8B.%20%D0%9F%D1%80%D0%B8%20%D0%BD%D0%BE%D0%BA%D0%B0%D1%83%D1%82%D0%B5%20%D0%BF%D0%BE%D0%BB%D1%83%D1%87%D0%B0%D0%B5%D1%82%D0%B5%20%D0%B4%D0%BE%D0%BF%D0%BE%D0%BB%D0%BD%D0%B8%D1%82%D0%B5%D0%BB%D1%8C%D0%BD%D1%83%D1%8E%20%D1%82%D1%80%D0%B0%D0%B2%D0%BC%D1%83.%22%7D%2C%7B%22id%22%3A%22d_pacifist%22%2C%22type%22%3A%22dis%22%2C%22name%22%3A%22%D0%9F%D0%B0%D1%86%D0%B8%D1%84%D0%B8%D1%81%D1%82%22%2C%22desc%22%3A%22%D0%92%D1%8B%20%D0%BD%D0%B5%20%D0%BC%D0%BE%D0%B6%D0%B5%D1%82%D0%B5%20%D1%83%D0%B1%D0%B8%D0%B2%D0%B0%D1%82%D1%8C%20%D1%8E%D0%BD%D0%B8%D1%82%D0%BE%D0%B2.%20%D0%95%D1%81%D0%BB%D0%B8%20%D0%B7%D0%B0%D0%BA%D0%BE%D0%BD%D1%87%D0%B8%D0%BB%D0%B8%20%D1%85%D0%BE%D0%B4%20%D0%B1%D0%B5%D0%B7%20%D0%B1%D0%B0%D0%B7%D0%BE%D0%B2%D0%BE%D0%B9%20%D0%B0%D1%82%D0%B0%D0%BA%D0%B8%20%E2%80%94%20%D0%BF%D0%BE%D0%BB%D1%83%D1%87%D0%B0%D0%B5%D1%82%D0%B5%207%20%D0%BC%D0%B0%D0%BD%D1%8B.%22%7D%2C%7B%22id%22%3A%22d_paranoia%22%2C%22type%22%3A%22dis%22%2C%22name%22%3A%22%D0%9F%D0%B0%D1%80%D0%B0%D0%BD%D0%BE%D0%B9%D1%8F%22%2C%22desc%22%3A%22%D0%9A%D0%BE%D0%B3%D0%B4%D0%B0%20%D1%8E%D0%BD%D0%B8%D1%82%20%D0%B7%D0%B0%D0%BA%D0%B0%D0%BD%D1%87%D0%B8%D0%B2%D0%B0%D0%B5%D1%82%20%D0%B4%D0%B2%D0%B8%D0%B6%D0%B5%D0%BD%D0%B8%D0%B5%20%D0%BF%D1%80%D1%8F%D0%BC%D0%BE%20%D0%B7%D0%B0%20%D0%B2%D0%B0%D1%88%D0%B5%D0%B9%20%D1%81%D0%BF%D0%B8%D0%BD%D0%BE%D0%B9%2C%20%D0%B0%D1%82%D0%B0%D0%BA%D1%83%D0%B5%D1%82%D0%B5%20%D0%B5%D0%B3%D0%BE%20%D0%B8%20%D0%BF%D0%BE%D0%BB%D1%83%D1%87%D0%B0%D0%B5%D1%82%D0%B5%20%D0%A1%D1%82%D1%80%D0%B0%D1%85.%22%7D%2C%7B%22id%22%3A%22d_paraplegic%22%2C%22type%22%3A%22dis%22%2C%22name%22%3A%22%D0%9F%D0%B0%D1%80%D0%B0%D0%BF%D0%BB%D0%B5%D0%B3%D0%B8%D1%8F%22%2C%22desc%22%3A%22%2B2%20%D0%98%D0%BD%D1%82%D0%B5%D0%BB%D0%BB%D0%B5%D0%BA%D1%82.%20%D0%94%D0%B0%D0%BB%D1%8C%D0%BD%D0%BE%D1%81%D1%82%D1%8C%20%D0%B4%D0%B2%D0%B8%D0%B6%D0%B5%D0%BD%D0%B8%D1%8F%2C%20%D1%80%D1%8B%D0%B2%D0%BA%D0%BE%D0%B2%20%D0%B8%20%D0%BF%D1%80%D1%8B%D0%B6%D0%BA%D0%BE%D0%B2%20%D0%BE%D0%B3%D1%80%D0%B0%D0%BD%D0%B8%D1%87%D0%B5%D0%BD%D0%B0%201%20%D0%BA%D0%BB%D0%B5%D1%82%D0%BA%D0%BE%D0%B9.%20%D0%92%D1%80%D0%B0%D0%B3%D0%B8%20%D0%BD%D0%B5%20%D0%B0%D1%82%D0%B0%D0%BA%D1%83%D1%8E%D1%82%20%D0%B2%D0%B0%D1%81%20%D0%B2%20%D0%BF%D1%80%D0%B8%D0%BE%D1%80%D0%B8%D1%82%D0%B5%D1%82%D0%B5.%22%7D%2C%7B%22id%22%3A%22d_phony%22%2C%22type%22%3A%22dis%22%2C%22name%22%3A%22%D0%9F%D1%80%D0%B8%D1%82%D0%B2%D0%BE%D1%80%D1%89%D0%B8%D0%BA%22%2C%22desc%22%3A%22%2B2%20%D0%A5%D0%B0%D1%80%D0%B8%D0%B7%D0%BC%D0%B0.%20%D0%9D%D0%B0%D1%87%D0%B8%D0%BD%D0%B0%D0%B5%D1%82%D0%B5%20%D0%B1%D0%BE%D0%B9%20%D1%81%20%D0%BF%D0%BE%D0%BB%D0%BD%D0%BE%D0%B9%20%D0%BC%D0%B0%D0%BD%D0%BE%D0%B9.%20%D0%9C%D0%B0%D0%BD%D0%B0%20%D0%BD%D0%B5%20%D1%80%D0%B5%D0%B3%D0%B5%D0%BD%D0%B5%D1%80%D0%B8%D1%80%D1%83%D0%B5%D1%82.%22%7D%2C%7B%22id%22%3A%22d_pica%22%2C%22type%22%3A%22dis%22%2C%22name%22%3A%22%D0%98%D0%B7%D0%B2%D1%80%D0%B0%D1%89%D1%91%D0%BD%D0%BD%D1%8B%D0%B9%20%D0%B0%D0%BF%D0%BF%D0%B5%D1%82%D0%B8%D1%82%20(%D0%9F%D0%B8%D0%BA%D0%B0)%22%2C%22desc%22%3A%22%D0%9F%D0%BE%D0%B4%D0%B1%D0%B8%D1%80%D0%B0%D1%8F%20%D0%BC%D0%BE%D0%BD%D0%B5%D1%82%D1%83%20%D0%B8%D0%BB%D0%B8%20%D1%85%D0%BB%D0%B0%D0%BC%2C%20%D0%B2%D1%8B%20%D0%BB%D0%B5%D1%87%D0%B8%D1%82%D0%B5%D1%81%D1%8C%20%D0%B2%D0%BC%D0%B5%D1%81%D1%82%D0%BE%20%D0%B8%D1%85%20%D0%BE%D0%B1%D1%8B%D1%87%D0%BD%D0%BE%D0%B3%D0%BE%20%D1%8D%D1%84%D1%84%D0%B5%D0%BA%D1%82%D0%B0.%22%7D%2C%7B%22id%22%3A%22d_ptsd%22%2C%22type%22%3A%22dis%22%2C%22name%22%3A%22%D0%9F%D0%A2%D0%A1%D0%A0%22%2C%22desc%22%3A%22%D0%9F%D1%80%D0%B8%20%D0%BF%D0%BE%D0%BB%D1%83%D1%87%D0%B5%D0%BD%D0%B8%D0%B8%20%D1%83%D1%80%D0%BE%D0%BD%D0%B0%20%D0%BF%D0%BE%D0%BB%D1%83%D1%87%D0%B0%D0%B5%D1%82%D0%B5%20%D0%A1%D1%82%D1%80%D0%B0%D1%85%20%D0%B8%20%2B2%20%D0%BA%20%D0%A3%D1%80%D0%BE%D0%BD%D1%83.%22%7D%2C%7B%22id%22%3A%22d_pox%22%2C%22type%22%3A%22dis%22%2C%22name%22%3A%22%D0%9E%D1%81%D0%BF%D0%B0%22%2C%22desc%22%3A%2210%25%20%D1%88%D0%B0%D0%BD%D1%81%20%D0%BF%D1%80%D0%BE%D0%BF%D1%83%D1%81%D1%82%D0%B8%D1%82%D1%8C%20%D1%85%D0%BE%D0%B4%2C%20%D1%87%D1%82%D0%BE%D0%B1%D1%8B%20%D0%BF%D0%BE%D1%87%D0%B5%D1%81%D0%B0%D1%82%D1%8C%D1%81%D1%8F.%20%D0%91%D0%B0%D0%B7%D0%BE%D0%B2%D0%B0%D1%8F%20%D0%B0%D1%82%D0%B0%D0%BA%D0%B0%20%D1%81%2050%25%20%D1%88%D0%B0%D0%BD%D1%81%D0%BE%D0%BC%20%D0%BD%D0%B0%D0%BA%D0%BB%D0%B0%D0%B4%D1%8B%D0%B2%D0%B0%D0%B5%D1%82%20%D0%AF%D0%B4%201.%205%25%20%D1%88%D0%B0%D0%BD%D1%81%20%D0%B2%D1%8B%D0%B7%D0%B4%D0%BE%D1%80%D0%BE%D0%B2%D0%B5%D1%82%D1%8C%20%D0%B2%20%D0%BA%D0%BE%D0%BD%D1%86%D0%B5%20%D1%80%D0%B0%D1%83%D0%BD%D0%B4%D0%B0.%20%D0%97%D0%B0%D1%80%D0%B0%D0%B7%D0%BD%D0%BE.%22%7D%2C%7B%22id%22%3A%22d_prim_dwarf%22%2C%22type%22%3A%22dis%22%2C%22name%22%3A%22%D0%9F%D1%80%D0%B8%D0%BC%D0%BE%D1%80%D0%B4%D0%B8%D0%B0%D0%BB%D1%8C%D0%BD%D1%8B%D0%B9%20%D0%BA%D0%B0%D1%80%D0%BB%D0%B8%D0%BA%22%2C%22desc%22%3A%22%2B12%20%D0%A3%D0%B4%D0%B0%D1%87%D0%B0%2C%20-2%20%D0%A1%D0%B8%D0%BB%D0%B0%2C%20-2%20%D0%94%D0%B0%D0%BB%D1%8C%D0%BD%D0%BE%D1%81%D1%82%D1%8C%2C%20-2%20%D0%A5%D0%9F%2C%20-2%20%D0%98%D0%BD%D1%82%D0%B5%D0%BB%D0%BB%D0%B5%D0%BA%D1%82%2C%20-2%20%D0%A1%D0%BA%D0%BE%D1%80%D0%BE%D1%81%D1%82%D1%8C%2C%20-2%20%D0%A5%D0%B0%D1%80%D0%B8%D0%B7%D0%BC%D0%B0.%22%7D%2C%7B%22id%22%3A%22d_psychosis%22%2C%22type%22%3A%22dis%22%2C%22name%22%3A%22%D0%9F%D1%81%D0%B8%D1%85%D0%BE%D0%B7%22%2C%22desc%22%3A%22%2B1%20%D0%BA%D0%BE%20%D0%B2%D1%81%D0%B5%D0%BC%207%20%D1%81%D1%82%D0%B0%D1%82%D0%B0%D0%BC.%20%D0%9F%D0%BE%D0%BB%D1%83%D1%87%D0%B0%D0%B5%D1%82%D0%B5%20%D0%91%D0%B5%D0%B7%D1%83%D0%BC%D0%B8%D0%B5%20%D0%B4%D0%BE%20%D0%BA%D0%BE%D0%BD%D1%86%D0%B0%20%D0%B1%D0%BE%D1%8F%20%D0%BF%D0%BE%D1%81%D0%BB%D0%B5%20%D0%B7%D0%B0%D0%B2%D0%B5%D1%80%D1%88%D0%B5%D0%BD%D0%B8%D1%8F%201-%D0%B3%D0%BE%20%D1%85%D0%BE%D0%B4%D0%B0.%22%7D%2C%7B%22id%22%3A%22d_punctured_eye%22%2C%22type%22%3A%22dis%22%2C%22name%22%3A%22%D0%9F%D1%80%D0%BE%D1%82%D0%BA%D0%BD%D1%83%D1%82%D1%8B%D0%B9%20%D0%B3%D0%BB%D0%B0%D0%B7%22%2C%22desc%22%3A%22%2B10%25%20%D1%88%D0%B0%D0%BD%D1%81%20%D0%BF%D1%80%D0%BE%D0%BC%D0%B0%D1%85%D0%B0.%20%D0%9D%D0%B5%D0%BB%D1%8C%D0%B7%D1%8F%20%D0%BD%D0%BE%D1%81%D0%B8%D1%82%D1%8C%20%D0%B1%D1%80%D0%BE%D0%BD%D1%8E%20%D0%B4%D0%BB%D1%8F%20%D0%BB%D0%B8%D1%86%D0%B0.%20%D0%94%D0%B0%D1%91%D1%82%20%D0%B1%D1%80%D0%B5%D0%BB%D0%BE%D0%BA%20%D0%93%D0%BB%D0%B0%D0%B7%D0%BD%D0%BE%D0%B5%20%D1%8F%D0%B1%D0%BB%D0%BE%D0%BA%D0%BE.%22%7D%2C%7B%22id%22%3A%22d_purple_fetin%22%2C%22type%22%3A%22dis%22%2C%22name%22%3A%22%D0%A4%D0%B8%D0%BE%D0%BB%D0%B5%D1%82%D0%BE%D0%B2%D1%8B%D0%B9%20%D1%84%D0%B5%D1%82%D0%B8%D0%BD%20(%D0%92%D1%83%D0%BB%D0%BA%D0%B0%D0%BD)%22%2C%22desc%22%3A%2210%25%20%D1%88%D0%B0%D0%BD%D1%81%20%D0%BF%D0%B5%D1%80%D0%B5%D0%B4%D0%B0%D1%87%D0%B8%20%D1%83%D0%BF%D1%80%D0%B0%D0%B2%D0%BB%D0%B5%D0%BD%D0%B8%D1%8F%20%D0%98%D0%98%20%D0%BA%D0%B0%D0%B6%D0%B4%D1%8B%D0%B9%20%D1%85%D0%BE%D0%B4.%20%D0%92%D1%8B%20%D0%BC%D0%BE%D0%B6%D0%B5%D1%82%D0%B5%20%D0%BF%D0%B5%D1%80%D0%B5%D0%B1%D1%80%D0%B0%D1%81%D1%8B%D0%B2%D0%B0%D1%82%D1%8C%20%D0%B2%D1%8B%D0%B1%D0%BE%D1%80%20%D0%BF%D1%80%D0%B8%20%D0%BF%D0%BE%D0%B2%D1%8B%D1%88%D0%B5%D0%BD%D0%B8%D0%B8%20%D1%83%D1%80%D0%BE%D0%B2%D0%BD%D1%8F%203%20%D1%80%D0%B0%D0%B7%D0%B0.%22%7D%2C%7B%22id%22%3A%22d_rabies%22%2C%22type%22%3A%22dis%22%2C%22name%22%3A%22%D0%91%D0%B5%D1%88%D0%B5%D0%BD%D1%81%D1%82%D0%B2%D0%BE%22%2C%22desc%22%3A%22%D0%91%D0%B0%D0%B7%D0%BE%D0%B2%D0%B0%D1%8F%20%D0%B0%D1%82%D0%B0%D0%BA%D0%B0%20%D0%B1%D0%BB%D0%B8%D0%B6%D0%BD%D1%8F%D1%8F.%20%D0%9D%D0%B5%D0%BB%D1%8C%D0%B7%D1%8F%20%D0%BD%D0%BE%D1%81%D0%B8%D1%82%D1%8C%20%D0%B1%D1%80%D0%BE%D0%BD%D1%8E%20%D0%B4%D0%BB%D1%8F%20%D0%BB%D0%B8%D1%86%D0%B0.%20%D0%9F%D0%BE%D1%81%D0%BB%D0%B5%20%D0%B1%D0%BE%D1%8F%20%2B2%20%D0%A1%D0%B8%D0%BB%D0%B0%20%D0%B8%20-1%20%D0%98%D0%BD%D1%82%D0%B5%D0%BB%D0%BB%D0%B5%D0%BA%D1%82.%20%D0%95%D1%81%D0%BB%D0%B8%20%D0%98%D0%BD%D1%82%D0%B5%D0%BB%D0%BB%D0%B5%D0%BA%D1%82%200%20%D0%B8%D0%BB%D0%B8%20%D0%BD%D0%B8%D0%B6%D0%B5%20%E2%80%94%20%D0%91%D0%B5%D0%B7%D1%83%D0%BC%D0%B8%D0%B5.%22%7D%2C%7B%22id%22%3A%22d_savant%22%2C%22type%22%3A%22dis%22%2C%22name%22%3A%22%D0%A1%D0%B8%D0%BD%D0%B4%D1%80%D0%BE%D0%BC%20%D1%81%D0%B0%D0%B2%D0%B0%D0%BD%D1%82%D0%B0%22%2C%22desc%22%3A%22%2B12%20%D0%98%D0%BD%D1%82%D0%B5%D0%BB%D0%BB%D0%B5%D0%BA%D1%82%2C%20-2%20%D0%A1%D0%B8%D0%BB%D0%B0%2C%20-2%20%D0%94%D0%B0%D0%BB%D1%8C%D0%BD%D0%BE%D1%81%D1%82%D1%8C%2C%20-2%20%D0%A5%D0%9F%2C%20-2%20%D0%A1%D0%BA%D0%BE%D1%80%D0%BE%D1%81%D1%82%D1%8C%2C%20-2%20%D0%A5%D0%B0%D1%80%D0%B8%D0%B7%D0%BC%D0%B0%2C%20-2%20%D0%A3%D0%B4%D0%B0%D1%87%D0%B0.%22%7D%2C%7B%22id%22%3A%22d_scaly_scabs%22%2C%22type%22%3A%22dis%22%2C%22name%22%3A%22%D0%A7%D0%B5%D1%88%D1%83%D0%B9%D1%87%D0%B0%D1%82%D1%8B%D0%B5%20%D1%81%D1%82%D1%80%D1%83%D0%BF%D1%8C%D1%8F%22%2C%22desc%22%3A%22%2B8%20%D0%91%D1%80%D0%BE%D0%BD%D1%8F%2C%20-2%20%D0%A5%D0%9F.%22%7D%2C%7B%22id%22%3A%22d_scatological%22%2C%22type%22%3A%22dis%22%2C%22name%22%3A%22%D0%9A%D0%BE%D0%BF%D1%80%D0%BE%D1%84%D0%B0%D0%B3%D0%B8%D1%8F%22%2C%22desc%22%3A%22%D0%9B%D0%B5%D1%87%D0%B8%D1%82%D0%B5%205%20%D0%A5%D0%9F%20%D0%BF%D1%80%D0%B8%20%D1%83%D1%80%D0%BE%D0%BD%D0%B5%20%D0%BA%D0%B0%D0%BA%D0%B0%D1%88%D0%BA%D0%B5.%20%D0%92%20%D0%BD%D0%B0%D1%87%D0%B0%D0%BB%D0%B5%20%D1%85%D0%BE%D0%B4%D0%B0%2C%20%D0%B5%D1%81%D0%BB%D0%B8%20%D1%80%D1%8F%D0%B4%D0%BE%D0%BC%20%D0%B5%D1%81%D1%82%D1%8C%20%D0%BA%D0%B0%D0%BA%D0%B0%D1%88%D0%BA%D0%B0%2C%20%D0%B0%D0%B2%D1%82%D0%BE%D0%BC%D0%B0%D1%82%D0%B8%D1%87%D0%B5%D1%81%D0%BA%D0%B8%20%D0%BF%D0%BE%D0%B4%D1%85%D0%BE%D0%B4%D0%B8%D1%82%D0%B5%20%D0%B8%20%D1%81%D1%8A%D0%B5%D0%B4%D0%B0%D0%B5%D1%82%D0%B5%20%D0%B5%D1%91.%22%7D%2C%7B%22id%22%3A%22d_schizo%22%2C%22type%22%3A%22dis%22%2C%22name%22%3A%22%D0%A8%D0%B8%D0%B7%D0%BE%D1%84%D1%80%D0%B5%D0%BD%D0%B8%D1%8F%22%2C%22desc%22%3A%22%D0%92%20%D0%BA%D0%BE%D0%BD%D1%86%D0%B5%20%D1%85%D0%BE%D0%B4%D0%B0%20%D1%81%D0%BE%D0%B7%D0%B4%D0%B0%D1%91%D1%82%20%D0%B3%D0%B0%D0%BB%D0%BB%D1%8E%D1%86%D0%B8%D0%BD%D0%B0%D1%86%D0%B8%D1%8E%20%D1%81%20%D0%91%D0%B5%D0%B7%D1%83%D0%BC%D0%B8%D0%B5%D0%BC%2C%20%D0%BA%D0%BE%D1%82%D0%BE%D1%80%D0%B0%D1%8F%20%D0%B0%D1%82%D0%B0%D0%BA%D1%83%D0%B5%D1%82%20%D0%B2%D1%81%D0%B5%D1%85%2C%20%D0%BA%D1%80%D0%BE%D0%BC%D0%B5%20%D0%B2%D0%B0%D1%81%2C%20%D0%B8%20%D0%B8%D1%81%D1%87%D0%B5%D0%B7%D0%B0%D0%B5%D1%82%20%D0%BF%D0%BE%D1%81%D0%BB%D0%B5%20%D1%85%D0%BE%D0%B4%D0%B0.%22%7D%2C%7B%22id%22%3A%22d_schrodinger%22%2C%22type%22%3A%22dis%22%2C%22name%22%3A%22%D0%A1%D0%B8%D0%BD%D0%B4%D1%80%D0%BE%D0%BC%20%D0%A8%D1%80%D1%91%D0%B4%D0%B8%D0%BD%D0%B3%D0%B5%D1%80%D0%B0%22%2C%22desc%22%3A%2250%25%20%D1%88%D0%B0%D0%BD%D1%81%20%D0%BD%D0%B0%D1%87%D0%B0%D1%82%D1%8C%20%D0%B1%D0%BE%D0%B9%20%D0%BC%D1%91%D1%80%D1%82%D0%B2%D1%8B%D0%BC%2C%20%D0%BB%D0%B8%D0%B1%D0%BE%20%D0%B6%D0%B8%D0%B2%D1%8B%D0%BC%20%D1%81%20%D0%BF%D0%BE%D0%BB%D0%BD%D1%8B%D0%BC%20%D0%A5%D0%9F%2C%20%D0%92%D1%81%D0%B5%20%D1%81%D1%82%D0%B0%D1%82%D1%8B%20%2B2%20%D0%B8%20%D0%B4%D0%BE%D0%BF.%20%D1%85%D0%BE%D0%B4%D0%BE%D0%BC%20%D0%B2%20%D0%BD%D0%B0%D1%87%D0%B0%D0%BB%D0%B5%20%D0%B1%D0%BE%D1%8F.%22%7D%2C%7B%22id%22%3A%22d_scleroderma%22%2C%22type%22%3A%22dis%22%2C%22name%22%3A%22%D0%A1%D0%BA%D0%BB%D0%B5%D1%80%D0%BE%D0%B4%D0%B5%D1%80%D0%BC%D0%B8%D1%8F%22%2C%22desc%22%3A%22%D0%92%20%D0%BD%D0%B0%D1%87%D0%B0%D0%BB%D0%B5%20%D0%B1%D0%BE%D1%8F%20%D1%82%D0%B5%D1%80%D1%8F%D0%B5%D1%82%D0%B5%20%D0%B2%D1%81%D1%91%20%D0%A5%D0%9F%20%D0%BA%D1%80%D0%BE%D0%BC%D0%B5%201%2C%20%D0%BD%D0%BE%20%D0%BF%D0%BE%D0%BB%D1%83%D1%87%D0%B0%D0%B5%D1%82%D0%B5%20%D1%81%D1%82%D0%BE%D0%BB%D1%8C%D0%BA%D0%BE%20%D0%B6%D0%B5%20%D0%91%D1%80%D0%BE%D0%BD%D0%B8.%22%7D%2C%7B%22id%22%3A%22d_sens_face%22%2C%22type%22%3A%22dis%22%2C%22name%22%3A%22%D0%A1%D0%B5%D0%BD%D1%81%D0%BE%D1%80%D0%BD%D0%B0%D1%8F%20%D0%BF%D0%B5%D1%80%D0%B5%D0%B3%D1%80%D1%83%D0%B7%D0%BA%D0%B0%20(%D0%9B%D0%B8%D1%86%D0%BE)%22%2C%22desc%22%3A%22%D0%97%D0%B0%D0%B1%D0%BB%D0%BE%D0%BA%D0%B8%D1%80%D0%BE%D0%B2%D0%B0%D0%BD%D1%8B%20%D0%B2%D1%81%D0%B5%20%D1%81%D0%BB%D0%BE%D1%82%D1%8B%2C%20%D0%BA%D1%80%D0%BE%D0%BC%D0%B5%20%D0%BB%D0%B8%D1%86%D0%B0.%20%D0%AD%D1%84%D1%84%D0%B5%D0%BA%D1%82%D1%8B%20%D0%BF%D1%80%D0%B5%D0%B4%D0%BC%D0%B5%D1%82%D0%B0%20%D0%B4%D0%BB%D1%8F%20%D0%BB%D0%B8%D1%86%D0%B0%20%D1%83%D1%82%D1%80%D0%B0%D0%B8%D0%B2%D0%B0%D1%8E%D1%82%D1%81%D1%8F!%22%7D%2C%7B%22id%22%3A%22d_sens_head%22%2C%22type%22%3A%22dis%22%2C%22name%22%3A%22%D0%A1%D0%B5%D0%BD%D1%81%D0%BE%D1%80%D0%BD%D0%B0%D1%8F%20%D0%BF%D0%B5%D1%80%D0%B5%D0%B3%D1%80%D1%83%D0%B7%D0%BA%D0%B0%20(%D0%93%D0%BE%D0%BB%D0%BE%D0%B2%D0%B0)%22%2C%22desc%22%3A%22%D0%97%D0%B0%D0%B1%D0%BB%D0%BE%D0%BA%D0%B8%D1%80%D0%BE%D0%B2%D0%B0%D0%BD%D1%8B%20%D0%B2%D1%81%D0%B5%20%D1%81%D0%BB%D0%BE%D1%82%D1%8B%2C%20%D0%BA%D1%80%D0%BE%D0%BC%D0%B5%20%D0%B3%D0%BE%D0%BB%D0%BE%D0%B2%D1%8B.%20%D0%AD%D1%84%D1%84%D0%B5%D0%BA%D1%82%D1%8B%20%D1%88%D0%BB%D0%B5%D0%BC%D0%B0%20%D1%83%D1%82%D1%80%D0%B0%D0%B8%D0%B2%D0%B0%D1%8E%D1%82%D1%81%D1%8F!%22%7D%2C%7B%22id%22%3A%22d_sens_neck%22%2C%22type%22%3A%22dis%22%2C%22name%22%3A%22%D0%A1%D0%B5%D0%BD%D1%81%D0%BE%D1%80%D0%BD%D0%B0%D1%8F%20%D0%BF%D0%B5%D1%80%D0%B5%D0%B3%D1%80%D1%83%D0%B7%D0%BA%D0%B0%20(%D0%A8%D0%B5%D1%8F)%22%2C%22desc%22%3A%22%D0%97%D0%B0%D0%B1%D0%BB%D0%BE%D0%BA%D0%B8%D1%80%D0%BE%D0%B2%D0%B0%D0%BD%D1%8B%20%D0%B2%D1%81%D0%B5%20%D1%81%D0%BB%D0%BE%D1%82%D1%8B%2C%20%D0%BA%D1%80%D0%BE%D0%BC%D0%B5%20%D1%88%D0%B5%D0%B8.%20%D0%AD%D1%84%D1%84%D0%B5%D0%BA%D1%82%D1%8B%20%D0%BE%D1%88%D0%B5%D0%B9%D0%BD%D0%B8%D0%BA%D0%B0%20%D1%83%D1%82%D1%80%D0%B0%D0%B8%D0%B2%D0%B0%D1%8E%D1%82%D1%81%D1%8F!%22%7D%2C%7B%22id%22%3A%22d_sens_trinket%22%2C%22type%22%3A%22dis%22%2C%22name%22%3A%22%D0%A1%D0%B5%D0%BD%D1%81%D0%BE%D1%80%D0%BD%D0%B0%D1%8F%20%D0%BF%D0%B5%D1%80%D0%B5%D0%B3%D1%80%D1%83%D0%B7%D0%BA%D0%B0%20(%D0%91%D1%80%D0%B5%D0%BB%D0%BE%D0%BA)%22%2C%22desc%22%3A%22%D0%97%D0%B0%D0%B1%D0%BB%D0%BE%D0%BA%D0%B8%D1%80%D0%BE%D0%B2%D0%B0%D0%BD%D1%8B%20%D0%B2%D1%81%D0%B5%20%D1%81%D0%BB%D0%BE%D1%82%D1%8B%2C%20%D0%BA%D1%80%D0%BE%D0%BC%D0%B5%20%D0%B1%D1%80%D0%B5%D0%BB%D0%BE%D0%BA%D0%B0.%20%D0%AD%D1%84%D1%84%D0%B5%D0%BA%D1%82%D1%8B%20%D0%B1%D1%80%D0%B5%D0%BB%D0%BE%D0%BA%D0%B0%20%D1%83%D1%82%D1%80%D0%B0%D0%B8%D0%B2%D0%B0%D1%8E%D1%82%D1%81%D1%8F!%22%7D%2C%7B%22id%22%3A%22d_sens_weapon%22%2C%22type%22%3A%22dis%22%2C%22name%22%3A%22%D0%A1%D0%B5%D0%BD%D1%81%D0%BE%D1%80%D0%BD%D0%B0%D1%8F%20%D0%BF%D0%B5%D1%80%D0%B5%D0%B3%D1%80%D1%83%D0%B7%D0%BA%D0%B0%20(%D0%9E%D1%80%D1%83%D0%B6%D0%B8%D0%B5)%22%2C%22desc%22%3A%22%D0%97%D0%B0%D0%B1%D0%BB%D0%BE%D0%BA%D0%B8%D1%80%D0%BE%D0%B2%D0%B0%D0%BD%D1%8B%20%D0%B2%D1%81%D0%B5%20%D1%81%D0%BB%D0%BE%D1%82%D1%8B%2C%20%D0%BA%D1%80%D0%BE%D0%BC%D0%B5%20%D0%BE%D1%80%D1%83%D0%B6%D0%B8%D1%8F.%20%D0%AD%D1%84%D1%84%D0%B5%D0%BA%D1%82%D1%8B%20%D0%BE%D1%80%D1%83%D0%B6%D0%B8%D1%8F%20%D1%83%D1%82%D1%80%D0%B0%D0%B8%D0%B2%D0%B0%D1%8E%D1%82%D1%81%D1%8F!%22%7D%2C%7B%22id%22%3A%22d_sev_deja_vu%22%2C%22type%22%3A%22dis%22%2C%22name%22%3A%22%D0%A2%D1%8F%D0%B6%D1%91%D0%BB%D0%BE%D0%B5%20%D0%B4%D0%B5%D0%B6%D0%B0%D0%B2%D1%8E%22%2C%22desc%22%3A%22%D0%A2%D0%B5%D0%BF%D0%B5%D1%80%D1%8C%20%D0%B2%D0%B0%D0%BC%D0%B8%20%D1%83%D0%BF%D1%80%D0%B0%D0%B2%D0%BB%D1%8F%D0%B5%D1%82%20%D0%A1%D1%82%D0%B8%D0%B2%D0%B5%D0%BD.%20%D0%98%D1%81%D1%87%D0%B5%D0%B7%D0%B0%D0%B5%D1%82%20%D0%BF%D1%80%D0%B8%20%D0%B2%D0%BE%D0%B7%D0%B2%D1%80%D0%B0%D1%89%D0%B5%D0%BD%D0%B8%D0%B8%20%D0%BA%D0%BE%D1%82%D0%B0%20%D0%B2%20%D0%B4%D0%BE%D0%BC.%22%7D%2C%7B%22id%22%3A%22d_sev_thumb%22%2C%22type%22%3A%22dis%22%2C%22name%22%3A%22%D0%9E%D1%82%D0%BE%D1%80%D0%B2%D0%B0%D0%BD%D0%BD%D1%8B%D0%B9%20%D0%BF%D0%B0%D0%BB%D0%B5%D1%86%22%2C%22desc%22%3A%22%D0%9D%D0%B5%D0%BB%D1%8C%D0%B7%D1%8F%20%D1%8D%D0%BA%D0%B8%D0%BF%D0%B8%D1%80%D0%BE%D0%B2%D0%B0%D1%82%D1%8C%20%D0%BE%D1%80%D1%83%D0%B6%D0%B8%D0%B5.%20%D0%92%20%D0%BD%D0%B0%D1%87%D0%B0%D0%BB%D0%B5%20%D0%B1%D0%BE%D1%8F%20%D1%81%D0%BE%D0%B7%D0%B4%D0%B0%D1%91%D1%82%20%D0%B5%D0%B4%D1%83.%22%7D%2C%7B%22id%22%3A%22d_shunned%22%2C%22type%22%3A%22dis%22%2C%22name%22%3A%22%D0%98%D0%B7%D0%B3%D0%BE%D0%B9%22%2C%22desc%22%3A%22%D0%A5%D0%BE%D0%B4%D0%B8%D1%82%D0%B5%20%D0%BF%D0%BE%D1%81%D0%BB%D0%B5%D0%B4%D0%BD%D0%B8%D0%BC.%20%D0%92%D0%B0%D1%88%D0%B5%20%D0%BB%D0%B5%D1%87%D0%B5%D0%BD%D0%B8%D0%B5%20%D0%B8%D1%81%D1%86%D0%B5%D0%BB%D1%8F%D0%B5%D1%82%20%D0%BD%D0%B0%202%20%D0%BC%D0%B5%D0%BD%D1%8C%D1%88%D0%B5.%20%2B15%25%20%D1%88%D0%B0%D0%BD%D1%81%20%D1%83%D0%BA%D0%BB%D0%BE%D0%BD%D0%B5%D0%BD%D0%B8%D1%8F.%22%7D%2C%7B%22id%22%3A%22d_singleton%22%2C%22type%22%3A%22dis%22%2C%22name%22%3A%22%D0%9E%D0%B4%D0%B8%D0%BD%D0%BE%D1%87%D0%BA%D0%B0%20(%D0%A1%D0%B8%D0%BD%D0%B3%D0%BB%D1%82%D0%BE%D0%BD)%22%2C%22desc%22%3A%22%D0%9C%D0%B0%D0%BA%D1%81.%20%D0%A5%D0%9F%20%D0%B8%20%D0%BC%D0%B0%D0%BD%D0%B0%20%D1%81%D0%BD%D0%B8%D0%B6%D0%B5%D0%BD%D1%8B%20%D0%B4%D0%BE%201.%20%D0%9F%D0%BE%D0%BB%D1%83%D1%87%D0%B0%D0%B5%D0%BC%D1%8B%D0%B9%20%D1%83%D1%80%D0%BE%D0%BD%20%D1%81%D0%BD%D0%B8%D0%B6%D0%B5%D0%BD%20%D0%B4%D0%BE%201.%20%D0%97%D0%B0%D0%BA%D0%BB%D0%B8%D0%BD%D0%B0%D0%BD%D0%B8%D1%8F%20%D1%81%D1%82%D0%BE%D1%8F%D1%82%201%20%D0%BC%D0%B0%D0%BD%D1%83.%22%7D%2C%7B%22id%22%3A%22d_sleep_par%22%2C%22type%22%3A%22dis%22%2C%22name%22%3A%22%D0%A1%D0%BE%D0%BD%D0%BD%D1%8B%D0%B9%20%D0%BF%D0%B0%D1%80%D0%B0%D0%BB%D0%B8%D1%87%22%2C%22desc%22%3A%22%D0%9A%D0%BE%D0%B3%D0%B4%D0%B0%20%D0%B7%D0%B0%D1%81%D1%8B%D0%BF%D0%B0%D0%B5%D1%82%D0%B5%2C%20%D0%BF%D0%BE%D1%8F%D0%B2%D0%BB%D1%8F%D0%B5%D1%82%D1%81%D1%8F%20%D0%94%D0%B5%D0%BC%D0%BE%D0%BD%20%D1%81%D0%BE%D0%BD%D0%BD%D0%BE%D0%B3%D0%BE%20%D0%BF%D0%B0%D1%80%D0%B0%D0%BB%D0%B8%D1%87%D0%B0%20%D1%81%20%D0%91%D0%B5%D0%B7%D1%83%D0%BC%D0%B8%D0%B5%D0%BC!%20%D0%92%D1%8B%20%D0%BD%D0%B5%20%D0%BF%D1%80%D0%BE%D1%81%D0%BD%D1%91%D1%82%D0%B5%D1%81%D1%8C%2C%20%D0%BF%D0%BE%D0%BA%D0%B0%20%D0%BE%D0%BD%20%D0%BD%D0%B5%20%D1%83%D0%B1%D0%B8%D1%82.%20%D0%A3%D1%87%D0%B8%D1%82%20%D0%B7%D0%B0%D0%BA%D0%BB%D0%B8%D0%BD%D0%B0%D0%BD%D0%B8%D0%B5%20%D0%9E%D1%82%D0%B4%D1%8B%D1%85.%22%7D%2C%7B%22id%22%3A%22d_sociopathy%22%2C%22type%22%3A%22dis%22%2C%22name%22%3A%22%D0%A1%D0%BE%D1%86%D0%B8%D0%BE%D0%BF%D0%B0%D1%82%D0%B8%D1%8F%22%2C%22desc%22%3A%22%2B5%20%D0%98%D0%BD%D1%82%D0%B5%D0%BB%D0%BB%D0%B5%D0%BA%D1%82%2C%20%2B5%20%D0%A5%D0%B0%D1%80%D0%B8%D0%B7%D0%BC%D0%B0.%20%D0%92%20%D0%BF%D0%B5%D1%80%D0%B2%D1%8B%D0%B9%20%D1%85%D0%BE%D0%B4%20%D1%83%20%D0%B2%D0%B0%D1%81%20%D0%91%D0%B5%D0%B7%D1%83%D0%BC%D0%B8%D0%B5.%22%7D%2C%7B%22id%22%3A%22d_soulless%22%2C%22type%22%3A%22dis%22%2C%22name%22%3A%22%D0%91%D0%B5%D0%B7%D0%B4%D1%83%D1%88%D0%BD%D1%8B%D0%B9%22%2C%22desc%22%3A%22%D0%98%D0%BC%D0%BC%D1%83%D0%BD%D0%B8%D1%82%D0%B5%D1%82%20%D0%BA%20%D0%B1%D0%B0%D1%84%D1%84%D0%B0%D0%BC%20%D0%B8%20%D0%B4%D0%B5%D0%B1%D0%B0%D1%84%D1%84%D0%B0%D0%BC.%20%D0%9F%D0%BE%D1%81%D0%BB%D0%B5%20%D1%81%D0%BC%D0%B5%D1%80%D1%82%D0%B8%20%D0%BD%D0%B5%20%D0%BE%D1%81%D1%82%D0%B0%D0%B2%D0%BB%D1%8F%D0%B5%D1%82%D0%B5%20%D1%82%D1%80%D1%83%D0%BF%D0%B0.%22%7D%2C%7B%22id%22%3A%22d_spina_bifida%22%2C%22type%22%3A%22dis%22%2C%22name%22%3A%22%D0%A0%D0%B0%D1%81%D1%89%D0%B5%D0%BF%D0%BB%D0%B5%D0%BD%D0%B8%D0%B5%20%D0%BF%D0%BE%D0%B7%D0%B2%D0%BE%D0%BD%D0%BE%D1%87%D0%BD%D0%B8%D0%BA%D0%B0%22%2C%22desc%22%3A%22%2B5%20%D0%94%D0%B0%D0%BB%D1%8C%D0%BD%D0%BE%D1%81%D1%82%D1%8C%2C%20-5%20%D0%A1%D0%BA%D0%BE%D1%80%D0%BE%D1%81%D1%82%D1%8C.%22%7D%2C%7B%22id%22%3A%22d_spont_comb%22%2C%22type%22%3A%22dis%22%2C%22name%22%3A%22%D0%A1%D0%B0%D0%BC%D0%BE%D0%B2%D0%BE%D0%B7%D0%B3%D0%BE%D1%80%D0%B0%D0%BD%D0%B8%D0%B5%22%2C%22desc%22%3A%22%D0%9F%D1%80%D0%B8%20%D0%BF%D0%BE%D0%BB%D1%83%D1%87%D0%B5%D0%BD%D0%B8%D0%B8%20%D1%83%D1%80%D0%BE%D0%BD%D0%B0%20%D0%BE%D1%82%20%D1%81%D0%BF%D0%BE%D1%81%D0%BE%D0%B1%D0%BD%D0%BE%D1%81%D1%82%D0%B8%2015%25%20%D1%88%D0%B0%D0%BD%D1%81%20%D0%BD%D0%B0%D0%BB%D0%BE%D0%B6%D0%B8%D1%82%D1%8C%20%D0%93%D0%BE%D1%80%D0%B5%D0%BD%D0%B8%D0%B5%205%20%D0%BD%D0%B0%20%D1%81%D0%B5%D0%B1%D1%8F%20%D0%B8%20%D1%81%D0%BE%D1%81%D0%B5%D0%B4%D0%BD%D0%B8%D1%85%20%D1%8E%D0%BD%D0%B8%D1%82%D0%BE%D0%B2.%22%7D%2C%7B%22id%22%3A%22d_stinky%22%2C%22type%22%3A%22dis%22%2C%22name%22%3A%22%D0%92%D0%BE%D0%BD%D1%8E%D1%87%D0%BA%D0%B0%22%2C%22desc%22%3A%22%D0%A1%D0%BE%D1%81%D0%B5%D0%B4%D0%BD%D0%B8%D0%B5%20%D1%8E%D0%BD%D0%B8%D1%82%D1%8B%20%D0%BE%D1%82%D1%85%D0%BE%D0%B4%D1%8F%D1%82%20%D0%BE%D1%82%20%D0%B2%D0%B0%D1%81%20%D0%B2%20%D0%BD%D0%B0%D1%87%D0%B0%D0%BB%D0%B5%20%D1%81%D0%B2%D0%BE%D0%B8%D1%85%20%D1%85%D0%BE%D0%B4%D0%BE%D0%B2.%22%7D%2C%7B%22id%22%3A%22d_stockholm%22%2C%22type%22%3A%22dis%22%2C%22name%22%3A%22%D0%A1%D1%82%D0%BE%D0%BA%D0%B3%D0%BE%D0%BB%D1%8C%D0%BC%D1%81%D0%BA%D0%B8%D0%B9%20%D1%81%D0%B8%D0%BD%D0%B4%D1%80%D0%BE%D0%BC%22%2C%22desc%22%3A%22%D0%9F%D1%80%D0%B8%20%D0%BF%D0%BE%D0%BB%D1%83%D1%87%D0%B5%D0%BD%D0%B8%D0%B8%20%D1%83%D1%80%D0%BE%D0%BD%D0%B0%20%D0%B2%D1%8B%20%D0%B4%D0%B2%D0%B8%D0%B3%D0%B0%D0%B5%D1%82%D0%B5%D1%81%D1%8C%20%D0%B2%20%D1%81%D1%82%D0%BE%D1%80%D0%BE%D0%BD%D1%83%20%D0%B8%D1%81%D1%82%D0%BE%D1%87%D0%BD%D0%B8%D0%BA%D0%B0%20%D1%83%D1%80%D0%BE%D0%BD%D0%B0.%22%7D%2C%7B%22id%22%3A%22d_tachysensia%22%2C%22type%22%3A%22dis%22%2C%22name%22%3A%22%D0%A2%D0%B0%D1%85%D0%B8%D1%81%D0%B5%D0%BD%D1%81%D0%B8%D1%8F%22%2C%22desc%22%3A%22%2B8%20%D0%A1%D0%BA%D0%BE%D1%80%D0%BE%D1%81%D1%82%D1%8C%2C%20-3%20%D0%A1%D0%B8%D0%BB%D0%B0%2C%20-3%20%D0%94%D0%B0%D0%BB%D1%8C%D0%BD%D0%BE%D1%81%D1%82%D1%8C.%22%7D%2C%7B%22id%22%3A%22d_tainted_genes%22%2C%22type%22%3A%22dis%22%2C%22name%22%3A%22%D0%98%D1%81%D0%BF%D0%BE%D1%80%D1%87%D0%B5%D0%BD%D0%BD%D1%8B%D0%B5%20%D0%B3%D0%B5%D0%BD%D1%8B%22%2C%22desc%22%3A%22%D0%92%20%D0%BA%D0%BE%D0%BD%D1%86%D0%B5%20%D0%BA%D0%B0%D0%B6%D0%B4%D0%BE%D0%B3%D0%BE%20%D0%B1%D0%BE%D1%8F%20%D0%BF%D0%BE%D0%BB%D1%83%D1%87%D0%B0%D0%B5%D1%82%D0%B5%20%D1%81%D0%BB%D1%83%D1%87%D0%B0%D0%B9%D0%BD%D1%83%D1%8E%20%D0%BC%D1%83%D1%82%D0%B0%D1%86%D0%B8%D1%8E.%20%D0%9F%D1%80%D0%B8%20%D0%BD%D0%BE%D0%BA%D0%B0%D1%83%D1%82%D0%B5%20%D0%B2%D0%B0%D1%88%20%D1%82%D1%80%D1%83%D0%BF%20%D1%83%D0%BD%D0%B8%D1%87%D1%82%D0%BE%D0%B6%D0%B0%D0%B5%D1%82%D1%81%D1%8F.%22%7D%2C%7B%22id%22%3A%22d_common_cold%22%2C%22type%22%3A%22dis%22%2C%22name%22%3A%22%D0%9F%D1%80%D0%BE%D1%81%D1%82%D1%83%D0%B4%D0%B0%22%2C%22desc%22%3A%22%D0%A1%D1%82%D0%B0%D1%80%D1%82%20%D0%B1%D0%BE%D1%8F%20%D1%81%D0%BE%20%D0%92%D1%81%D0%B5%D0%BC%D0%B8%20%D1%81%D1%82%D0%B0%D1%82%D0%B0%D0%BC%D0%B8%20%D0%B2%D0%BD%D0%B8%D0%B7.%2030%25%20%D1%88%D0%B0%D0%BD%D1%81%20%D0%B2%D1%8B%D0%B7%D0%B4%D0%BE%D1%80%D0%BE%D0%B2%D0%B5%D1%82%D1%8C%20%D0%B2%20%D0%BA%D0%BE%D0%BD%D1%86%D0%B5%20%D1%80%D0%B0%D1%83%D0%BD%D0%B4%D0%B0.%20%D0%97%D0%B0%D1%80%D0%B0%D0%B7%D0%BD%D0%BE.%22%7D%2C%7B%22id%22%3A%22d_the_flu%22%2C%22type%22%3A%22dis%22%2C%22name%22%3A%22%D0%93%D1%80%D0%B8%D0%BF%D0%BF%22%2C%22desc%22%3A%22%D0%A1%D1%82%D0%B0%D1%80%D1%82%20%D0%B1%D0%BE%D1%8F%20%D1%81%20%D0%97%D0%B0%D0%BC%D0%B5%D0%B4%D0%BB%D0%B5%D0%BD%D0%B8%D0%B5%D0%BC%205%20%D0%B8%20%D0%A1%D0%BB%D0%B0%D0%B1%D0%BE%D1%81%D1%82%D1%8C%D1%8E%205.%20%D0%91%D0%B0%D0%B7%D0%BE%D0%B2%D0%B0%D1%8F%20%D0%B0%D1%82%D0%B0%D0%BA%D0%B0%20%D0%BD%D0%B0%D0%BA%D0%BB%D0%B0%D0%B4%D1%8B%D0%B2%D0%B0%D0%B5%D1%82%20%D0%97%D0%B0%D0%BC%D0%B5%D0%B4%D0%BB%D0%B5%D0%BD%D0%B8%D0%B5%201%20%D0%B8%20%D0%A1%D0%BB%D0%B0%D0%B1%D0%BE%D1%81%D1%82%D1%8C%201.%2020%25%20%D1%88%D0%B0%D0%BD%D1%81%20%D0%B2%D1%8B%D0%B7%D0%B4%D0%BE%D1%80%D0%BE%D0%B2%D0%B5%D1%82%D1%8C%20%D0%B2%20%D0%BA%D0%BE%D0%BD%D1%86%D0%B5%20%D1%80%D0%B0%D1%83%D0%BD%D0%B4%D0%B0.%20%D0%97%D0%B0%D1%80%D0%B0%D0%B7%D0%BD%D0%BE.%22%7D%2C%7B%22id%22%3A%22d_the_hunger%22%2C%22type%22%3A%22dis%22%2C%22name%22%3A%22%D0%93%D0%BE%D0%BB%D0%BE%D0%B4%22%2C%22desc%22%3A%22%D0%91%D0%B0%D0%B7%D0%BE%D0%B2%D0%B0%D1%8F%20%D0%B0%D1%82%D0%B0%D0%BA%D0%B0%20%D0%B8%D0%BC%D0%B5%D0%B5%D1%82%20%D0%B2%D0%B0%D0%BC%D0%BF%D0%B8%D1%80%D0%B8%D0%B7%D0%BC.%20%D0%95%D1%81%D0%BB%D0%B8%20%D0%BD%D0%B5%20%D0%BD%D0%B0%D0%BD%D0%B5%D1%81%D0%BB%D0%B8%20%D1%83%D1%80%D0%BE%D0%BD%20%D0%B2%20%D1%81%D0%B2%D0%BE%D0%B9%20%D1%85%D0%BE%D0%B4%20%E2%80%94%20%D0%BF%D0%BE%D0%BB%D1%83%D1%87%D0%B0%D0%B5%D1%82%D0%B5%20%D0%91%D0%B5%D0%B7%D1%83%D0%BC%D0%B8%D0%B5%201.%22%7D%2C%7B%22id%22%3A%22d_the_shining%22%2C%22type%22%3A%22dis%22%2C%22name%22%3A%22%D0%A1%D0%B8%D1%8F%D0%BD%D0%B8%D0%B5%22%2C%22desc%22%3A%22%D0%92%D0%B0%D1%88%D0%B8%20%D0%B0%D1%82%D0%B0%D0%BA%D0%B8%20%D0%BD%D0%B5%20%D0%BF%D1%80%D0%BE%D0%BC%D0%B0%D1%85%D0%B8%D0%B2%D0%B0%D1%8E%D1%82%D1%81%D1%8F.%20%2B15%25%20%D1%88%D0%B0%D0%BD%D1%81%20%D1%83%D0%BA%D0%BB%D0%BE%D0%BD%D0%B5%D0%BD%D0%B8%D1%8F%20%D0%B8%20%2B15%25%20%D1%88%D0%B0%D0%BD%D1%81%20%D0%BF%D0%BE%D0%BB%D1%83%D1%87%D0%B8%D1%82%D1%8C%20%D0%A1%D1%82%D1%80%D0%B0%D1%85%20%D0%B2%20%D0%BD%D0%B0%D1%87%D0%B0%D0%BB%D0%B5%20%D1%85%D0%BE%D0%B4%D0%B0.%22%7D%2C%7B%22id%22%3A%22d_zoomies%22%2C%22type%22%3A%22dis%22%2C%22name%22%3A%22%D0%A2%D1%8B%D0%B3%D1%8B%D0%B4%D1%8B%D0%BA%22%2C%22desc%22%3A%22%D0%92%D0%B0%D1%88%D0%B5%20%D0%B4%D0%B5%D0%B9%D1%81%D1%82%D0%B2%D0%B8%D0%B5%20%D0%BF%D0%B5%D1%80%D0%B5%D0%BC%D0%B5%D1%89%D0%B5%D0%BD%D0%B8%D1%8F%20%D1%81%D1%82%D0%B0%D0%BD%D0%BE%D0%B2%D0%B8%D1%82%D1%81%D1%8F%20%D1%80%D1%8B%D0%B2%D0%BA%D0%BE%D0%BC%20%D1%81%20%D0%B0%D1%82%D0%B0%D0%BA%D0%BE%D0%B9.%22%7D%2C%7B%22id%22%3A%22d_touched%22%2C%22type%22%3A%22dis%22%2C%22name%22%3A%22%D0%A2%D1%80%D0%BE%D0%BD%D1%83%D1%82%D1%8B%D0%B9%22%2C%22desc%22%3A%22%2B3%20%D0%BA%D0%BE%20%D0%B2%D1%81%D0%B5%D0%BC%207%20%D1%81%D1%82%D0%B0%D1%82%D0%B0%D0%BC.%20%D0%92%D1%8B%20%D0%B1%D0%BE%D0%BB%D1%8C%D1%88%D0%B5%20%D0%BD%D0%B5%20%D0%BC%D0%BE%D0%B6%D0%B5%D1%82%D0%B5%20%D0%BB%D0%B5%D1%87%D0%B8%D1%82%D1%8C%20%D0%A5%D0%9F.%22%7D%2C%7B%22id%22%3A%22d_tourettes%22%2C%22type%22%3A%22dis%22%2C%22name%22%3A%22%D0%A1%D0%B8%D0%BD%D0%B4%D1%80%D0%BE%D0%BC%20%D0%A2%D1%83%D1%80%D0%B5%D1%82%D1%82%D0%B0%22%2C%22desc%22%3A%22%D0%92%20%D0%BD%D0%B0%D1%87%D0%B0%D0%BB%D0%B5%20%D1%85%D0%BE%D0%B4%D0%B0%2033%25%20%D1%88%D0%B0%D0%BD%D1%81%20%D0%B1%D0%B5%D1%81%D0%BF%D0%BB%D0%B0%D1%82%D0%BD%D0%BE%20%D0%BF%D1%80%D0%B8%D0%BC%D0%B5%D0%BD%D0%B8%D1%82%D1%8C%20%D0%BE%D0%B4%D0%BD%D0%BE%20%D0%B8%D0%B7%20%D0%B2%D0%B0%D1%88%D0%B8%D1%85%20%D0%B7%D0%B0%D0%BA%D0%BB%D0%B8%D0%BD%D0%B0%D0%BD%D0%B8%D0%B9%20%D0%BD%D0%B0%20%D1%81%D0%BB%D1%83%D1%87%D0%B0%D0%B9%D0%BD%D1%83%D1%8E%20%D1%86%D0%B5%D0%BB%D1%8C.%22%7D%2C%7B%22id%22%3A%22d_toxoplasm%22%2C%22type%22%3A%22dis%22%2C%22name%22%3A%22%D0%A2%D0%BE%D0%BA%D1%81%D0%BE%D0%BF%D0%BB%D0%B0%D0%B7%D0%BC%D0%BE%D0%B7%22%2C%22desc%22%3A%22-1%20%D0%A5%D0%9F%2C%20-1%20%D0%98%D0%BD%D1%82%D0%B5%D0%BB%D0%BB%D0%B5%D0%BA%D1%82.%20%D0%A1%D1%82%D0%B0%D1%80%D1%82%20%D0%B1%D0%BE%D1%8F%20%D1%81%20%D1%84%D0%B0%D0%BC%D0%B8%D0%BB%D1%8C%D1%8F%D1%80%D0%BE%D0%BC-%D0%9A%D1%80%D1%8B%D1%81%D0%BE%D0%B9.%20%D0%91%D0%B0%D0%B7%D0%BE%D0%B2%D0%B0%D1%8F%20%D0%B0%D1%82%D0%B0%D0%BA%D0%B0%20%D0%BE%D1%87%D0%B0%D1%80%D0%BE%D0%B2%D1%8B%D0%B2%D0%B0%D0%B5%D1%82%20%D0%B2%D1%80%D0%B0%D0%B6%D0%B5%D1%81%D0%BA%D0%B8%D1%85%20%D0%BA%D1%80%D1%8B%D1%81.%22%7D%2C%7B%22id%22%3A%22d_traumatophob%22%2C%22type%22%3A%22dis%22%2C%22name%22%3A%22%D0%A2%D1%80%D0%B0%D0%B2%D0%BC%D0%B0%D1%82%D0%BE%D1%84%D0%BE%D0%B1%D0%B8%D1%8F%22%2C%22desc%22%3A%22%D0%9F%D1%80%D0%B8%20%D0%BF%D0%BE%D0%BB%D1%83%D1%87%D0%B5%D0%BD%D0%B8%D0%B8%20%D1%83%D1%80%D0%BE%D0%BD%D0%B0%20%D0%BE%D1%82%D1%85%D0%BE%D0%B4%D0%B8%D1%82%D0%B5%20%D0%BD%D0%B0%201%20%D0%BA%D0%BB%D0%B5%D1%82%D0%BA%D1%83%20%D0%BE%D1%82%20%D0%B8%D1%81%D1%82%D0%BE%D1%87%D0%BD%D0%B8%D0%BA%D0%B0.%22%7D%2C%7B%22id%22%3A%22d_triskaideka%22%2C%22type%22%3A%22dis%22%2C%22name%22%3A%22%D0%A2%D1%80%D0%B8%D1%81%D0%BA%D0%B0%D0%B9%D0%B4%D0%B5%D0%BA%D0%B0%D1%84%D0%BE%D0%B1%D0%B8%D1%8F%22%2C%22desc%22%3A%22%D0%92%D0%B0%D1%88%D0%B8%20%D0%B7%D0%B0%D0%BA%D0%BB%D0%B8%D0%BD%D0%B0%D0%BD%D0%B8%D1%8F%20%D1%81%D1%82%D0%BE%D1%8F%D1%82%200%20%D0%BC%D0%B0%D0%BD%D1%8B.%2013-%D0%B5%20%D0%B7%D0%B0%D0%BA%D0%BB%D0%B8%D0%BD%D0%B0%D0%BD%D0%B8%D0%B5%20%D0%B7%D0%B0%20%D0%B2%D1%8B%D0%BB%D0%B0%D0%B7%D0%BA%D1%83%20%D1%83%D0%B1%D0%B8%D0%B2%D0%B0%D0%B5%D1%82%20%D0%B2%D0%B0%D1%81%20%D0%B8%20%D1%83%D0%BD%D0%B8%D1%87%D1%82%D0%BE%D0%B6%D0%B0%D0%B5%D1%82%20%D1%82%D1%80%D1%83%D0%BF.%22%7D%2C%7B%22id%22%3A%22d_vegan%22%2C%22type%22%3A%22dis%22%2C%22name%22%3A%22%D0%92%D0%B5%D0%B3%D0%B0%D0%BD%22%2C%22desc%22%3A%22%D0%92%D1%8B%20%D0%BD%D0%B5%20%D0%B5%D0%B4%D0%B8%D1%82%D0%B5%20%D0%BC%D1%8F%D1%81%D0%BE.%22%7D%2C%7B%22id%22%3A%22d_violent_out%22%2C%22type%22%3A%22dis%22%2C%22name%22%3A%22%D0%92%D1%81%D0%BF%D1%8B%D1%88%D0%BA%D0%B8%20%D1%8F%D1%80%D0%BE%D1%81%D1%82%D0%B8%22%2C%22desc%22%3A%22%D0%92%20%D0%BA%D0%BE%D0%BD%D1%86%D0%B5%20%D1%85%D0%BE%D0%B4%D0%B0%20%D0%B4%D0%B5%D0%BB%D0%B0%D0%B5%D1%82%D0%B5%20%D1%80%D1%8B%D0%B2%D0%BE%D0%BA%20%D0%B2%D0%BF%D0%B5%D1%80%D1%91%D0%B4%20%D0%BD%D0%B0%202%20%D0%BA%D0%BB%D0%B5%D1%82%D0%BA%D0%B8%2C%20%D0%B0%D1%82%D0%B0%D0%BA%D1%83%D0%B5%D1%82%D0%B5%20%D1%81%20%D0%BE%D1%82%D1%82%D0%B0%D0%BB%D0%BA%D0%B8%D0%B2%D0%B0%D0%BD%D0%B8%D0%B5%D0%BC%20%D0%B8%20%D0%BF%D0%BE%D0%BB%D1%83%D1%87%D0%B0%D0%B5%D1%82%D0%B5%201%20%D1%83%D1%80%D0%BE%D0%BD.%22%7D%2C%7B%22id%22%3A%22d_williams%22%2C%22type%22%3A%22dis%22%2C%22name%22%3A%22%D0%A1%D0%B8%D0%BD%D0%B4%D1%80%D0%BE%D0%BC%20%D0%92%D0%B8%D0%BB%D1%8C%D1%8F%D0%BC%D1%81%D0%B0%22%2C%22desc%22%3A%22%2B10%20%D0%A5%D0%B0%D1%80%D0%B8%D0%B7%D0%BC%D0%B0%2C%20-5%20%D0%98%D0%BD%D1%82%D0%B5%D0%BB%D0%BB%D0%B5%D0%BA%D1%82.%20%D0%92%D0%B0%D1%88%D0%B8%20%D0%B0%D1%82%D0%B0%D0%BA%D0%B8%20%D0%BC%D0%BE%D0%B3%D1%83%D1%82%20%D0%BE%D1%87%D0%B0%D1%80%D0%BE%D0%B2%D0%B0%D1%82%D1%8C%20%D1%86%D0%B5%D0%BB%D1%8C.%22%7D%2C%7B%22id%22%3A%22d_wobbly_cat%22%2C%22type%22%3A%22dis%22%2C%22name%22%3A%22%D0%A1%D0%B8%D0%BD%D0%B4%D1%80%D0%BE%D0%BC%20%D1%88%D0%B0%D1%82%D0%B0%D1%8E%D1%89%D0%B5%D0%B3%D0%BE%D1%81%D1%8F%20%D0%BA%D0%BE%D1%82%D0%B0%22%2C%22desc%22%3A%22-3%20%D0%94%D0%B0%D0%BB%D1%8C%D0%BD%D0%BE%D1%81%D1%82%D1%8C.%2025%25%20%D1%88%D0%B0%D0%BD%D1%81%20%D0%B7%D0%B0%D0%B1%D0%BB%D0%BE%D0%BA%D0%B8%D1%80%D0%BE%D0%B2%D0%B0%D1%82%D1%8C%20%D0%B0%D1%82%D0%B0%D0%BA%D1%83%20%D0%B8%20%D0%BE%D1%82%D0%BB%D0%B5%D1%82%D0%B5%D1%82%D1%8C%20%D0%BD%D0%B0%D0%B7%D0%B0%D0%B4%20%D0%BD%D0%B0%2010%20%D0%BA%D0%BB%D0%B5%D1%82%D0%BE%D0%BA.%22%7D%2C%7B%22id%22%3A%22d_wrenched_neck%22%2C%22type%22%3A%22dis%22%2C%22name%22%3A%22%D0%92%D1%8B%D0%B2%D0%B8%D1%85%20%D1%88%D0%B5%D0%B8%22%2C%22desc%22%3A%22-1%20%D0%94%D0%B0%D0%BB%D1%8C%D0%BD%D0%BE%D1%81%D1%82%D1%8C%2C%20-1%20%D0%A5%D0%9F.%20%D0%9D%D0%B5%D0%BB%D1%8C%D0%B7%D1%8F%20%D0%BD%D0%BE%D1%81%D0%B8%D1%82%D1%8C%20%D0%BE%D1%88%D0%B5%D0%B9%D0%BD%D0%B8%D0%BA.%20%D0%AD%D1%84%D1%84%D0%B5%D0%BA%D1%82%20%D1%88%D0%BB%D0%B5%D0%BC%D0%B0%20%D1%83%D0%B4%D0%B2%D0%B0%D0%B8%D0%B2%D0%B0%D0%B5%D1%82%D1%81%D1%8F.%22%7D%5D'));  function el(tag, attrs, children) {
+    const node = document.createElement(tag);
+    if (attrs) {
+      Object.keys(attrs).forEach(k => {
+        if (k === 'cls') node.className = attrs[k];
+        else if (k === 'txt') node.textContent = attrs[k];
+        else if (k === 'css') node.style.cssText = attrs[k];
+        else if (k.startsWith('on')) node[k] = attrs[k];
+        else node.setAttribute(k, attrs[k]);
+      });
+    }
+    if (children) {
+      (Array.isArray(children) ? children : new Array(children)).forEach(ch => {
+        if (ch !== null && ch !== undefined) {
+          node.appendChild(typeof ch === 'string' ? document.createTextNode(ch) : ch);
+        }
+      });
+    }
+    return node;
+  }
+
+  function makeIcon(stat, clsName) {
+    const svg = document.createElementNS(SVG_NS, 'svg');
+    svg.setAttribute('viewBox', '0 0 24 24');
+    svg.setAttribute('fill', stat.c);
+    if (clsName) svg.setAttribute('class', clsName);
+    const path = document.createElementNS(SVG_NS, 'path');
+    path.setAttribute('d', stat.p);
+    svg.appendChild(path);
+    return svg;
+  }
+
+  const KEY = 'mewgenics_tracker_v4';
+  let state = load();
+  let rTab = 'check';
+  let editCatId = null;
+  let treeCatId = null;
+  let checkCatId = '';
+  let checkRoomIdx = 0;
+  let autoPlan = null;
+  let delConfirm = { id: null, t: null };
+
+  function nextFreeCode(catsList) {
+    const used = new Set((catsList || state.cats).map(c => Number(c.codeNum)).filter(n => n > 0));
+    let n = 1;
+    while (used.has(n)) n++;
+    return n;
+  }
+
+  function fmtCode(cat) {
+    const n = Number(cat && cat.codeNum) || 0;
+    return '#' + String(n).padStart(4, '0');
+  }
+
+  function catLabel(cat) {
+    return fmtCode(cat) + ' ' + cat.name;
+  }
+
+  function load() {
+    let data = null;
+    try {
+      const raw = localStorage.getItem(KEY);
+      if (raw) {
+        const p = JSON.parse(raw);
+        if (p && Array.isArray(p.rooms)) { data = p; const customMuts = (data.traits || new Array()).filter(x => x.type === 'mut'); data.traits = customMuts.concat(DEFAULT_TRAITS); }
+      }
+    } catch (e) {}
+    if (!data) {
+      data = {
+        activeRoom: 0,
+        rooms: new Array({ catIds: new Array() }, { catIds: new Array() }),
+        cats: new Array(),
+        traits: DEFAULT_TRAITS
+      };
+    }
+    data.cats.forEach(c => {
+      if (typeof c.alive !== 'boolean') c.alive = true;
+      if (!c.codeNum) c.codeNum = nextFreeCode(data.cats);
+    });
+    return data;
+  }
+
+  function save(manual) {
+    localStorage.setItem(KEY, JSON.stringify(state));
+    const st = document.getElementById('saveStatus');
+    st.textContent = manual ? 'Сохранено!' : 'Автосохранено';
+    st.style.color = '#8ce89c';
+    clearTimeout(st._t);
+    st._t = setTimeout(() => { st.textContent = 'Автосохранение'; st.style.color = ''; }, 1400);
+  }
+
+  const catById = id => state.cats.find(c => c.id === id);
+  const uid = () => 'c_' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
+
+  function getGlobalMaxStats() {
+    const max = {};
+    STATS.forEach(s => max[s.k] = 1);
+    state.cats.forEach(c => {
+      STATS.forEach(s => {
+        const v = Number((c.stats && c.stats[s.k]) || 0);
+        if (v > max[s.k]) max[s.k] = v;
+      });
+    });
+    return max;
+  }
+
+  function statColor(val, maxVal) {
+    const ratio = Math.max(0, Math.min(1, val / Math.max(1, maxVal)));
+    return 'hsl(' + Math.round(ratio * 130) + ', 72%, 58%)';
+  }
+
+  function canBreed(a, b) {
+    if (!a || !b || a.id === b.id || !a.alive || !b.alive) return false; if ((a.traitIds && a.traitIds.includes('d_eternal_youth')) || (b.traitIds && b.traitIds.includes('d_eternal_youth'))) return false;
+    const gA = a.gender || 'M', gB = b.gender || 'M';
+    if (gA === '?' || gB === '?') return true;
+    const oA = a.orient || 'het', oB = b.orient || 'het';
+    const ok = (myG, myO, otherG) => myO === 'bi' ? true : myO === 'gay' ? myG === otherG : myG !== otherG;
+    return ok(gA, oA, gB) && ok(gB, oB, gA);
+  }
+
+  function getAncestors(id, depth, map, visited) {
+    depth = depth || 0;
+    map = map || new Map();
+    visited = visited || new Set();
+    if (!id || visited.has(id) || depth > 12) return map;
+    visited.add(id);
+    if (depth > 0) {
+      if (!map.has(id)) map.set(id, new Array());
+      map.get(id).push(depth);
+    }
+    const c = catById(id);
+    if (c) {
+      if (c.momId) getAncestors(c.momId, depth + 1, map, new Set(visited));
+      if (c.dadId) getAncestors(c.dadId, depth + 1, map, new Set(visited));
+    }
+    return map;
+  }
+
+  const kinMemo = new Map();
+  function kinship(id1, id2, depth) {
+    depth = depth || 0;
+    if (!id1 || !id2 || depth > 10) return 0;
+    const key = id1 < id2 ? id1 + '|' + id2 : id2 + '|' + id1;
+    if (kinMemo.has(key)) return kinMemo.get(key);
+    if (id1 === id2) {
+      const c = catById(id1);
+      const fSelf = c ? kinship(c.momId, c.dadId, depth + 1) : 0;
+      const res = 0.5 * (1 + fSelf);
+      kinMemo.set(key, res);
+      return res;
+    }
+    const c1 = catById(id1), c2 = catById(id2);
+    if (!c1 || !c2) return 0;
+    const res = 0.5 * (kinship(c1.momId, id2, depth + 1) + kinship(c1.dadId, id2, depth + 1));
+    kinMemo.set(key, res);
+    return res;
+  }
+
+  function calcInbreeding(id1, id2) {
+    kinMemo.clear();
+    const c1 = catById(id1), c2 = catById(id2);
+    if (!c1 || !c2) return { coi: 0, rel: 'Нет данных' };
+    return { coi: Math.round(kinship(id1, id2) * 1000) / 10, rel: detectRelation(c1, c2) };
+  }
+
+  // Точная степень родства от лица кота baseCat к коту otherCat
+  function detectRelation(baseCat, otherCat) {
+    if (!baseCat || !otherCat) return 'Неизвестно';
+    if (baseCat.id === otherCat.id) return 'Это — ' + baseCat.name + ' (' + fmtCode(baseCat) + ')';
+    const g = otherCat.gender || 'M';
+    const byG = (m, f, u) => g === 'F' ? f : g === '?' ? u : m;
+
+    if (baseCat.momId === otherCat.id) return 'Мать';
+    if (baseCat.dadId === otherCat.id) return 'Отец';
+    if (otherCat.momId === baseCat.id || otherCat.dadId === baseCat.id) return byG('Сын', 'Дочь', 'Ребёнок');
+
+    const sameMom = baseCat.momId && baseCat.momId === otherCat.momId;
+    const sameDad = baseCat.dadId && baseCat.dadId === otherCat.dadId;
+    if (sameMom && sameDad) return byG('Родной брат', 'Родная сестра', 'Родной сиблинг');
+    if (sameMom || sameDad) return byG('Сводный брат', 'Сводная сестра', 'Сводный сиблинг');
+
+    const ancBase = getAncestors(baseCat.id);
+    const ancOther = getAncestors(otherCat.id);
+
+    if (ancBase.has(otherCat.id)) {
+      const d = Math.min.apply(null, ancBase.get(otherCat.id));
+      if (d === 2) return byG('Дед', 'Бабка', 'Дед/Бабка');
+      if (d === 3) return byG('Прадед', 'Прабабка', 'Прародитель');
+      return byG('Предок', 'Предок', 'Предок') + ' (' + d + '-е кол.)';
+    }
+    if (ancOther.has(baseCat.id)) {
+      const d = Math.min.apply(null, ancOther.get(baseCat.id));
+      if (d === 2) return byG('Внук', 'Внучка', 'Внук/Внучка');
+      if (d === 3) return byG('Правнук', 'Правнучка', 'Правнук/Правнучка');
+      return byG('Потомок', 'Потомок', 'Потомок') + ' (' + d + '-е кол.)';
+    }
+
+    let bestLabel = null, bestSum = 99;
+    ancBase.forEach((dListA, ancId) => {
+      if (ancOther.has(ancId)) {
+        const dA = Math.min.apply(null, dListA);
+        const dB = Math.min.apply(null, ancOther.get(ancId));
+        if (dA + dB < bestSum) {
+          bestSum = dA + dB;
+          if (dA === 2 && dB === 1) bestLabel = byG('Дядя', 'Тётя', 'Дядя/Тётя');
+          else if (dA === 1 && dB === 2) bestLabel = byG('Племянник', 'Племянница', 'Племянник/ца');
+else if (dA === 2 && dB === 2) bestLabel = byG('Двоюродный брат (кузен)', 'Двоюродная сестра (кузина)', 'Кузен/Кузина');
+else if (dA === 3 && dB === 1) bestLabel = byG('Двоюродный дед', 'Двоюродная бабка', 'Двоюродный предок');
+else if (dA === 1 && dB === 3) bestLabel = byG('Двоюродный внук', 'Двоюродная внучка', 'Двоюродный потомок');
+else if (dA === 3 && dB === 3) bestLabel = byG('Троюродный брат', 'Троюродная сестра', 'Троюродный сиблинг');
+else bestLabel = 'Дальний родственник (' + dA + ' и ' + dB + ' кол.)';
+}
+}
+});
+return bestLabel || 'Чужая кровь (не родственник)';
+}
+// Поиск мёртвых котов, у которых во всей связанной семье нет ни одного живого родственника
+function findDeadEndCats() {
+const adj = new Map();
+state.cats.forEach(c => adj.set(c.id, new Set()));
+state.cats.forEach(c => {
+if (c.momId && adj.has(c.momId)) { adj.get(c.id).add(c.momId); adj.get(c.momId).add(c.id); }
+if (c.dadId && adj.has(c.dadId)) { adj.get(c.id).add(c.dadId); adj.get(c.dadId).add(c.id); }
+});
+const visited = new Set();
+const toRemove = new Set();
+state.cats.forEach(c => {
+if (visited.has(c.id)) return;
+const comp = new Array();
+const q = new Array(c.id);
+visited.add(c.id);
+while (q.length) {
+const cur = q.shift();
+comp.push(cur);
+adj.get(cur).forEach(nxt => {
+if (!visited.has(nxt)) { visited.add(nxt); q.push(nxt); }
+});
+}
+const hasAlive = comp.some(id => { const cat = catById(id); return cat && cat.alive; });
+if (!hasAlive) comp.forEach(id => toRemove.add(id));
+});
+return toRemove;
+}
+ const REAL_SVG_NS = 'http://www.' + 'w3.org/2000/svg';
+  const makeIconSafe = (stat, clsName) => {
+    const svg = document.createElementNS(REAL_SVG_NS, 'svg');
+    svg.setAttribute('viewBox', '0 0 24 24');
+    svg.setAttribute('fill', stat.c);
+    if (clsName) svg.setAttribute('class', clsName);
+    const path = document.createElementNS(REAL_SVG_NS, 'path');
+    path.setAttribute('d', stat.p);
+    svg.appendChild(path);
+    return svg;
+  };
+
+  function renderSidebar() {
+    const list = document.getElementById('roomList');
+    list.innerHTML = '';
+    state.rooms.forEach((_, i) => {
+      const tab = el('button', {
+        cls: 'r-tab' + (i === state.activeRoom ? ' act' : ''),
+        txt: String(i + 1),
+        onclick: () => { state.activeRoom = i; save(); render(); }
+      });
+      const del = el('button', {
+        cls: 'r-del',
+        txt: '×',
+        onclick: () => {
+          if (state.rooms.length <= 1) return alert('Нельзя удалить последнюю комнату.');
+          if (confirm('Удалить Комнату ' + (i + 1) + '?')) {
+            state.rooms.splice(i, 1);
+            if (state.activeRoom >= state.rooms.length) state.activeRoom = state.rooms.length - 1;
+            save(); render();
+          }
+        }
+      });
+      list.appendChild(el('div', { cls: 'r-item' }, new Array(tab, del)));
+    });
+  }
+
+  function renderLeft() {
+    const area = document.getElementById('leftArea');
+    area.innerHTML = '';
+    const room = state.rooms[state.activeRoom];
+    room.catIds = (room.catIds || new Array()).filter(id => !!catById(id));
+    const roomCats = room.catIds.map(catById);
+    const gMax = getGlobalMaxStats();
+
+    const anyDeadInRooms = state.rooms.some(r => (r.catIds || new Array()).some(id => {
+      const c = catById(id);
+      return c && !c.alive;
+    }));
+
+    const clearDeadBtn = anyDeadInRooms ? el('button', {
+      cls: 'btn-s dng',
+      css: 'width:auto;padding:4px 8px',
+      txt: '💀 Убрать всех мёртвых',
+      title: 'Выселить погибших котов из всех комнат (в реестре они останутся)',
+      onclick: () => {
+        state.rooms.forEach(r => {
+          r.catIds = (r.catIds || new Array()).filter(id => {
+            const c = catById(id);
+            return c && c.alive;
+          });
+        });
+        save(); render();
+      }
+    }) : null;
+
+    area.appendChild(el('div', { cls: 'hdr' }, new Array(
+      el('div', null, new Array(
+        el('div', { cls: 'title', txt: 'Комната ' + (state.activeRoom + 1) }),
+        el('div', { cls: 'sub' }, new Array('Жителей: ', el('strong', { txt: String(roomCats.length) })))
+      )),
+      clearDeadBtn
+    )));
+
+    const tbody = el('tbody');
+    STATS.forEach(s => {
+      let maxV = 0, cnt = 0;
+      roomCats.forEach(c => {
+        const v = Number((c.stats && c.stats[s.k]) || 0);
+        if (v > maxV) { maxV = v; cnt = 1; }
+        else if (v === maxV && v > 0) cnt++;
+      });
+      const col = maxV > 0 ? statColor(maxV, gMax[s.k]) : 'var(--mut)';
+      const cntTxt = maxV > 0 ? '(' + cnt + ' ' + (cnt === 1 ? 'кот' : cnt < 5 ? 'кота' : 'котов') + ')' : '—';
+      tbody.appendChild(el('tr', null, new Array(
+        el('td', null, el('div', { cls: 'st-wrap' }, new Array(makeIconSafe(s, 'ico'), el('span', { txt: s.l })))),
+        el('td', null, new Array(
+          el('span', { cls: 'badge-max', txt: String(maxV), css: 'color:' + col }),
+          el('span', { cls: 'cnt-max', txt: cntTxt })
+        ))
+      )));
+    });
+    area.appendChild(el('table', { cls: 'st-tbl' }, tbody));
+
+    area.appendChild(el('div', { cls: 'hdr', css: 'margin-bottom:6px' }, new Array(
+      el('div', { css: 'font-weight:600', txt: 'Жители комнаты (из реестра)' }),
+      el('div', { cls: 'sub', txt: 'Tab / Enter — заселить' })
+    )));
+
+    const ghost = el('span', { cls: 'ac-ghost' });
+    const inp = el('input', { cls: 'ac-inp', id: 'acInp', placeholder: 'Введите имя живого кота из базы...', autocomplete: 'off' });
+    area.appendChild(el('div', { cls: 'ac-box' }, new Array(ghost, inp)));
+
+    let matchedCat = null;
+    const sortedAvail = () => state.cats.slice()
+      .filter(c => c.alive && !room.catIds.includes(c.id))
+      .sort((a, b) => a.name.localeCompare(b.name, 'ru'));
+
+    inp.oninput = () => {
+      const val = inp.value;
+      if (!val) { ghost.textContent = ''; matchedCat = null; return; }
+      const low = val.toLowerCase();
+      matchedCat = sortedAvail().find(c => c.name.toLowerCase().startsWith(low)) || null;
+      ghost.textContent = matchedCat ? val + matchedCat.name.slice(val.length) + ' (' + fmtCode(matchedCat) + ')' : '';
+    };
+
+    inp.onkeydown = e => {
+      if ((e.key === 'Enter' || e.key === 'Tab') && matchedCat) {
+        e.preventDefault();
+        state.rooms.forEach(r => r.catIds = r.catIds.filter(id => id !== matchedCat.id));
+        room.catIds.push(matchedCat.id);
+        save(); render();
+        setTimeout(() => { const n = document.getElementById('acInp'); if (n) n.focus(); }, 10);
+      }
+    };
+
+    const listEl = el('div', { cls: 'c-list' });
+    roomCats.forEach((c, idx) => {
+      const noRel = !c.loveId && !c.enemyId;
+      const gIcon = c.gender === 'F' ? '♀' : c.gender === '?' ? '?' : '♂';
+      const isConf = delConfirm.id === 'rc_' + c.id;
+      const delBtn = el('button', {
+        cls: 'c-del' + (isConf ? ' conf' : ''),
+        txt: isConf ? 'Убрать?' : '×',
+        onclick: () => {
+          if (isConf) {
+            room.catIds = room.catIds.filter(id => id !== c.id);
+            delConfirm.id = null; save(); render();
+          } else {
+            clearTimeout(delConfirm.t);
+            delConfirm.id = 'rc_' + c.id;
+            renderLeft();
+            delConfirm.t = setTimeout(() => { delConfirm.id = null; renderLeft(); }, 2500);
+          }
+        }
+      });
+      listEl.appendChild(el('div', { cls: 'c-row' + (!c.alive ? ' dead' : '') }, new Array(
+        el('span', { cls: 'c-num', txt: (idx + 1) + '.' }),
+        el('span', { cls: 'c-code', txt: fmtCode(c) }),
+        el('span', { cls: 'c-name', txt: gIcon + ' ' + c.name, onclick: () => { editCatId = c.id; rTab = 'cats'; renderRight(); } }), (c.traitIds && c.traitIds.some(id => id.includes('fetin'))) ? el('span', { cls: 'tag', css: 'background:rgba(255,180,0,0.22);color:#ffd166;border:1px solid #ffd166', txt: '🌋 Фетин' }) : null,
+        !c.alive ? el('span', { cls: 'tag dead-t', txt: '💀 Мёртв' }) : null,
+        c.alive && noRel ? el('span', { cls: 'tag warn', txt: 'Без пары/врага' }) : null,
+        delBtn
+      )));
+    });
+    area.appendChild(listEl);
+  }
+
+  function renderRight() {
+    const area = document.getElementById('rightArea');
+    area.innerHTML = '';
+    const tabsData = new Array(
+      { id: 'check', l: 'Кот + Комната' },
+      { id: 'cats',  l: 'Реестр (' + state.cats.length + ')' },
+      { id: 'tree',  l: 'Древо' },
+      { id: 'auto',  l: 'Авто-расселение' },
+      { id: 'traits', l: 'Мутации/болезни' }
+    );
+    const tabsRow = el('div', { cls: 'tabs' }, tabsData.map(t => el('button', {
+      cls: 'tab-b' + (rTab === t.id ? ' act' : ''),
+      txt: t.l,
+      onclick: () => { rTab = t.id; renderRight(); }
+    })));
+    const body = el('div');
+    area.append(tabsRow, body);
+
+    if (rTab === 'check') renderCheckTab(body);
+    else if (rTab === 'cats') renderCatsTab(body);
+    else if (rTab === 'tree') renderTreeTab(body);
+    else if (rTab === 'auto') renderAutoTab(body);
+    else renderTraitsTab(body);
+  }
+
+  function makeSelect(options, val, onChange) {
+    const s = el('select', { cls: 'sel', onchange: e => onChange(e.target.value) });
+    options.forEach(o => {
+      const opt = el('option', { value: o.v, txt: o.l });
+      if (String(o.v) === String(val)) opt.selected = true;
+      s.appendChild(opt);
+    });
+    return s;
+  }
+
+  function renderCheckTab(body) { body.innerHTML = '';
+    const aliveCats = state.cats.filter(c => c.alive);
+    if (!aliveCats.length) {
+      body.appendChild(el('div', { cls: 'sub', txt: 'Нет живых котов в реестре для проверки.' }));
+      return;
+    }
+    if (!catById(checkCatId) || !catById(checkCatId).alive) checkCatId = aliveCats.map(c => c.id).shift();
+    if (checkRoomIdx >= state.rooms.length) checkRoomIdx = 0;
+
+    const catSel = makeSelect(aliveCats.map(c => ({ v: c.id, l: catLabel(c) })), checkCatId, v => { checkCatId = v; renderCheckTab(body); });
+    const roomSel = makeSelect(state.rooms.map((_, i) => ({ v: i, l: 'Комната ' + (i + 1) })), checkRoomIdx, v => { checkRoomIdx = Number(v); renderCheckTab(body); });
+    const sumEl = el('div');
+    const pairsEl = el('div');
+
+    body.appendChild(el('div', { cls: 'box' }, new Array(
+      el('div', { cls: 'grid2' }, new Array(
+        el('div', null, new Array(el('label', { cls: 'lbl', txt: 'Целевой кот (кого селим)' }), catSel)),
+        el('div', null, new Array(el('label', { cls: 'lbl', txt: 'В какую комнату' }), roomSel))
+      )),
+      sumEl
+    )));
+    body.appendChild(pairsEl);
+
+    const target = catById(checkCatId);
+    const residents = (state.rooms[checkRoomIdx].catIds || new Array()).map(catById).filter(c => c && c.id !== target.id);
+    if (!residents.length) {
+      sumEl.appendChild(el('div', { cls: 'sub', txt: 'В этой комнате пусто — 0% риска инбридинга.' }));
+      return;
+    }
+
+    const gMax = getGlobalMaxStats();
+    let breedableCoi = new Array(), enemyAlerts = 0, loveCount = 0;
+
+    residents.forEach((res, idx) => {
+      const compat = canBreed(target, res);
+      const info = calcInbreeding(target.id, res.id);
+      if (compat) breedableCoi.push(info.coi);
+      const isEnemy = target.enemyId === res.id || res.enemyId === target.id;
+      const isLove = target.loveId === res.id || res.loveId === target.id;
+      if (isEnemy && res.alive) enemyAlerts++;
+      if (isLove && res.alive) loveCount++;
+
+      const coiCol = !compat ? 'var(--mut)' : info.coi === 0 ? '#8ce89c' : info.coi <= 6.25 ? 'var(--yel)' : '#ff7b7b';
+      const pills = STATS.map(s => {
+        const best = Math.max(Number((target.stats && target.stats[s.k]) || 0), Number((res.stats && res.stats[s.k]) || 0));
+        return el('span', { cls: 'ms-pill', css: 'color:' + statColor(best, gMax[s.k]) }, new Array(makeIconSafe(s, null), String(best))); });
+const subLine = el('div', { cls: 'sub', css: 'margin-bottom:5px' }, new Array(
+'Связь: ', el('strong', { txt: info.rel }),
+!res.alive ? el('span', { css: 'color:#ff7b7b', txt: '  •  💀 Мёртв' }) : null,
+isLove ? el('span', { css: 'color:#ff85c0', txt: '  •  ❤️ Любовь' }) : null,
+isEnemy ? el('span', { css: 'color:#ff7b7b', txt: '  •  ⚔️ ВРАГИ!' }) : null
+));
+pairsEl.appendChild(el('div', { cls: 'pair-card' }, new Array(
+el('div', { cls: 'pair-top' }, new Array(
+el('span', { txt: catLabel(target) + ' + ' + (idx + 1) + '. ' + catLabel(res) }),
+el('span', { css: 'color:' + coiCol, txt: compat ? 'Инбридинг: ' + info.coi + '%' : 'Не размножаются' })
+)),
+subLine,
+el('div', { cls: 'mini-stats' }, pills)
+)));
+});
+const avgCoi = breedableCoi.length ? Math.round((breedableCoi.reduce((a, b) => a + b, 0) / breedableCoi.length) * 10) / 10 : 0;
+const maxCoi = breedableCoi.length ? Math.max.apply(null, breedableCoi) : 0;
+sumEl.appendChild(el('div', { css: 'display:flex;gap:12px;flex-wrap:wrap;padding-top:4px;border-top:1px solid var(--brd)' }, new Array(
+el('span', null, new Array('Средний инбридинг: ', el('strong', { txt: avgCoi + '%' }))),
+el('span', null, new Array('Макс. риск: ', el('strong', { css: 'color:' + (maxCoi > 0 ? '#ff7b7b' : '#8ce89c'), txt: maxCoi + '%' }))),
+enemyAlerts ? el('span', { css: 'color:#ff7b7b', txt: '⚔️ Врагов: ' + enemyAlerts }) : null,
+loveCount ? el('span', { css: 'color:#ff85c0', txt: '❤️ Влюблённых: ' + loveCount }) : null
+)));
+}
+function renderCatsTab(body) {
+const editing = editCatId ? catById(editCatId) : null;
+const nextCodePreview = editing ? fmtCode(editing) : '#' + String(nextFreeCode()).padStart(4, '0');
+const form = editing || { id: '', name: '', alive: true, gender: 'M', orient: 'het', temp: 'neu', loveId: '', enemyId: '', momId: '', dadId: '', stats: {}, traitIds: new Array() };
+const otherCats = state.cats.filter(c => c.id !== form.id).map(c => ({ v: c.id, l: catLabel(c) + (!c.alive ? ' 💀' : '') }));
+const fName = el('input', { cls: 'inp', value: form.name, placeholder: 'Например: Джейд' });
+let vAlive = form.alive ? '1' : '0';
+let vGen = form.gender || 'M', vOri = form.orient || 'het', vTmp = form.temp || 'neu';
+let vMom = form.momId || '', vDad = form.dadId || '', vLov = form.loveId || '', vEnm = form.enemyId || '';
+const fAlive = makeSelect(new Array({ v: '1', l: '💚 Жив' }, { v: '0', l: '💀 Мёртв' }), vAlive, v => vAlive = v);
+const fGen = makeSelect(new Array({ v: 'M', l: '♂ Мужской' }, { v: 'F', l: '♀ Женский' }, { v: '?', l: '? Оба пола (универсал)' }), vGen, v => vGen = v);
+const fOri = makeSelect(new Array({ v: 'het', l: 'Гетеро (по умолчанию)' }, { v: 'gay', l: 'Гей / Лесби' }, { v: 'bi', l: 'Бисексуал' }), vOri, v => vOri = v);
+const fTmp = makeSelect(new Array({ v: 'kind', l: 'Добрый' }, { v: 'neu', l: 'Нейтральный' }, { v: 'agg', l: 'Агрессивный' }), vTmp, v => vTmp = v);
+const fMom = makeSelect(new Array({ v: '', l: '— С улицы / Неизвестно —' }).concat(otherCats), vMom, v => vMom = v);
+const fDad = makeSelect(new Array({ v: '', l: '— С улицы / Неизвестно —' }).concat(otherCats), vDad, v => vDad = v);
+const fLov = makeSelect(new Array({ v: '', l: '— Нет —' }).concat(otherCats), vLov, v => vLov = v);
+const fEnm = makeSelect(new Array({ v: '', l: '— Нет —' }).concat(otherCats), vEnm, v => vEnm = v);
+const statInMap = {};
+const stGrid = el('div', { cls: 'st-inputs' }, STATS.map(s => {
+const inp = el('input', { type: 'number', min: '0', max: '99', value: String((form.stats && form.stats[s.k]) || 0) });
+statInMap[s.k] = inp;
+return el('div', { cls: 'st-in-cell' }, new Array(
+el('div', { css: 'font-size:10px;color:var(--mut)', txt: s.l.slice(0, 4) }),
+inp
+));
+}));
+const selTraits = new Set(form.traitIds || new Array());
+const makeChipRow = list => el('div', { cls: 'chips' }, list.map(t => el('span', {
+cls: 'chip' + (t.type === 'dis' ? ' dis' : '') + (selTraits.has(t.id) ? ' on' : ''),
+txt: t.name,
+title: t.desc,
+onclick: e => { if (selTraits.has(t.id)) { selTraits.delete(t.id); e.currentTarget.classList.remove('on'); } else { selTraits.add(t.id); e.currentTarget.classList.add('on'); } }
+})));
+const mutList = state.traits.filter(t => t.type === 'mut');
+const disList = state.traits.filter(t => t.type === 'dis');
+const saveBtn = el('button', {
+cls: 'btn-s',
+txt: editing ? 'Сохранить изменения' : 'Добавить кота',
+onclick: () => {
+const name = fName.value.trim();
+if (!name) return alert('Введи имя кота!');
+const stats = {};
+STATS.forEach(s => stats[s.k] = Math.max(0, Number(statInMap[s.k].value || 0)));
+const obj = {
+id: editing ? editing.id : uid(),
+codeNum: editing ? editing.codeNum : nextFreeCode(),
+name, alive: vAlive === '1', gender: vGen, orient: vOri, temp: vTmp,
+momId: vMom, dadId: vDad, loveId: vLov, enemyId: vEnm,
+stats, traitIds: Array.from(selTraits)
+};
+if (editing) {
+const idx = state.cats.findIndex(c => c.id === editing.id);
+state.cats[idx] = obj;
+editCatId = null;
+} else {
+state.cats.push(obj);
+}
+save(); render();
+}
+});
+const treeBtn = editing ? el('button', {
+cls: 'btn-s sec',
+txt: '🌳 Генеалогическое древо',
+onclick: () => { treeCatId = editing.id; rTab = 'tree'; renderRight(); }
+}) : null;
+const btnRow = el('div', { css: 'display:flex;gap:6px;margin-top:8px' }, new Array(
+saveBtn,
+treeBtn,
+editing ? el('button', { cls: 'btn-s sec', txt: 'Отмена', onclick: () => { editCatId = null; renderRight(); } }) : null
+));
+body.appendChild(el('div', { cls: 'box' }, new Array(
+el('div', { cls: 'hdr', css: 'margin-bottom:6px' }, new Array(
+el('div', { css: 'font-weight:700;color:var(--acc)', txt: editing ? 'Анкета: ' + catLabel(editing) : 'Новый кот (' + nextCodePreview + ')' }),
+editing ? el('span', { cls: 'c-code', txt: fmtCode(editing) }) : null
+)),
+el('div', { cls: 'grid2' }, new Array(
+el('div', null, new Array(el('label', { cls: 'lbl', txt: 'Имя кота' }), fName)),
+el('div', null, new Array(el('label', { cls: 'lbl', txt: 'Статус' }), fAlive)),
+el('div', null, new Array(el('label', { cls: 'lbl', txt: 'Пол' }), fGen)),
+el('div', null, new Array(el('label', { cls: 'lbl', txt: 'Ориентация' }), fOri)),
+el('div', null, new Array(el('label', { cls: 'lbl', txt: 'Характер' }), fTmp)),
+el('div', null, new Array(el('label', { cls: 'lbl', txt: 'Мама' }), fMom)),
+el('div', null, new Array(el('label', { cls: 'lbl', txt: 'Папа' }), fDad)),
+el('div', null, new Array(el('label', { cls: 'lbl', txt: 'Любовь ❤️' }), fLov)),
+el('div', null, new Array(el('label', { cls: 'lbl', txt: 'Враг ⚔️' }), fEnm))
+)),
+el('label', { cls: 'lbl', txt: 'Характеристики' }),
+stGrid,
+mutList.length ? el('label', { cls: 'lbl', txt: 'Мутации (наведи для описания)' }) : null,
+mutList.length ? makeChipRow(mutList) : null,
+el('label', { cls: 'lbl', txt: 'Расстройства / Болезни (наведи для описания)' }),
+makeChipRow(disList),
+btnRow
+)));
+// Панель очистки тупиковых ветвей
+const deadEnds = findDeadEndCats();
+body.appendChild(el('div', { cls: 'hdr', css: 'margin-bottom:6px' }, new Array(
+el('div', { cls: 'sub', txt: 'Клик по имени — редактировать, 🌳 — древо' }),
+el('button', {
+cls: 'btn-s dng',
+css: 'width:auto;padding:4px 8px',
+txt: '🧹 Удалить тупиковых мёртвых (' + deadEnds.size + ')',
+title: 'Удаляет из базы мёртвых котов, у которых не осталось ни одного живого родственника (их ID освободятся)',
+onclick: () => {
+const ids = findDeadEndCats();
+if (!ids.size) return alert('Нет мёртвых котов без живых родственников.');
+if (confirm('Навсегда удалить ' + ids.size + ' мёртвых котов из оборвавшихся династий? Их ID (#0001 и т.д.) освободятся для новых котов.')) {
+state.cats = state.cats.filter(c => !ids.has(c.id));
+state.rooms.forEach(rm => rm.catIds = (rm.catIds || new Array()).filter(id => !ids.has(id)));
+if (editCatId && ids.has(editCatId)) editCatId = null;
+if (treeCatId && ids.has(treeCatId)) treeCatId = null;
+save(); render();
+}
+}
+})
+)));
+const listEl = el('div', { cls: 'c-list' });
+state.cats.slice().sort((a, b) => (a.codeNum || 0) - (b.codeNum || 0)).forEach(c => {
+const gIco = c.gender === 'F' ? '♀' : c.gender === '?' ? '?' : '♂';
+const tags = (c.traitIds || new Array()).map(tid => {
+const t = state.traits.find(x => x.id === tid);
+return t ? el('span', { cls: 'tag', txt: t.name, title: t.desc }) : null;
+});
+const treeMini = el('button', {
+cls: 'c-del', txt: '🌳', title: 'Открыть генеалогическое древо',
+onclick: () => { treeCatId = c.id; rTab = 'tree'; renderRight(); }
+});
+const del = el('button', {
+cls: 'c-del', txt: '×', title: 'Удалить из базы (ID освободится)',
+onclick: () => {
+if (confirm('Удалить кота ' + catLabel(c) + ' из базы навсегда?')) {
+state.cats = state.cats.filter(x => x.id !== c.id);
+state.rooms.forEach(rm => rm.catIds = rm.catIds.filter(id => id !== c.id));
+if (editCatId === c.id) editCatId = null;
+save(); render();
+}
+}
+});
+listEl.appendChild(el('div', { cls: 'c-row' + (!c.alive ? ' dead' : '') }, new Array(
+el('span', { cls: 'c-code', txt: fmtCode(c) }),
+el('span', { cls: 'c-name', txt: gIco + ' ' + c.name, onclick: () => { editCatId = c.id; renderRight(); } }), (c.traitIds && c.traitIds.some(id => id.includes('fetin'))) ? el('span', { cls: 'tag', css: 'background:rgba(255,180,0,0.22);color:#ffd166;border:1px solid #ffd166', txt: '🌋 Фетин' }) : null,
+!c.alive ? el('span', { cls: 'tag dead-t', txt: '💀' }) : null
+).concat(tags).concat(new Array(treeMini, del))));
+});
+body.appendChild(listEl);
+}
+// Интерактивное генеалогическое древо с подсветкой линий и всплывающими связями
+function renderTreeTab(body) { body.innerHTML = '';
+if (!state.cats.length) {
+body.appendChild(el('div', { cls: 'sub', txt: 'В реестре пока нет котов.' }));
+return;
+}
+if (!catById(treeCatId)) treeCatId = state.cats.map(c => c.id).shift();
+const focusCat = catById(treeCatId);
+const sel = makeSelect(state.cats.map(c => ({ v: c.id, l: catLabel(c) + (!c.alive ? ' 💀' : '') })), treeCatId, v => {
+treeCatId = v; renderTreeTab(body);
+});
+body.appendChild(el('div', { cls: 'box' }, new Array(
+el('div', { cls: 'grid2', css: 'margin-bottom:4px' }, new Array(
+el('div', null, new Array(el('label', { cls: 'lbl', txt: 'Чьё древо смотрим' }), sel)),
+el('div', { css: 'display:flex;align-items:flex-end' }, el('div', { cls: 'sub', txt: 'Наведи на кота — покажет родство. Наведи на линию — подсветит связь. Клик по коту — перейти в его древо.' }))
+))
+)));
+// Собираем связанную семью вокруг focusCat и вычисляем поколения (0 = сам кот, -1 = родители, +1 = дети)
+const genMap = new Map();
+genMap.set(focusCat.id, 0);
+let changed = true, guard = 0;
+while (changed && guard < 25) {
+changed = false; guard++;
+state.cats.forEach(c => {
+if (genMap.has(c.id)) {
+const g = genMap.get(c.id);
+if (c.momId && catById(c.momId) && !genMap.has(c.momId)) { genMap.set(c.momId, g - 1); changed = true; }
+if (c.dadId && catById(c.dadId) && !genMap.has(c.dadId)) { genMap.set(c.dadId, g - 1); changed = true; }
+} else {
+if (c.momId && genMap.has(c.momId)) { genMap.set(c.id, genMap.get(c.momId) + 1); changed = true; }
+else if (c.dadId && genMap.has(c.dadId)) { genMap.set(c.id, genMap.get(c.dadId) + 1); changed = true; }
+}
+});
+}
+// Группируем по уровням поколений
+const levels = new Map();
+genMap.forEach((g, id) => {
+if (!levels.has(g)) levels.set(g, new Array());
+levels.get(g).push(catById(id));
+});
+const sortedGens = Array.from(levels.keys()).sort((a, b) => a - b);
+const nodeW = 126, nodeH = 44, gapX = 22, gapY = 58, pad = 20;
+let maxCols = 1;
+sortedGens.forEach(g => { if (levels.get(g).length > maxCols) maxCols = levels.get(g).length; });
+const canvasW = Math.max(560, pad * 2 + maxCols * nodeW + (maxCols - 1) * gapX);
+const canvasH = Math.max(280, pad * 2 + sortedGens.length * nodeH + Math.max(0, sortedGens.length - 1) * gapY);
+const wrap = el('div', { cls: 'tree-wrap' });
+const inner = el('div', { css: 'position:relative;width:' + canvasW + 'px;height:' + canvasH + 'px' });
+const svg = document.createElementNS(REAL_SVG_NS, 'svg');
+svg.setAttribute('width', String(canvasW));
+svg.setAttribute('height', String(canvasH));
+svg.style.cssText = 'position:absolute;left:0;top:0;z-index:1';
+inner.appendChild(svg);
+const tip = document.getElementById('treeTip');
+const posMap = new Map();
+sortedGens.forEach((g, rowIdx) => {
+const rowCats = levels.get(g).sort((a, b) => (a.codeNum || 0) - (b.codeNum || 0));
+const rowW = rowCats.length * nodeW + (rowCats.length - 1) * gapX;
+const startX = Math.round((canvasW - rowW) / 2);
+const y = pad + rowIdx * (nodeH + gapY);
+rowCats.forEach((c, colIdx) => {
+const x = startX + colIdx * (nodeW + gapX);
+posMap.set(c.id, { x, y, cx: x + nodeW / 2, top: y, bot: y + nodeH });
+const gCls = c.gender === 'F' ? 'f' : c.gender === '?' ? 'u' : 'm';
+const isFocus = c.id === focusCat.id;
+const relText = detectRelation(focusCat, c);
+const node = el('div', {
+cls: 'tree-node ' + gCls + (isFocus ? ' focus' : '') + (!c.alive ? ' dead-n' : ''),
+css: 'left:' + x + 'px;top:' + y + 'px',
+onmousemove: e => {
+tip.style.display = 'block';
+tip.style.left = (e.clientX + 12) + 'px';
+tip.style.top = (e.clientY + 12) + 'px';
+tip.textContent = relText + (!c.alive ? ' (💀 мёртв)' : '');
+},
+onmouseleave: () => { tip.style.display = 'none'; },
+onclick: () => { tip.style.display = 'none'; treeCatId = c.id; renderTreeTab(body); }
+}, new Array(
+el('div', { css: 'font-size:10px;color:var(--mut);font-family:monospace', txt: fmtCode(c) + (!c.alive ? ' 💀' : '') }),
+el('div', { css: 'font-weight:700;font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis', txt: c.name })
+));
+inner.appendChild(node);
+});
+});
+// Отрисовка соединительных линий родитель -> ребёнок с подсветкой при наведении
+genMap.forEach((_, childId) => {
+const child = catById(childId);
+const cPos = posMap.get(childId);
+if (!child || !cPos) return;
+new Array(child.momId, child.dadId).forEach(pid => {
+if (!pid || !posMap.has(pid)) return;
+const pPos = posMap.get(pid);
+const midY = Math.round((pPos.bot + cPos.top) / 2);
+const dStr = 'M ' + pPos.cx + ' ' + pPos.bot + ' C ' + pPos.cx + ' ' + midY + ', ' + cPos.cx + ' ' + midY + ', ' + cPos.cx + ' ' + cPos.top;
+const visLine = document.createElementNS(REAL_SVG_NS, 'path');
+visLine.setAttribute('d', dStr);
+visLine.setAttribute('class', 'tree-line');
+const hitLine = document.createElementNS(REAL_SVG_NS, 'path');
+hitLine.setAttribute('d', dStr);
+hitLine.setAttribute('class', 'tree-line-hit');
+hitLine.onmouseenter = () => { visLine.classList.add('hi'); svg.appendChild(visLine); };
+hitLine.onmouseleave = () => { visLine.classList.remove('hi'); };
+svg.appendChild(visLine);
+svg.appendChild(hitLine);
+});
+});
+wrap.appendChild(inner);
+body.appendChild(wrap);
+}
+function renderAutoTab(body) {
+const runBtn = el('button', { cls: 'btn-s', txt: 'Рассчитать расстановку', onclick: () => { const n = state.rooms.length; const alive = state.cats.filter(c => c.alive); const scorePlan = (bk) => { let sc = 0; bk.forEach(rm => { if (rm.length === 1) sc -= 8000; rm.forEach(c => { const mates = rm.filter(o => o.id !== c.id && canBreed(c, o)); if (!mates.length && rm.length > 1 && !(c.traitIds && c.traitIds.includes('d_eternal_youth'))) sc -= 10000; if (c.traitIds && c.traitIds.includes('d_eternal_youth') && rm.length > 1) sc += 250; rm.forEach(o => { if (c.id >= o.id) return; if (c.enemyId === o.id || o.enemyId === c.id) sc -= 5000; if ((c.temp === 'agg' || o.temp === 'agg') && !canBreed(c, o)) sc -= 120; if (c.loveId === o.id || o.loveId === c.id) sc += 300; if (canBreed(c, o)) { const info = calcInbreeding(c.id, o.id); sc += info.coi === 0 ? 400 : -info.coi * 25; STATS.forEach(s => { sc += Math.max(Number((c.stats && c.stats[s.k]) || 0), Number((o.stats && o.stats[s.k]) || 0)) * 3; }); } }); }); }); return sc; }; let bestBuckets = null, bestTotal = -1e12; for (let tr = 0; tr < 400; tr++) { const bk = Array.from({ length: n }, () => new Array()); const shuf = alive.slice().sort(() => Math.random() - 0.5); shuf.forEach((cat, idx) => { const targetIdx = tr < n ? idx % n : Math.floor(Math.random() * n); bk[targetIdx].push(cat); }); const tot = scorePlan(bk); if (tot > bestTotal) { bestTotal = tot; bestBuckets = bk; } } autoPlan = bestBuckets; renderAutoTab(body); } });
+const applyBtn = autoPlan ? el('button', {
+cls: 'btn-s sec', txt: 'Применить в комнаты',
+onclick: () => {
+autoPlan.forEach((arr, i) => state.rooms[i].catIds = arr.map(c => c.id));
+save(); render();
+}
+}) : null;
+body.innerHTML = '';
+body.appendChild(el('div', { cls: 'box' }, new Array(
+el('div', { cls: 'sub', css: 'margin-bottom:8px', txt: 'Распределяет всех живых котов базы по ' + state.rooms.length + ' комнатам: минимум инбридинга, развод врагов и объединение пар.' }),
+el('div', { css: 'display:flex;gap:8px' }, new Array(runBtn, applyBtn))
+)));
+if (autoPlan) {
+autoPlan.forEach((arr, i) => {
+body.appendChild(el('div', { cls: 'pair-card' }, new Array(
+el('div', { css: 'font-weight:700;color:var(--acc);margin-bottom:4px', txt: 'Комната ' + (i + 1) + ' (' + arr.length + ' кот.)' }),
+el('div', { txt: arr.map(c => catLabel(c)).join(', ') || 'Пусто' })
+)));
+});
+}
+}
+function renderTraitsTab(body) {
+let tType = 'mut';
+const typeSel = makeSelect(new Array({ v: 'mut', l: 'Мутация (часть тела / ген)' }, { v: 'dis', l: 'Расстройство / Болезнь' }), tType, v => tType = v);
+const tName = el('input', { cls: 'inp', placeholder: 'Например: Рога / Лишний глаз' });
+const tDesc = el('input', { cls: 'inp', placeholder: 'Краткое описание эффекта...', css: 'margin-bottom:8px' });
+const addBtn = el('button', {
+cls: 'btn-s', txt: 'Добавить в реестр',
+onclick: () => {
+const name = tName.value.trim();
+if (!name) return alert('Введи название!');
+state.traits.push({ id: uid(), type: tType, name: name, desc: tDesc.value.trim() || 'Без описания' });
+save(); renderRight();
+}
+});
+body.appendChild(el('div', { cls: 'box' }, new Array(
+el('div', { css: 'font-weight:700;margin-bottom:6px', txt: 'Добавить мутацию или расстройство' }),
+el('div', { cls: 'grid2' }, new Array(
+el('div', null, new Array(el('label', { cls: 'lbl', txt: 'Тип' }), typeSel)),
+el('div', null, new Array(el('label', { cls: 'lbl', txt: 'Название' }), tName))
+)),
+el('label', { cls: 'lbl', txt: 'Что даёт (показывается при наведении в профиле кота)' }),
+tDesc,
+addBtn
+)));
+const list = el('div', { cls: 'c-list' });
+state.traits.forEach(t => {
+const count = state.cats.filter(c => (c.traitIds || new Array()).includes(t.id)).length;
+const del = el('button', {
+cls: 'c-del', txt: '×',
+onclick: () => {
+state.traits = state.traits.filter(x => x.id !== t.id);
+save(); renderRight();
+}
+});
+list.appendChild(el('div', { cls: 'c-row' }, new Array(
+el('span', { cls: 'tag' + (t.type === 'dis' ? ' warn' : ''), txt: t.type === 'dis' ? 'Болезнь' : 'Мутация' }),
+el('span', { css: 'font-weight:600', txt: t.name, title: t.desc }),
+el('span', { cls: 'sub', css: 'flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap', txt: '— ' + t.desc }),
+el('span', { cls: 'tag', txt: 'У котов: ' + count }),
+del
+)));
+});
+body.appendChild(list);
+}
+function render() {
+renderSidebar();
+renderLeft();
+renderRight();
+}
+document.getElementById('addRoomBtn').onclick = () => {
+state.rooms.push({ catIds: new Array() });
+state.activeRoom = state.rooms.length - 1;
+save(); render();
+};
+document.getElementById('saveBtn').onclick = () => save(true);
+document.getElementById('expBtn').onclick = () => {
+const blob = new Blob(new Array(JSON.stringify(state, null, 2)), { type: 'application/json' });
+const a = document.createElement('a');
+a.href = URL.createObjectURL(blob);
+a.download = 'mewgenics_v5_' + new Date().toISOString().slice(0, 10) + '.json';
+a.click();
+};
+document.getElementById('impBtn').onclick = () => document.getElementById('impFile').click();
+document.getElementById('impFile').onchange = e => {
+const f = e.target.files.item(0);
+if (!f) return;
+const r = new FileReader();
+r.onload = () => {
+try {
+const p = JSON.parse(r.result);
+if (p && Array.isArray(p.rooms)) { state = p; save(true); render(); }
+} catch (err) { alert('Ошибка чтения файла.'); }
+};
+r.readAsText(f);
+};
+render();
+})();
+</script>
+</body>
+</html>
+
+
+
+
+
+
+
+
+
+
+
+
+
