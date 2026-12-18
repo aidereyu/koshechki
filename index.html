@@ -616,7 +616,7 @@ return toRemove;
     const sumEl = el('div');
     const pairsEl = el('div');
 
-    body.appendChild(el('div', { cls: 'box' }, new Array(
+    body.appendChild(el('div', { cls: 'box', css: (typeof editing !== 'undefined' && editing) ? 'border:1.5px solid #e5c07b;background:rgba(229,192,123,0.08);box-shadow:0 0 14px rgba(229,192,123,0.16)' : '' }, new Array(
       el('div', { cls: 'grid2' }, new Array(
         el('div', null, new Array(el('label', { cls: 'lbl', txt: 'Целевой кот (кого селим)' }), catSel)),
         el('div', null, new Array(el('label', { cls: 'lbl', txt: 'В какую комнату' }), roomSel))
@@ -725,7 +725,7 @@ const selTraits = new Set(form.traitIds || new Array());
     const trHdr = el('div', { css: 'display:flex;justify-content:space-between;align-items:center;margin-bottom:4px;gap:6px' }, new Array(el('label', { cls: 'lbl', css: 'margin:0', txt: 'Мутации и расстройства' }), el('div', { css: 'display:flex;gap:5px' }, new Array(tglBtn, newMutBtn, newDefBtn))));
     const saveBtn = el('button', {
 cls: 'btn-s',
-txt: editing ? 'Сохранить изменения' : 'Добавить кота',
+css: editing ? 'background:#d19a66;color:#101822' : '', txt: editing ? 'Сохранить изменения' : 'Добавить кота',
 onclick: () => {
 const name = fName.value.trim();
 if (!name) return alert('Введи имя кота!');
@@ -758,9 +758,9 @@ saveBtn,
 treeBtn,
 editing ? el('button', { cls: 'btn-s sec', txt: 'Закрыть / Новый', onclick: () => { editCatId = null; renderRight(); } }) : null
 ));
-body.appendChild(el('div', { cls: 'box' }, new Array(
+body.appendChild(el('div', { cls: 'box', css: (typeof editing !== 'undefined' && editing) ? 'border:1.5px solid #e5c07b;background:rgba(229,192,123,0.08);box-shadow:0 0 14px rgba(229,192,123,0.16)' : '' }, new Array(
 el('div', { cls: 'hdr', css: 'margin-bottom:6px' }, new Array(
-el('div', { css: 'font-weight:700;color:var(--acc)', txt: editing ? 'Анкета: ' + catLabel(editing) : 'Новый кот (' + nextCodePreview + ')' }),
+el('div', { css: 'font-weight:700;color:var(--acc)', css: 'font-weight:700;color:' + (editing ? '#e5c07b' : 'var(--acc)'), txt: editing ? '✏️ Редактирование: ' + catLabel(editing) : '✨ Новый кот (' + nextCodePreview + ')' }),
 editing ? el('div', { css: 'display:flex;align-items:center;gap:6px' }, new Array(el('span', { cls: 'c-code', txt: fmtCode(editing) }), el('button', { cls: 'btn-s', css: 'width:auto;padding:3px 8px;font-size:11px', txt: '+ Новый кот', onclick: () => { editCatId = null; renderRight(); } }))) : null
 )),
 el('div', { cls: 'grid2' }, new Array(
@@ -828,7 +828,7 @@ const focusCat = catById(treeCatId);
 const sel = makeSelect(state.cats.map(c => ({ v: c.id, l: catLabel(c) + (!c.alive ? ' 💀' : '') })), treeCatId, v => {
 treeCatId = v; renderTreeTab(body);
 });
-body.appendChild(el('div', { cls: 'box' }, new Array(
+body.appendChild(el('div', { cls: 'box', css: (typeof editing !== 'undefined' && editing) ? 'border:1.5px solid #e5c07b;background:rgba(229,192,123,0.08);box-shadow:0 0 14px rgba(229,192,123,0.16)' : '' }, new Array(
 el('div', { cls: 'grid2', css: 'margin-bottom:4px' }, new Array(
 el('div', null, new Array(el('label', { cls: 'lbl', txt: 'Чьё древо смотрим' }), sel)),
 el('div', { css: 'display:flex;align-items:flex-end' }, el('div', { cls: 'sub', txt: 'Наведи на кота — покажет родство. Наведи на линию — подсветит связь. Клик по коту — перейти в его древо.' }))
@@ -936,7 +936,7 @@ save(); render();
 }
 }) : null;
 body.innerHTML = '';
-body.appendChild(el('div', { cls: 'box' }, new Array(
+body.appendChild(el('div', { cls: 'box', css: (typeof editing !== 'undefined' && editing) ? 'border:1.5px solid #e5c07b;background:rgba(229,192,123,0.08);box-shadow:0 0 14px rgba(229,192,123,0.16)' : '' }, new Array(
 el('div', { cls: 'sub', css: 'margin-bottom:8px', txt: 'Распределяет всех живых котов базы по ' + state.rooms.length + ' комнатам: минимум инбридинга, развод врагов и объединение пар.' }),
 el('div', { css: 'display:flex;gap:8px' }, new Array(runBtn, applyBtn))
 )));
@@ -963,7 +963,7 @@ state.traits.push({ id: uid(), type: tType, name: name, desc: tDesc.value.trim()
 save(); renderRight();
 }
 });
-body.appendChild(el('div', { cls: 'box' }, new Array(
+body.appendChild(el('div', { cls: 'box', css: (typeof editing !== 'undefined' && editing) ? 'border:1.5px solid #e5c07b;background:rgba(229,192,123,0.08);box-shadow:0 0 14px rgba(229,192,123,0.16)' : '' }, new Array(
 el('div', { css: 'font-weight:700;margin-bottom:6px', txt: 'Добавить мутацию или расстройство' }),
 el('div', { cls: 'grid2' }, new Array(
 el('div', null, new Array(el('label', { cls: 'lbl', txt: 'Тип' }), typeSel)),
@@ -1029,6 +1029,9 @@ render();
 </script>
 </body>
 </html>
+
+
+
 
 
 
