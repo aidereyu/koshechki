@@ -51,7 +51,7 @@
   .c-code { font-family: monospace; font-size: 11px; color: var(--mut); background: var(--bg); padding: 1px 4px; border-radius: 3px; }
   .c-name { flex: 1; font-weight: 600; cursor: pointer; }
   .c-name:hover { color: var(--acc); text-decoration: underline; }
-  .tag { font-size: 10px; padding: 1px 5px; border-radius: 3px; background: var(--row); color: var(--mut); }
+  .tag { font-size: 10px; padding: 2px 6px; border-radius: 4px; background: var(--row); color: var(--mut); white-space: nowrap; }
   .tag.warn { background: rgba(229,192,123,0.18); color: var(--yel); border: 1px solid rgba(229,192,123,0.4); }
   .tag.dead-t { background: rgba(184,59,59,0.35); color: #ff9c9c; border: 1px solid var(--red); }
   .c-del { background: transparent; border: 1px solid transparent; color: var(--mut); border-radius: 4px; padding: 1px 6px; cursor: pointer; font-weight: 700; }
@@ -844,12 +844,7 @@ const fBox = el('div', { cls: 'box', css: 'padding:8px;margin-bottom:8px' });
         const stBadge = stKey ? el('span', { cls: 'tag', css: 'color:#8ce89c;font-weight:700', txt: STATS.find(s => s.k === stKey).l.slice(0, 3) + ': ' + ((c.stats && c.stats[stKey]) || 0) }) : null;
         const treeMini = el('button', { cls: 'c-del', txt: '🌳', title: 'Древо', onclick: () => { treeCatId = c.id; rTab = 'tree'; renderRight(); } });
         const del = el('button', { cls: 'c-del', txt: '×', title: 'Удалить', onclick: () => { if (confirm('Удалить кота ' + catLabel(c) + ' из базы навсегда?')) { state.cats = state.cats.filter(x => x.id !== c.id); state.rooms.forEach(rm => rm.catIds = rm.catIds.filter(id => id !== c.id)); if (editCatId === c.id) editCatId = null; save(); render(); } } });
-        listEl.appendChild(el('div', { cls: 'c-row' + (!c.alive ? ' dead' : '') }, new Array(
-          el('span', { cls: 'c-code', txt: fmtCode(c) }),
-          el('span', { cls: 'c-name', css: 'color:' + gCol, txt: gIco + ' ' + c.name, onclick: () => { editCatId = c.id; renderRight(); } }),
-          (c.traitIds && c.traitIds.some(id => id.includes('fetin'))) ? el('span', { cls: 'tag', css: 'background:rgba(255,180,0,0.22);color:#ffd166;border:1px solid #ffd166', txt: '🌋 Фетин' }) : null,
-          !c.alive ? el('span', { cls: 'tag dead-t', txt: '💀' }) : null, stBadge
-        ).concat(tags).concat(new Array(treeMini, del))));
+        const topLine = el('div', { css: 'display:flex;align-items:center;gap:6px;width:100%' }, new Array(el('span', { cls: 'c-code', txt: fmtCode(c) }), el('span', { cls: 'c-name', css: 'color:' + gCol + ';white-space:nowrap;overflow:hidden;text-overflow:ellipsis', txt: gIco + ' ' + c.name, onclick: () => { editCatId = c.id; renderRight(); } }), (c.traitIds && c.traitIds.some(id => id.includes('fetin'))) ? el('span', { cls: 'tag', css: 'background:rgba(255,180,0,0.22);color:#ffd166;border:1px solid #ffd166', txt: '🌋 Фетин' }) : null, !c.alive ? el('span', { cls: 'tag dead-t', txt: '💀' }) : null, stBadge, treeMini, del)); const tagsLine = tags.length ? el('div', { css: 'display:flex;flex-wrap:wrap;gap:4px;width:100%;padding-left:46px' }, tags) : null; listEl.appendChild(el('div', { cls: 'c-row' + (!c.alive ? ' dead' : ''), css: 'flex-direction:column;align-items:stretch;gap:5px' }, new Array(topLine, tagsLine)));
       });
     }
     drawRegList();
@@ -1065,6 +1060,8 @@ render();
 </script>
 </body>
 </html>
+
+
 
 
 
