@@ -126,7 +126,7 @@
     if (attrs) {
       Object.keys(attrs).forEach(k => {
         if (k === 'cls') node.className = attrs[k];
-        else if (k === 'txt') node.textContent = attrs[k];
+        else if (k === 'txt') node.textContent = attrs[k]; else if (k === 'value') node.value = attrs[k];
         else if (k === 'css') node.style.cssText = attrs[k];
         else if (k.startsWith('on')) node[k] = attrs[k];
         else if (k === 'title') { if (attrs[k]) { node.onmousemove = e => { const tp = document.getElementById('treeTip'); if (tp) { tp.style.display = 'block'; tp.style.left = Math.min(window.innerWidth - 260, e.clientX + 12) + 'px'; tp.style.top = (e.clientY + 14) + 'px'; tp.textContent = attrs[k]; } }; node.onmouseleave = () => { const tp = document.getElementById('treeTip'); if (tp) tp.style.display = 'none'; }; } }
@@ -1028,6 +1028,7 @@ render();
 </script>
 </body>
 </html>
+
 
 
 
