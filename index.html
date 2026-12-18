@@ -565,7 +565,7 @@ return toRemove;
         const isSel = String(o.v) === String(val);
         const item = el('div', {
           txt: o.l,
-          css: 'padding:4px 7px;border-radius:4px;cursor:pointer;font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;' + (isSel ? 'background:var(--acc);color:#101822;font-weight:700' : 'color:var(--txt)'),
+          css: 'padding:5px 7px;border-radius:4px;cursor:pointer;flex-shrink:0;line-height:1.35;font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;' + (isSel ? 'background:var(--acc);color:#101822;font-weight:700' : 'color:var(--txt)'),
           onmouseenter: () => { if (!isSel) item.style.background = 'var(--row)'; },
           onmouseleave: () => { if (!isSel) item.style.background = ''; },
           onclick: e => { e.stopPropagation(); val = o.v; lblSpan.textContent = o.l; closeMenu(); onChange(o.v); }
@@ -1065,6 +1065,7 @@ render();
 </script>
 </body>
 </html>
+
 
 
 
