@@ -548,6 +548,7 @@ return toRemove;
     else renderTraitsTab(body);
   }
 
+  let closeActiveCatPicker = null;
   function makeCatPicker(options, val, onChange) {
     const wrap = el('div', { css: 'position:relative;width:100%' });
     const getCur = () => options.find(o => String(o.v) === String(val)) || options.find(() => true);
@@ -578,11 +579,11 @@ return toRemove;
     menu.onclick = e => e.stopPropagation();
     menu.append(sInp, list);
     let isOpen = false;
-    function closeMenu() { isOpen = false; menu.style.display = 'none'; arrSpan.textContent = '▼'; }
+    function closeMenu() { isOpen = false; menu.style.display = 'none'; arrSpan.textContent = '▼'; if (closeActiveCatPicker === closeMenu) closeActiveCatPicker = null; }
     btn.onclick = e => {
       e.stopPropagation();
       if (isOpen) { closeMenu(); return; }
-      document.querySelectorAll('.cat-pk-open').forEach(x => x.click());
+      if (closeActiveCatPicker) closeActiveCatPicker(); closeActiveCatPicker = closeMenu;
       isOpen = true; btn.classList.add('cat-pk-open');
       menu.style.display = 'block'; arrSpan.textContent = '▲';
       sInp.value = ''; drawOpts(); setTimeout(() => sInp.focus(), 10);
@@ -1028,6 +1029,7 @@ render();
 </script>
 </body>
 </html>
+
 
 
 
