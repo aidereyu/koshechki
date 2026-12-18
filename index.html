@@ -814,7 +814,7 @@ const fBox = el('div', { cls: 'box', css: 'padding:8px;margin-bottom:8px' });
     const fSk = makeSelect(new Array({ v: 'all', l: 'Ген: Любой' }).concat(STATS.map(s => ({ v: s.k, l: s.l }))), regF.sk, v => { regF.sk = v; drawRegList(); });
     const fMin = el('input', { cls: 'inp', type: 'number', min: '0', max: '99', value: String(regF.minV), oninput: e => { regF.minV = Number(e.target.value || 0); drawRegList(); } });
     const fSrt = makeSelect(new Array({ v: 'id', l: 'Сорт: #ID' }, { v: 'az', l: 'Сорт: А → Я' }).concat(STATS.map(s => ({ v: s.k, l: 'Топ: ' + s.l }))), regF.sort, v => { regF.sort = v; drawRegList(); });
-    const fReset = el('button', { cls: 'btn-s sec', txt: 'Сброс', onclick: () => { regF = { q: '', st: 'all', gen: 'all', ori: 'all', tmp: 'all', tr: 'all', sk: 'all', minV: 0, sort: 'id' }; renderCatsTab(body); } });
+    const fReset = el('button', { type: 'button', cls: 'btn-s sec', txt: 'Сброс', onclick: () => { regF = { q: '', st: 'all', gen: 'all', ori: 'all', tmp: 'all', tr: 'all', sk: 'all', minV: 0, sort: 'id' }; fQ.value = ''; fSt.value = 'all'; fG.value = 'all'; fO.value = 'all'; fT.value = 'all'; fTr.value = 'all'; fSk.value = 'all'; fMin.value = '0'; fSrt.value = 'id'; drawRegList(); } });
     fBox.append(el('div', { cls: 'grid2', css: 'margin-bottom:5px' }, new Array(fQ, fSrt)), el('div', { css: 'display:grid;grid-template-columns:repeat(4,1fr);gap:4px;margin-bottom:5px' }, new Array(fSt, fG, fO, fT)), el('div', { css: 'display:grid;grid-template-columns:2fr 1.3fr 0.7fr auto;gap:4px' }, new Array(fTr, fSk, fMin, fReset)));
     body.appendChild(fBox);
     const listEl = el('div', { cls: 'c-list' }); body.appendChild(listEl);
@@ -1029,6 +1029,7 @@ render();
 </script>
 </body>
 </html>
+
 
 
 
