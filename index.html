@@ -742,7 +742,7 @@ const idx = state.cats.findIndex(c => c.id === editing.id);
 state.cats[idx] = obj;
 editCatId = null;
 } else {
-state.cats.push(obj);
+state.cats.push(obj); draftCat = null;
 }
 save(); render();
 }
@@ -1028,6 +1028,7 @@ render();
 </script>
 </body>
 </html>
+
 
 
 
