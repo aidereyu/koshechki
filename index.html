@@ -202,7 +202,7 @@
       if (typeof c.alive !== 'boolean') c.alive = true;
       if (!c.codeNum) c.codeNum = nextFreeCode(data.cats);
     });
-    if (!data.attic) data.attic = { comfort: 0, catIds: new Array() }; if (typeof data.attic.comfort !== 'number') data.attic.comfort = 0; data.rooms.forEach(r => { if (typeof r.comfort !== 'number') r.comfort = 4; }); return data;
+    if (!data.attic) data.attic = { comfort: 0, catIds: new Array() }; if (!data.collars) data.collars = {}; CLASSES.forEach(cl => { if (cl !== 'Без ошейника' && (!Array.isArray(data.collars[cl]) || typeof data.collars[cl].at(0) !== 'number')) data.collars[cl] = new Array(1, 0); }); if (typeof data.attic.comfort !== 'number') data.attic.comfort = 0; data.rooms.forEach(r => { if (typeof r.comfort !== 'number') r.comfort = 4; }); return data;
   }
 
   function save(manual) {
@@ -640,7 +640,7 @@ return toRemove;
       { id: 'check', l: 'Кот + Комната' },
       { id: 'cats',  l: 'Реестр (' + state.cats.length + ')' },
       { id: 'tree',  l: 'Древо' },
-      { id: 'auto',  l: 'Авто-расселение' },
+      { id: 'auto',  l: 'Авто-расселение' }, { id: 'squad', l: '⚔️ Автоподбор команды' },
       { id: 'traits', l: 'Мутации/болезни' }
     );
     const tabsRow = el('div', { cls: 'tabs' }, tabsData.map(t => el('button', {
@@ -654,7 +654,7 @@ return toRemove;
     if (rTab === 'check') renderCheckTab(body);
     else if (rTab === 'cats') renderCatsTab(body);
     else if (rTab === 'tree') renderTreeTab(body);
-    else if (rTab === 'auto') renderAutoTab(body);
+    else if (rTab === 'auto') renderAutoTab(body); else if (rTab === 'squad') renderSquadTab(body);
     else renderTraitsTab(body);
   }
 
@@ -1272,6 +1272,223 @@ const fBox = el('div', { cls: 'box', css: 'padding:8px;margin-bottom:8px' });
       )));
     }
   }
+    let squadResult = null, squadNote = '';
+  const CLASS_META = {
+    'Без ошейника': { role: 'Универсал', mod: {}, score: st => (st.str + st.rng + st.hp + st.int + st.spd + st.cha + st.lck) * 1.15 },
+    'Воин':         { role: 'Фронтлайн / Урон', mod: { str: 2, spd: 1, int: -1 }, score: st => st.str * 2.5 + st.spd * 1.8 + st.hp * 1.5 },
+    'Охотник':      { role: 'Снайпер / Дальний', mod: { rng: 3, lck: 2, hp: -1, spd: -2 }, score: st => st.rng * 2.6 + st.lck * 1.5 + st.int * 1.2 + st.spd * 1.0 },
+    'Маг':          { role: 'Маг. AoE урон', mod: { int: 2, cha: 2, hp: -1, str: -1 }, score: st => st.int * 2.6 + st.cha * 2.0 + st.rng * 0.8 },
+    'Танк':         { role: 'Защитник / Контроль', mod: { hp: 4, rng: -1, int: -1 }, score: st => st.hp * 2.5 + st.str * 1.8 + st.spd * 0.8 },
+    'Клирик':       { role: 'Хил / Поддержка', mod: { cha: 2, hp: 2, rng: -1, spd: -1 }, score: st => st.cha * 2.4 + st.int * 2.0 + st.hp * 1.4 },
+    'Вор':          { role: 'Ассасин / Криты', mod: { spd: 4, lck: 1, str: -1, hp: -1 }, score: st => st.spd * 2.5 + st.lck * 1.8 + st.str * 1.2 + st.rng * 1.2 },
+    'Некромант':    { role: 'Вампир / Призыв', mod: { hp: 2, cha: 1, str: -2 }, score: st => st.hp * 2.2 + st.int * 2.2 + st.cha * 1.4 + st.rng * 1.0 },
+    'Инженер':      { role: 'Крафт / Роботы', mod: { int: 4, cha: -1, lck: -1 }, score: st => st.int * 2.5 + st.rng * 1.8 + st.hp * 1.2 },
+    'Мясник':       { role: 'Брузер / Еда', mod: { hp: 3, str: 2, spd: -2 }, score: st => st.hp * 2.3 + st.str * 2.2 + st.spd * 1.5 + st.lck * 0.8 },
+    'Друид':        { role: 'Хил / Баффы', mod: { cha: 3, lck: 1, hp: -2 }, score: st => st.cha * 2.2 + st.int * 2.0 + st.rng * 1.2 + st.hp * 1.0 },
+    'Экстрасенс':   { role: 'Контроль / Магия', mod: { int: 1, cha: 1, spd: 1, hp: -1 }, score: st => st.int * 2.4 + st.cha * 1.8 + st.spd * 1.4 },
+    'Монах':        { role: 'Гибрид / Стойки', mod: { int: 2, cha: 2, str: -1, rng: -1 }, score: st => st.str * 1.8 + st.rng * 1.8 + st.int * 1.4 + st.cha * 1.4 },
+    'Шут':          { role: 'Джокер / Баланс', mod: {}, score: st => { const vals = new Array(st.str, st.rng, st.hp, st.int, st.spd, st.cha, st.lck); const avg = vals.reduce((a, b) => a + b, 0) / 7; const spread = vals.reduce((a, b) => a + Math.abs(b - avg), 0); return avg * 9 + st.lck * 1.8 - spread * 1.4; } }
+  };
+  const ROLE_GROUPS = {
+    front: new Array('Танк', 'Мясник', 'Воин', 'Монах'),
+    heal:  new Array('Клирик', 'Друид', 'Инженер', 'Мясник'),
+    range: new Array('Охотник', 'Маг', 'Экстрасенс', 'Инженер', 'Некромант'),
+    flex:  new Array('Вор', 'Монах', 'Воин', 'Шут', 'Без ошейника')
+  };
+  function isCatExpeditionReady(c) {
+    if (!c || c.alive === false || c.alive === '0') return false;
+    if (c.isKitten || (Array.isArray(c.traitIds) && c.traitIds.includes('d_eternal_youth'))) return false;
+    if (c.vet || c.superVet || (c.cls && c.cls !== 'Без ошейника')) return false;
+    return true;
+  }
+  function evalSquadCombo(team) {
+    let total = team.reduce((acc, m) => acc + m.catScore, 0);
+    const clsList = team.map(m => m.cls);
+    const hasFront = clsList.some(c => ROLE_GROUPS.front.includes(c));
+    const hasHeal  = clsList.some(c => ROLE_GROUPS.heal.includes(c));
+    const hasRange = clsList.some(c => ROLE_GROUPS.range.includes(c));
+    const hasFlex  = clsList.some(c => ROLE_GROUPS.flex.includes(c));
+    if (hasFront) total += 18;
+    if (hasHeal)  total += 22;
+    if (hasRange) total += 16;
+    if (hasFlex)  total += 10;
+    if (!hasHeal) total -= 25;
+    if (!hasFront) total -= 18;
+    const has = c => clsList.includes(c);
+    if ((has('Танк') || has('Экстрасенс')) && has('Охотник')) total += 10;
+    if ((has('Охотник') || has('Монах')) && (has('Воин') || has('Вор'))) total += 9;
+    if (has('Танк') && has('Вор')) total += 8;
+    if (has('Мясник') && has('Некромант')) total += 10;
+    if (has('Маг') && has('Инженер')) total += 8;
+    if (has('Друид') && (has('Охотник') || has('Некромант'))) total += 8;
+    if (has('Клирик') && has('Некромант')) total -= 14;
+    return total;
+  }
+  function runSquadBuilder() {
+    const candidates = state.cats.filter(isCatExpeditionReady);
+    if (candidates.length < 4) {
+      squadResult = null;
+      squadNote = 'Недостаточно подходящих котов! Нужно минимум 4 живых взрослых кота без статуса «Ветеран» (сейчас: ' + candidates.length + ').';
+      return;
+    }
+    const collarPool = new Array('Без ошейника', 'Без ошейника', 'Без ошейника', 'Без ошейника');
+    CLASSES.forEach(cl => {
+      if (cl === 'Без ошейника') return;
+      const pair = (state.collars && state.collars[cl]) || new Array(0, 0);
+      const totalCnt = Math.min(4, Math.max(0, Number(pair.at(0)) || 0) + Math.max(0, Number(pair.at(1)) || 0));
+      for (let i = 0; i < totalCnt; i++) collarPool.push(cl);
+    });
+    const catScores = new Map();
+    candidates.forEach(c => {
+      const base = {
+        str: Number((c.stats && c.stats.str) || 0), rng: Number((c.stats && c.stats.rng) || 0),
+        hp:  Number((c.stats && c.stats.hp)  || 0), int: Number((c.stats && c.stats.int) || 0),
+        spd: Number((c.stats && c.stats.spd) || 0), cha: Number((c.stats && c.stats.cha) || 0),
+        lck: Number((c.stats && c.stats.lck) || 0)
+      };
+      const map = {};
+      CLASSES.forEach(cl => {
+        const meta = CLASS_META[cl];
+        const eff = Object.assign({}, base);
+        Object.keys(meta.mod).forEach(k => { eff[k] = Math.max(0, eff[k] + meta.mod[k]); });
+        map[cl] = meta.score(eff);
+      });
+      catScores.set(c.id, map);
+    });
+    const uniqueAvailClasses = Array.from(new Set(collarPool));
+    const rankedCats = candidates.slice().sort((a, b) => {
+      const maxA = Math.max.apply(null, uniqueAvailClasses.map(cl => catScores.get(a.id)[cl]));
+      const maxB = Math.max.apply(null, uniqueAvailClasses.map(cl => catScores.get(b.id)[cl]));
+      return maxB - maxA;
+    }).slice(0, 18);
+    const uniqueCollarSets = new Array();
+    const seenSets = new Set();
+    function pickCollars(start, cur) {
+      if (cur.length === 4) {
+        const key = cur.slice().sort().join('|');
+        if (!seenSets.has(key)) { seenSets.add(key); uniqueCollarSets.push(cur.slice()); }
+        return;
+      }
+      for (let i = start; i < collarPool.length; i++) {
+        cur.push(collarPool.at(i));
+        pickCollars(i + 1, cur);
+        cur.pop();
+      }
+    }
+    pickCollars(0, new Array());
+    const perms = new Array(
+      new Array(0,1,2,3),new Array(0,1,3,2),new Array(0,2,1,3),new Array(0,2,3,1),new Array(0,3,1,2),new Array(0,3,2,1),
+      new Array(1,0,2,3),new Array(1,0,3,2),new Array(1,2,0,3),new Array(1,2,3,0),new Array(1,3,0,2),new Array(1,3,2,0),
+      new Array(2,0,1,3),new Array(2,0,3,1),new Array(2,1,0,3),new Array(2,1,3,0),new Array(2,3,0,1),new Array(2,3,1,0),
+      new Array(3,0,1,2),new Array(3,0,2,1),new Array(3,1,0,2),new Array(3,1,2,0),new Array(3,2,0,1),new Array(3,2,1,0)
+    );
+    let bestTeam = null, bestScore = -1e12;
+    const n = rankedCats.length;
+    for (let i = 0; i < n - 3; i++) {
+      for (let j = i + 1; j < n - 2; j++) {
+        for (let k = j + 1; k < n - 1; k++) {
+          for (let l = k + 1; l < n; l++) {
+            const four = new Array(rankedCats.at(i), rankedCats.at(j), rankedCats.at(k), rankedCats.at(l));
+            for (let s = 0; s < uniqueCollarSets.length; s++) {
+              const cSet = uniqueCollarSets.at(s);
+              for (let p = 0; p < 24; p++) {
+                const pm = perms.at(p);
+                const team = new Array(
+                  { cat: four.at(0), cls: cSet.at(pm.at(0)), catScore: catScores.get(four.at(0).id)[cSet.at(pm.at(0))] },
+                  { cat: four.at(1), cls: cSet.at(pm.at(1)), catScore: catScores.get(four.at(1).id)[cSet.at(pm.at(1))] },
+                  { cat: four.at(2), cls: cSet.at(pm.at(2)), catScore: catScores.get(four.at(2).id)[cSet.at(pm.at(2))] },
+                  { cat: four.at(3), cls: cSet.at(pm.at(3)), catScore: catScores.get(four.at(3).id)[cSet.at(pm.at(3))] }
+                );
+                const sc = evalSquadCombo(team);
+                if (sc > bestScore) { bestScore = sc; bestTeam = team; }
+              }
+            }
+          }
+        }
+      }
+    }
+    squadResult = bestTeam;
+    squadNote = bestTeam ? 'Оптимальный отряд собран из ' + candidates.length + ' доступных котов (рейтинг синергии: ' + Math.round(bestScore) + ').' : 'Не удалось подобрать команду.';
+  }
+  function renderSquadTab(body) {
+    body.innerHTML = '';
+    if (!state.collars) state.collars = {};
+    CLASSES.forEach(cl => {
+      if (cl !== 'Без ошейника' && (!Array.isArray(state.collars[cl]) || typeof state.collars[cl].at(0) !== 'number')) state.collars[cl] = new Array(1, 0);
+    });
+    const layout = el('div', { css: 'display:grid;grid-template-columns:1.45fr 1fr;gap:12px;align-items:start' });
+    const leftPane = el('div');
+    const rightPane = el('div', { cls: 'box', css: 'margin:0;padding:10px' });
+    const runBtn = el('button', { type: 'button', cls: 'btn-s', css: 'width:100%;padding:10px 12px;font-size:13px;font-weight:700;margin-bottom:8px', txt: 'Выполнить автоподбор команды!', onclick: () => { runSquadBuilder(); renderSquadTab(body); } }); const eligibleCount = state.cats.filter(isCatExpeditionReady).length;
+leftPane.appendChild(el('div', { cls: 'box', css: 'padding:9px 10px;margin-bottom:10px' }, new Array(
+runBtn,
+el('div', { cls: 'sub', css: 'line-height:1.4', txt: 'Будет собрана команда из 4 котов на основе базы живых взрослых котов, не являющихся ветеранами (доступно кандидатов: ' + eligibleCount + ').' }),
+squadNote ? el('div', { css: 'margin-top:6px;font-size:11px;font-weight:600;color:' + (squadResult ? '#8ce89c' : '#ff8a8a'), txt: squadNote }) : null
+)));
+leftPane.appendChild(el('div', { css: 'font-weight:700;font-size:13px;color:var(--acc);margin-bottom:6px', txt: 'Результат' }));
+const gMax = getGlobalMaxStats();
+const resList = el('div', { css: 'display:flex;flex-direction:column;gap:8px' });
+for (let idx = 0; idx < 4; idx++) {
+const slot = squadResult && squadResult.at(idx);
+if (!slot) {
+resList.appendChild(el('div', { cls: 'pair-card', css: 'margin:0;opacity:0.7' }, new Array(
+el('div', { cls: 'pair-top' }, new Array(el('span', { txt: 'Кот ' + (idx + 1) }), el('span', { cls: 'sub', txt: 'роль: —' }))),
+el('div', { css: 'border:1px dashed var(--brd);border-radius:4px;padding:5px 7px;font-size:11px;color:var(--mut)', txt: 'Характеристики появятся после расчёта' })
+)));
+} else {
+const c = slot.cat;
+const gIco = c.gender === 'F' ? '♀' : c.gender === '?' ? '?' : '♂';
+const gCol = c.gender === 'F' ? '#f48fb1' : c.gender === '?' ? '#c678dd' : '#66c0f4';
+const meta = CLASS_META[slot.cls] || { role: '' };
+const pills = STATS.map(s => {
+const v = Number((c.stats && c.stats[s.k]) || 0);
+return el('span', { cls: 'ms-pill', css: 'color:' + statColor(v, gMax[s.k]), title: s.l + ': ' + v }, new Array(makeIconSafe(s, null), el('span', { css: 'font-size:10px;color:var(--mut);font-weight:500', txt: s.l.slice(0, 3) + ':' }), String(v)));
+});
+resList.appendChild(el('div', { cls: 'pair-card', css: 'margin:0' }, new Array(
+el('div', { cls: 'pair-top', css: 'margin-bottom:6px;gap:6px' }, new Array(
+el('span', { css: 'color:' + gCol + ';cursor:pointer;font-weight:700', txt: gIco + ' ' + catLabel(c), title: 'Открыть карточку кота', onclick: () => { editCatId = c.id; rTab = 'cats'; renderRight(); } }),
+el('span', { css: 'color:#e5c07b;font-weight:700;font-size:12px;white-space:nowrap', txt: 'роль: ' + slot.cls + ' (' + meta.role + ')' })
+)),
+el('div', { cls: 'mini-stats', css: 'border:1px solid var(--brd);border-radius:4px;padding:4px;background:var(--side)' }, pills)
+)));
+}
+}
+leftPane.appendChild(resList);
+if (squadResult) {
+leftPane.appendChild(el('button', { type: 'button', cls: 'btn-s sec', css: 'width:100%;margin-top:8px;padding:7px;font-size:12px;border-color:#e5c07b;color:#e5c07b', txt: '🎖️ Отправить в поход (назначить ошейники и статус «Ветеран»)', onclick: () => {
+if (!confirm('Назначить этим 4 котам выбранные ошейники и пометить их как Ветеранов?')) return;
+squadResult.forEach(slot => { const c = catById(slot.cat.id); if (c) { c.cls = slot.cls; c.vet = true; } });
+squadResult = null; squadNote = 'Коты отправлены в поход и получили статус «Ветеран»!'; save(); render();
+} }));
+}
+rightPane.appendChild(el('div', { css: 'display:flex;justify-content:space-between;align-items:center;margin-bottom:4px;gap:4px' }, new Array(
+el('div', { css: 'font-weight:700;font-size:13px;color:var(--acc)', txt: 'Доступные ошейники' }),
+el('button', { type: 'button', cls: 'btn-s sec', css: 'width:auto;padding:2px 6px;font-size:10px', txt: 'Сброс бонусных', title: 'Обнулить все синие поля (новый игровой день)', onclick: () => { CLASSES.forEach(cl => { if (cl !== 'Без ошейника') state.collars[cl].splice(1, 1, 0); }); save(); renderSquadTab(body); } })
+)));
+rightPane.appendChild(el('div', { css: 'display:flex;justify-content:space-between;align-items:center;font-size:10px;color:var(--mut);margin-bottom:6px;padding:0 4px' }, new Array(
+el('span', { txt: 'Класс' }),
+el('div', { css: 'display:flex;gap:8px' }, new Array(el('span', { css: 'color:#8ce89c;font-weight:600', txt: '■ В наличии' }), el('span', { css: 'color:#66c0f4;font-weight:600', txt: '■ Бонус дня' })))
+)));
+const collarList = el('div', { css: 'display:flex;flex-direction:column;gap:4px' });
+CLASSES.forEach(cl => {
+if (cl === 'Без ошейника') {
+collarList.appendChild(el('div', { css: 'display:flex;justify-content:space-between;align-items:center;padding:4px 6px;background:var(--bg);border:1px solid var(--brd);border-radius:4px' }, new Array(
+el('span', { css: 'font-size:12px;font-weight:500', txt: cl }),
+el('span', { css: 'font-size:12px;font-weight:700;color:#8ce89c;padding:0 12px', title: 'Не ограничено и не выпадает как ежедневный бонус', txt: '∞' })
+)));
+return;
+}
+const grnInp = el('input', { type: 'number', min: '0', max: '9', value: String(state.collars[cl].at(0)), title: cl + ': в наличии (по умолчанию 1)', css: 'width:32px;height:22px;text-align:center;font-weight:700;font-size:12px;border-radius:3px;border:1.5px solid #4c9e45;background:rgba(76,158,69,0.22);color:#e5e9f0;outline:none', oninput: e => { state.collars[cl].splice(0, 1, Math.max(0, Number(e.target.value || 0))); save(); } });
+const bluInp = el('input', { type: 'number', min: '0', max: '9', value: String(state.collars[cl].at(1)), title: cl + ': ежедневный бонусный ошейник (по умолчанию 0)', css: 'width:32px;height:22px;text-align:center;font-weight:700;font-size:12px;border-radius:3px;border:1.5px solid #3a8fd6;background:rgba(58,143,214,0.22);color:#e5e9f0;outline:none', oninput: e => { state.collars[cl].splice(1, 1, Math.max(0, Number(e.target.value || 0))); save(); } });
+collarList.appendChild(el('div', { css: 'display:flex;justify-content:space-between;align-items:center;padding:3px 6px;background:var(--bg);border:1px solid var(--brd);border-radius:4px' }, new Array(
+el('span', { css: 'font-size:12px;font-weight:500', txt: cl }),
+el('div', { css: 'display:flex;gap:4px;flex-shrink:0' }, new Array(grnInp, bluInp))
+)));
+});
+rightPane.appendChild(collarList);
+layout.append(leftPane, rightPane);
+body.appendChild(layout);
+}
   function renderTraitsTab(body) {
 let tType = 'mut';
 const typeSel = makeSelect(new Array({ v: 'mut', l: '🧬 Мутация (положительная)' }, { v: 'def', l: '⚠️ Врождённый дефект (отрицательный)' }, { v: 'dis', l: '🦠 Расстройство / Болезнь' }), tType, v => tType = v);
@@ -1401,6 +1618,7 @@ const jumpBtn = el('button', {
 </script>
 </body>
 </html>
+
 
 
 
