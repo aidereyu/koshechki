@@ -818,115 +818,104 @@ const fBox = el('div', { cls: 'box', css: 'padding:8px;margin-bottom:8px' });
     fBox.append(el('div', { cls: 'grid2', css: 'margin-bottom:5px' }, new Array(fQ, fSrt)), el('div', { css: 'display:grid;grid-template-columns:repeat(4,1fr);gap:4px;margin-bottom:5px' }, new Array(fSt, fG, fO, fT)), el('div', { css: 'display:grid;grid-template-columns:2fr 1.3fr 0.7fr auto;gap:4px' }, new Array(fTr, fSk, fMin, fReset)));
     body.appendChild(fBox);
     const listEl = el('div', { cls: 'c-list' }); body.appendChild(listEl);
-    function drawRegList() { listEl.innerHTML = ""; const qLow = String(regF.q || "").trim().toLowerCase(); const arr = state.cats.filter(c => { if (qLow && String(c.name || "").toLowerCase().indexOf(qLow) === -1 && fmtCode(c).toLowerCase().indexOf(qLow) === -1) return false; const isDead = (c.alive === false || c.alive === "0"); if (regF.st === "alive" && isDead) return false; if (regF.st === "dead" && isDead === false) return false; const cGen = c.gender || "M"; if (regF.gen === "all") {} else if (cGen === regF.gen) {} else return false; const cOri = c.orient || "het"; if (regF.ori === "all") {} else if (cOri === regF.ori) {} else return false; const cTmp = c.temp || "neu"; if (regF.tmp === "all") {} else if (cTmp === regF.tmp) {} else return false; const tids = Array.isArray(c.traitIds) ? c.traitIds : new Array(); let trOk = false; if (regF.tr === "all") trOk = true; else if (regF.tr === "any_mut") trOk = tids.some(id => { const x = state.traits.find(z => z.id === id); return x && x.type === "mut"; }); else if (regF.tr === "any_def") trOk = tids.some(id => { const x = state.traits.find(z => z.id === id); return x && x.type === "def"; }); else if (regF.tr === "any_dis") trOk = tids.some(id => { const x = state.traits.find(z => z.id === id); return x && x.type === "dis"; }); else if (regF.tr === "fetin") trOk = tids.some(id => String(id).includes("fetin")); else trOk = tids.includes(regF.tr); if (trOk === false) return false; if (regF.sk === "all") {} else if (Number((c.stats && c.stats[regF.sk]) || 0) >= Number(regF.minV || 0)) {} else return false; return true; }); arr.sort((a, b) => regF.sort === "az" ? String(a.name).localeCompare(String(b.name), "ru") : regF.sort === "id" ? (Number(a.codeNum) || 0) - (Number(b.codeNum) || 0) : Number((b.stats && b.stats[regF.sort]) || 0) - Number((a.stats && a.stats[regF.sort]) || 0)); if (arr.length === 0) { listEl.appendChild(el("div", { cls: "sub", txt: "Никого не найдено по этим фильтрам." })); return; } arr.forEach(c => { const isDead = (c.alive === false || c.alive === "0"); const gIco = c.gender === "F" ? "♀" : c.gender === "?" ? "?" : "♂"; const gCol = c.gender === "F" ? "#f48fb1" : c.gender === "?" ? "#c678dd" : "#66c0f4"; const tags = (Array.isArray(c.traitIds) ? c.traitIds : new Array()).map(tid => { const t = state.traits.find(x => x.id === tid); return t ? el("span", { cls: "tag", txt: t.name, title: t.desc }) : null; }).filter(Boolean); const isCustomSort = (regF.sort === "id" || regF.sort === "az") ? false : true; const stKey = regF.sk === "all" ? (isCustomSort ? regF.sort : null) : regF.sk; const stBadge = stKey ? el("span", { cls: "tag", css: "color:#8ce89c;font-weight:700", txt: STATS.find(s => s.k === stKey).l.slice(0, 3) + ": " + ((c.stats && c.stats[stKey]) || 0) }) : null; const treeMini = el("button", { cls: "c-del", txt: "🌳", title: "Древо", onclick: () => { treeCatId = c.id; rTab = "tree"; renderRight(); } }); const del = el("button", { cls: "c-del", txt: "×", title: "Удалить", onclick: () => { if (confirm("Удалить кота " + catLabel(c) + " из базы навсегда?")) { state.cats = state.cats.filter(x => x.id === c.id ? false : true); state.rooms.forEach(rm => rm.catIds = rm.catIds.filter(id => id === c.id ? false : true)); if (editCatId === c.id) editCatId = null; save(); render(); } } }); const isFetin = Array.isArray(c.traitIds) && c.traitIds.some(id => String(id).includes("fetin")); const topLine = el("div", { css: "display:flex;align-items:center;gap:6px;width:100%" }, new Array(el("span", { cls: "c-code", txt: fmtCode(c) }), el("span", { cls: "c-name", css: "color:" + gCol + ";white-space:nowrap;overflow:hidden;text-overflow:ellipsis", txt: gIco + " " + c.name, onclick: () => { editCatId = c.id; renderRight(); } }), isFetin ? el("span", { cls: "tag", css: "background:rgba(255,180,0,0.22);color:#ffd166;border:1px solid #ffd166", txt: "🌋 Фетин" }) : null, isDead ? el("span", { cls: "tag dead-t", txt: "💀" }) : null, stBadge, treeMini, del)); const tagsLine = tags.length ? el("div", { css: "display:flex;flex-wrap:wrap;gap:4px;width:100%;padding-left:46px" }, tags) : null; listEl.appendChild(el("div", { cls: "c-row" + (isDead ? " dead" : ""), css: "flex-direction:column;align-items:stretch;gap:5px" }, new Array(topLine, tagsLine))); }); } drawRegList(); } function renderTreeTab(body) { body.innerHTML = '';
-if (!state.cats.length) {
-body.appendChild(el('div', { cls: 'sub', txt: 'В реестре пока нет котов.' }));
-return;
-}
-if (!catById(treeCatId)) treeCatId = state.cats.map(c => c.id).shift();
-const focusCat = catById(treeCatId);
-const sel = makeSelect(state.cats.map(c => ({ v: c.id, l: catLabel(c) + (!c.alive ? ' 💀' : '') })), treeCatId, v => {
-treeCatId = v; renderTreeTab(body);
-});
-body.appendChild(el('div', { cls: 'box', css: (typeof editing !== 'undefined' && editing) ? 'border:1.5px solid #e5c07b;background:rgba(229,192,123,0.08);box-shadow:0 0 14px rgba(229,192,123,0.16)' : '' }, new Array(
-el('div', { cls: 'grid2', css: 'margin-bottom:4px' }, new Array(
-el('div', null, new Array(el('label', { cls: 'lbl', txt: 'Чьё древо смотрим' }), sel)),
-el('div', { css: 'display:flex;align-items:flex-end' }, el('div', { cls: 'sub', txt: 'Наведи на кота — покажет родство. Наведи на линию — подсветит связь. Клик по коту — перейти в его древо.' }))
-))
-)));
-// Собираем связанную семью вокруг focusCat и вычисляем поколения (0 = сам кот, -1 = родители, +1 = дети)
-const genMap = new Map();
-genMap.set(focusCat.id, 0);
-let changed = true, guard = 0;
-while (changed && guard < 25) {
-changed = false; guard++;
-state.cats.forEach(c => {
-if (genMap.has(c.id)) {
-const g = genMap.get(c.id);
-if (c.momId && catById(c.momId) && !genMap.has(c.momId)) { genMap.set(c.momId, g - 1); changed = true; }
-if (c.dadId && catById(c.dadId) && !genMap.has(c.dadId)) { genMap.set(c.dadId, g - 1); changed = true; }
-} else {
-if (c.momId && genMap.has(c.momId)) { genMap.set(c.id, genMap.get(c.momId) + 1); changed = true; }
-else if (c.dadId && genMap.has(c.dadId)) { genMap.set(c.id, genMap.get(c.dadId) + 1); changed = true; }
-}
-});
-}
-// Группируем по уровням поколений
-const levels = new Map();
-genMap.forEach((g, id) => {
-if (!levels.has(g)) levels.set(g, new Array());
-levels.get(g).push(catById(id));
-});
-const sortedGens = Array.from(levels.keys()).sort((a, b) => a - b);
-const nodeW = 126, nodeH = 44, gapX = 22, gapY = 58, pad = 20;
-let maxCols = 1;
-sortedGens.forEach(g => { if (levels.get(g).length > maxCols) maxCols = levels.get(g).length; });
-const canvasW = Math.max(560, pad * 2 + maxCols * nodeW + (maxCols - 1) * gapX);
-const canvasH = Math.max(280, pad * 2 + sortedGens.length * nodeH + Math.max(0, sortedGens.length - 1) * gapY);
-const wrap = el('div', { cls: 'tree-wrap' });
-const inner = el('div', { css: 'position:relative;width:' + canvasW + 'px;height:' + canvasH + 'px' });
-const svg = document.createElementNS(REAL_SVG_NS, 'svg');
-svg.setAttribute('width', String(canvasW));
-svg.setAttribute('height', String(canvasH));
-svg.style.cssText = 'position:absolute;left:0;top:0;z-index:1';
-inner.appendChild(svg);
-const tip = document.getElementById('treeTip');
-const posMap = new Map();
-sortedGens.forEach((g, rowIdx) => {
-const rowCats = levels.get(g).sort((a, b) => (a.codeNum || 0) - (b.codeNum || 0));
-const rowW = rowCats.length * nodeW + (rowCats.length - 1) * gapX;
-const startX = Math.round((canvasW - rowW) / 2);
-const y = pad + rowIdx * (nodeH + gapY);
-rowCats.forEach((c, colIdx) => {
-const x = startX + colIdx * (nodeW + gapX);
-posMap.set(c.id, { x, y, cx: x + nodeW / 2, top: y, bot: y + nodeH });
-const gCls = c.gender === 'F' ? 'f' : c.gender === '?' ? 'u' : 'm';
-const isFocus = c.id === focusCat.id;
-const relText = detectRelation(focusCat, c);
-const node = el('div', {
-cls: 'tree-node ' + gCls + (isFocus ? ' focus' : '') + (!c.alive ? ' dead-n' : ''),
-css: 'left:' + x + 'px;top:' + y + 'px',
-onmousemove: e => {
-tip.style.display = 'block';
-tip.style.left = (e.clientX + 12) + 'px';
-tip.style.top = (e.clientY + 12) + 'px';
-tip.textContent = relText + (!c.alive ? ' (💀 мёртв)' : '');
-},
-onmouseleave: () => { tip.style.display = 'none'; },
-onclick: () => { tip.style.display = 'none'; treeCatId = c.id; renderTreeTab(body); }
-}, new Array(
-el('div', { css: 'font-size:10px;color:var(--mut);font-family:monospace', txt: fmtCode(c) + (!c.alive ? ' 💀' : '') }),
-el('div', { css: 'font-weight:700;font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis', txt: c.name })
-));
-inner.appendChild(node);
-});
-});
-// Отрисовка соединительных линий родитель -> ребёнок с подсветкой при наведении
-genMap.forEach((_, childId) => {
-const child = catById(childId);
-const cPos = posMap.get(childId);
-if (!child || !cPos) return;
-new Array(child.momId, child.dadId).forEach(pid => {
-if (!pid || !posMap.has(pid)) return;
-const pPos = posMap.get(pid);
-const midY = Math.round((pPos.bot + cPos.top) / 2);
-const dStr = 'M ' + pPos.cx + ' ' + pPos.bot + ' C ' + pPos.cx + ' ' + midY + ', ' + cPos.cx + ' ' + midY + ', ' + cPos.cx + ' ' + cPos.top;
-const visLine = document.createElementNS(REAL_SVG_NS, 'path');
-visLine.setAttribute('d', dStr);
-visLine.setAttribute('class', 'tree-line');
-const hitLine = document.createElementNS(REAL_SVG_NS, 'path');
-hitLine.setAttribute('d', dStr);
-hitLine.setAttribute('class', 'tree-line-hit');
-hitLine.onmouseenter = () => { visLine.classList.add('hi'); svg.appendChild(visLine); };
-hitLine.onmouseleave = () => { visLine.classList.remove('hi'); };
-svg.appendChild(visLine);
-svg.appendChild(hitLine);
-});
-});
-wrap.appendChild(inner);
-body.appendChild(wrap);
-}
-function renderAutoTab(body) {
+    function drawRegList() { listEl.innerHTML = ""; const qLow = String(regF.q || "").trim().toLowerCase(); const arr = state.cats.filter(c => { if (qLow && String(c.name || "").toLowerCase().indexOf(qLow) === -1 && fmtCode(c).toLowerCase().indexOf(qLow) === -1) return false; const isDead = (c.alive === false || c.alive === "0"); if (regF.st === "alive" && isDead) return false; if (regF.st === "dead" && isDead === false) return false; const cGen = c.gender || "M"; if (regF.gen === "all") {} else if (cGen === regF.gen) {} else return false; const cOri = c.orient || "het"; if (regF.ori === "all") {} else if (cOri === regF.ori) {} else return false; const cTmp = c.temp || "neu"; if (regF.tmp === "all") {} else if (cTmp === regF.tmp) {} else return false; const tids = Array.isArray(c.traitIds) ? c.traitIds : new Array(); let trOk = false; if (regF.tr === "all") trOk = true; else if (regF.tr === "any_mut") trOk = tids.some(id => { const x = state.traits.find(z => z.id === id); return x && x.type === "mut"; }); else if (regF.tr === "any_def") trOk = tids.some(id => { const x = state.traits.find(z => z.id === id); return x && x.type === "def"; }); else if (regF.tr === "any_dis") trOk = tids.some(id => { const x = state.traits.find(z => z.id === id); return x && x.type === "dis"; }); else if (regF.tr === "fetin") trOk = tids.some(id => String(id).includes("fetin")); else trOk = tids.includes(regF.tr); if (trOk === false) return false; if (regF.sk === "all") {} else if (Number((c.stats && c.stats[regF.sk]) || 0) >= Number(regF.minV || 0)) {} else return false; return true; }); arr.sort((a, b) => regF.sort === "az" ? String(a.name).localeCompare(String(b.name), "ru") : regF.sort === "id" ? (Number(a.codeNum) || 0) - (Number(b.codeNum) || 0) : Number((b.stats && b.stats[regF.sort]) || 0) - Number((a.stats && a.stats[regF.sort]) || 0)); if (arr.length === 0) { listEl.appendChild(el("div", { cls: "sub", txt: "Никого не найдено по этим фильтрам." })); return; } arr.forEach(c => { const isDead = (c.alive === false || c.alive === "0"); const gIco = c.gender === "F" ? "♀" : c.gender === "?" ? "?" : "♂"; const gCol = c.gender === "F" ? "#f48fb1" : c.gender === "?" ? "#c678dd" : "#66c0f4"; const tags = (Array.isArray(c.traitIds) ? c.traitIds : new Array()).map(tid => { const t = state.traits.find(x => x.id === tid); return t ? el("span", { cls: "tag", txt: t.name, title: t.desc }) : null; }).filter(Boolean); const isCustomSort = (regF.sort === "id" || regF.sort === "az") ? false : true; const stKey = regF.sk === "all" ? (isCustomSort ? regF.sort : null) : regF.sk; const stBadge = stKey ? el("span", { cls: "tag", css: "color:#8ce89c;font-weight:700", txt: STATS.find(s => s.k === stKey).l.slice(0, 3) + ": " + ((c.stats && c.stats[stKey]) || 0) }) : null; const treeMini = el("button", { cls: "c-del", txt: "🌳", title: "Древо", onclick: () => { treeCatId = c.id; rTab = "tree"; renderRight(); } }); const del = el("button", { cls: "c-del", txt: "×", title: "Удалить", onclick: () => { if (confirm("Удалить кота " + catLabel(c) + " из базы навсегда?")) { state.cats = state.cats.filter(x => x.id === c.id ? false : true); state.rooms.forEach(rm => rm.catIds = rm.catIds.filter(id => id === c.id ? false : true)); if (editCatId === c.id) editCatId = null; save(); render(); } } }); const isFetin = Array.isArray(c.traitIds) && c.traitIds.some(id => String(id).includes("fetin")); const topLine = el("div", { css: "display:flex;align-items:center;gap:6px;width:100%" }, new Array(el("span", { cls: "c-code", txt: fmtCode(c) }), el("span", { cls: "c-name", css: "color:" + gCol + ";white-space:nowrap;overflow:hidden;text-overflow:ellipsis", txt: gIco + " " + c.name, onclick: () => { editCatId = c.id; renderRight(); } }), isFetin ? el("span", { cls: "tag", css: "background:rgba(255,180,0,0.22);color:#ffd166;border:1px solid #ffd166", txt: "🌋 Фетин" }) : null, isDead ? el("span", { cls: "tag dead-t", txt: "💀" }) : null, stBadge, treeMini, del)); const tagsLine = tags.length ? el("div", { css: "display:flex;flex-wrap:wrap;gap:4px;width:100%;padding-left:46px" }, tags) : null; listEl.appendChild(el("div", { cls: "c-row" + (isDead ? " dead" : ""), css: "flex-direction:column;align-items:stretch;gap:5px" }, new Array(topLine, tagsLine))); }); } drawRegList(); } let treeZoom = 1;
+  function renderTreeTab(body) {
+    body.innerHTML = '';
+    if (!state.cats.length) { body.appendChild(el('div', { cls: 'sub', txt: 'В реестре пока нет котов.' })); return; }
+    if (!catById(treeCatId)) treeCatId = state.cats.map(c => c.id).shift();
+    const focusCat = catById(treeCatId);
+    const sel = makeCatPicker(state.cats.map(c => ({ v: c.id, l: catLabel(c) + (!c.alive ? ' 💀' : '') })), treeCatId, v => { treeCatId = v; renderTreeTab(body); });
+    const zoomLbl = el('span', { css: 'font-size:11px;font-weight:700;min-width:38px;text-align:center', txt: Math.round(treeZoom * 100) + '%' });
+    const setZoom = z => {
+      treeZoom = Math.max(0.35, Math.min(1.5, Math.round(z * 100) / 100));
+      zoomLbl.textContent = Math.round(treeZoom * 100) + '%';
+      inner.style.transform = 'scale(' + treeZoom + ')';
+      sizer.style.width = Math.round(canvasW * treeZoom) + 'px';
+      sizer.style.height = Math.round(canvasH * treeZoom) + 'px';
+    };
+    const zControls = el('div', { css: 'display:flex;align-items:center;gap:4px;margin-top:6px' }, new Array(
+      el('span', { cls: 'sub', css: 'margin-right:4px', txt: 'Масштаб (колёсико) / Двигать — зажать ЛКМ:' }),
+      el('button', { type: 'button', cls: 'btn-s sec', css: 'width:26px;padding:3px 0', txt: '−', onclick: () => setZoom(treeZoom - 0.15) }),
+      zoomLbl,
+      el('button', { type: 'button', cls: 'btn-s sec', css: 'width:26px;padding:3px 0', txt: '+', onclick: () => setZoom(treeZoom + 0.15) }),
+      el('button', { type: 'button', cls: 'btn-s sec', css: 'width:auto;padding:3px 8px', txt: 'Сброс', onclick: () => setZoom(1) })
+    ));
+    body.appendChild(el('div', { cls: 'box' }, new Array(
+      el('div', { cls: 'grid2', css: 'margin-bottom:2px' }, new Array(
+        el('div', null, new Array(el('label', { cls: 'lbl', txt: 'Чьё древо смотрим' }), sel)),
+        el('div', { css: 'display:flex;align-items:flex-end' }, el('div', { cls: 'sub', txt: 'Наведи на кота — родство. На линию — подсветка. Клик по коту — в его древо.' }))
+      )),
+      zControls
+    )));
+    const genMap = new Map(); genMap.set(focusCat.id, 0);
+    let changed = true, guard = 0;
+    while (changed && guard < 35) {
+      changed = false; guard++;
+      state.cats.forEach(c => {
+        if (genMap.has(c.id)) {
+          const g = genMap.get(c.id);
+          if (c.momId && catById(c.momId) && !genMap.has(c.momId)) { genMap.set(c.momId, g - 1); changed = true; }
+          if (c.dadId && catById(c.dadId) && !genMap.has(c.dadId)) { genMap.set(c.dadId, g - 1); changed = true; }
+        } else {
+          if (c.momId && genMap.has(c.momId)) { genMap.set(c.id, genMap.get(c.momId) + 1); changed = true; }
+          else if (c.dadId && genMap.has(c.dadId)) { genMap.set(c.id, genMap.get(c.dadId) + 1); changed = true; }
+        }
+      });
+    }
+    const levels = new Map();
+    genMap.forEach((g, id) => { if (!levels.has(g)) levels.set(g, new Array()); levels.get(g).push(catById(id)); });
+    const sortedGens = Array.from(levels.keys()).sort((a, b) => a - b);
+    const nodeW = 126, nodeH = 44, gapX = 22, gapY = 64, pad = 24;
+    let maxCols = 1; sortedGens.forEach(g => { if (levels.get(g).length > maxCols) maxCols = levels.get(g).length; });
+    const canvasW = Math.max(580, pad * 2 + maxCols * nodeW + (maxCols - 1) * gapX);
+    const canvasH = Math.max(300, pad * 2 + sortedGens.length * nodeH + Math.max(0, sortedGens.length - 1) * gapY);
+    const wrap = el('div', { cls: 'tree-wrap', css: 'cursor:grab;max-height:600px' });
+    const sizer = el('div', { css: 'position:relative;width:' + Math.round(canvasW * treeZoom) + 'px;height:' + Math.round(canvasH * treeZoom) + 'px' });
+    const inner = el('div', { css: 'position:absolute;left:0;top:0;width:' + canvasW + 'px;height:' + canvasH + 'px;transform-origin:0 0;transform:scale(' + treeZoom + ')' });
+    const svg = document.createElementNS(REAL_SVG_NS, 'svg');
+    svg.setAttribute('width', String(canvasW)); svg.setAttribute('height', String(canvasH));
+    svg.style.cssText = 'position:absolute;left:0;top:0;z-index:1';
+    inner.appendChild(svg);
+    const tip = document.getElementById('treeTip'), posMap = new Map();
+    sortedGens.forEach((g, rowIdx) => {
+      const rowCats = levels.get(g).sort((a, b) => {
+        const ax = (posMap.has(a.momId) ? posMap.get(a.momId).cx : 0) + (posMap.has(a.dadId) ? posMap.get(a.dadId).cx : 0);
+        const bx = (posMap.has(b.momId) ? posMap.get(b.momId).cx : 0) + (posMap.has(b.dadId) ? posMap.get(b.dadId).cx : 0);
+        return ax !== bx ? ax - bx : (a.codeNum || 0) - (b.codeNum || 0);
+      });
+      const startX = Math.round((canvasW - (rowCats.length * nodeW + (rowCats.length - 1) * gapX)) / 2), y = pad + rowIdx * (nodeH + gapY);
+      rowCats.forEach((c, colIdx) => {
+        const x = startX + colIdx * (nodeW + gapX); posMap.set(c.id, { x, y, cx: x + nodeW / 2, top: y, bot: y + nodeH });
+        const gCls = c.gender === 'F' ? 'f' : c.gender === '?' ? 'u' : 'm', relText = detectRelation(focusCat, c);
+        inner.appendChild(el('div', {
+          cls: 'tree-node ' + gCls + (c.id === focusCat.id ? ' focus' : '') + (!c.alive ? ' dead-n' : ''), css: 'left:' + x + 'px;top:' + y + 'px',
+          onmousemove: e => { tip.style.display = 'block'; tip.style.left = Math.min(window.innerWidth - 220, e.clientX + 12) + 'px'; tip.style.top = (e.clientY + 12) + 'px'; tip.textContent = relText + (!c.alive ? ' (💀 мёртв)' : ''); },
+          onmouseleave: () => { tip.style.display = 'none'; },
+          onclick: e => { e.stopPropagation(); tip.style.display = 'none'; treeCatId = c.id; renderTreeTab(body); }
+        }, new Array(el('div', { css: 'font-size:10px;color:var(--mut);font-family:monospace', txt: fmtCode(c) + (!c.alive ? ' 💀' : '') }), el('div', { css: 'font-weight:700;font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis', txt: c.name }))));
+      });
+    });
+    genMap.forEach((_, childId) => {
+      const child = catById(childId), cPos = posMap.get(childId); if (!child || !cPos) return;
+      new Array(child.momId, child.dadId).forEach(pid => {
+        if (!pid || !posMap.has(pid)) return;
+        const pPos = posMap.get(pid), midY = Math.round((pPos.bot + cPos.top) / 2);
+        const dStr = 'M ' + pPos.cx + ' ' + pPos.bot + ' C ' + pPos.cx + ' ' + midY + ', ' + cPos.cx + ' ' + midY + ', ' + cPos.cx + ' ' + cPos.top;
+        const visLine = document.createElementNS(REAL_SVG_NS, 'path'); visLine.setAttribute('d', dStr); visLine.setAttribute('class', 'tree-line'); visLine.style.pointerEvents = 'none';
+        const hitLine = document.createElementNS(REAL_SVG_NS, 'path'); hitLine.setAttribute('d', dStr); hitLine.setAttribute('class', 'tree-line-hit');
+        hitLine.onmouseenter = () => { visLine.classList.add('hi'); svg.appendChild(visLine); };
+        hitLine.onmouseleave = () => { visLine.classList.remove('hi'); };
+        svg.appendChild(visLine); svg.appendChild(hitLine);
+      });
+    });
+    wrap.onwheel = e => { e.preventDefault(); setZoom(treeZoom + (e.deltaY < 0 ? 0.1 : -0.1)); };
+    let isPan = false, sx = 0, sy = 0, sl = 0, st = 0;
+    wrap.onmousedown = e => { if (e.target.closest('.tree-node')) return; isPan = true; wrap.style.cursor = 'grabbing'; sx = e.clientX; sy = e.clientY; sl = wrap.scrollLeft; st = wrap.scrollTop; };
+    window.addEventListener('mousemove', e => { if (!isPan) return; wrap.scrollLeft = sl - (e.clientX - sx); wrap.scrollTop = st - (e.clientY - sy); });
+    window.addEventListener('mouseup', () => { if (isPan) { isPan = false; wrap.style.cursor = 'grab'; } });
+    sizer.appendChild(inner); wrap.appendChild(sizer); body.appendChild(wrap);
+  }
+  function renderAutoTab(body) {
 const runBtn = el('button', { cls: 'btn-s', txt: 'Рассчитать расстановку', onclick: () => { const n = state.rooms.length; const alive = state.cats.filter(c => c.alive); const scorePlan = (bk) => { let sc = 0; bk.forEach(rm => { if (rm.length === 1) sc -= 8000; rm.forEach(c => { const mates = rm.filter(o => o.id !== c.id && canBreed(c, o)); if (!mates.length && rm.length > 1 && !(c.traitIds && c.traitIds.includes('d_eternal_youth'))) sc -= 10000; if (c.traitIds && c.traitIds.includes('d_eternal_youth') && rm.length > 1) sc += 250; rm.forEach(o => { if (c.id >= o.id) return; if (c.enemyId === o.id || o.enemyId === c.id) sc -= 5000; if ((c.temp === 'agg' || o.temp === 'agg') && !canBreed(c, o)) sc -= 120; if (c.loveId === o.id || o.loveId === c.id) sc += 300; if (canBreed(c, o)) { const info = calcInbreeding(c.id, o.id); sc += info.coi === 0 ? 400 : -info.coi * 25; STATS.forEach(s => { sc += Math.max(Number((c.stats && c.stats[s.k]) || 0), Number((o.stats && o.stats[s.k]) || 0)) * 3; }); } }); }); }); return sc; }; let bestBuckets = null, bestTotal = -1e12; for (let tr = 0; tr < 400; tr++) { const bk = Array.from({ length: n }, () => new Array()); const shuf = alive.slice().sort(() => Math.random() - 0.5); shuf.forEach((cat, idx) => { const targetIdx = tr < n ? idx % n : Math.floor(Math.random() * n); bk[targetIdx].push(cat); }); const tot = scorePlan(bk); if (tot > bestTotal) { bestTotal = tot; bestBuckets = bk; } } autoPlan = bestBuckets; renderAutoTab(body); } });
 const applyBtn = autoPlan ? el('button', {
 cls: 'btn-s sec', txt: 'Применить в комнаты',
@@ -1029,6 +1018,7 @@ render();
 </script>
 </body>
 </html>
+
 
 
 
