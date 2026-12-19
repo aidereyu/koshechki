@@ -111,6 +111,7 @@
 <script>
 (function() {
   const SVG_NS = 'http://w3.org';
+  const CLASSES = new Array('Без ошейника', 'Охотник', 'Вор', 'Друид', 'Экстрасенс', 'Клирик', 'Воин', 'Маг', 'Мясник', 'Танк', 'Некромант', 'Инженер', 'Монах', 'Шут');
   const STATS = [
     { k: 'str', l: 'Сила', c: '#e06c75', p: 'M14.5 2L22 9.5l-2.1 2.1-1.4-1.4-8.8 8.8 1.4 1.4L9 22.5 5.5 19 2 22.5.5 21 4 17.5.5 14l2.1-2.1 1.4 1.4 8.8-8.8-1.4-1.4L14.5 2z' },
     { k: 'rng', l: 'Дальность', c: '#e5c07b', p: 'M12 4a8 8 0 1 0 0 16 8 8 0 0 0 0-16zm0 2a6 6 0 1 1 0 12 6 6 0 0 1 0-12zm0 3a3 3 0 1 0 0 6 3 3 0 0 0 0-6z' },
@@ -624,7 +625,7 @@ return toRemove;
         el('span', { cls: 'c-code', txt: fmtCode(c) }),
         el('span', { cls: 'c-name', css: 'color:' + gCol, txt: gIcon + ' ' + c.name, onclick: () => { editCatId = c.id; rTab = 'cats'; renderRight(); const cr = document.querySelector('.col-right'); if (cr) cr.scrollTo({ top: 0, behavior: 'smooth' }); window.scrollTo({ top: 0, behavior: 'smooth' }); } }),
         (c.traitIds && c.traitIds.some(id => id.includes('fetin'))) ? el('span', { cls: 'tag', css: 'background:rgba(255,180,0,0.22);color:#ffd166;border:1px solid #ffd166', txt: '🌋 Фетин' }) : null,
-        c.isKitten ? el('span', { cls: 'tag', css: 'background:rgba(86,182,194,0.2);color:#56b6c2;border:1px solid #56b6c2', txt: '🍼 Котёнок' }) : null,
+        c.isKitten ? el('span', { cls: 'tag', css: 'background:rgba(86,182,194,0.2);color:#56b6c2;border:1px solid #56b6c2', txt: '🍼 Котёнок' }) : null, (c.cls && c.cls !== 'Без ошейника') ? el('span', { cls: 'tag', css: 'background:rgba(229,192,123,0.18);color:#e5c07b;border:1px solid #e5c07b', txt: '🎖️ ' + c.cls }) : null, c.hasSkill ? el('span', { cls: 'tag', css: 'background:rgba(229,192,123,0.16);color:#e5c07b;border:1px solid #e5c07b', txt: '⭐ Навык [' + (c.skillTier || 1) + ']' }) : null, c.superVet ? el('span', { cls: 'tag', css: 'background:rgba(224,108,117,0.2);color:#e06c75;border:1px solid #e06c75', txt: '🛡️ Супер-ветеран' }) : (c.vet && (!c.cls || c.cls === 'Без ошейника') ? el('span', { cls: 'tag', css: 'color:#8ce89c;border:1px solid #8ce89c', txt: '🏅 Ветеран' }) : null),
         !c.alive ? el('span', { cls: 'tag dead-t', txt: '💀 Мёртв' }) : null,
         c.alive && noRel && !c.isKitten ? el('span', { cls: 'tag warn', txt: 'Без пары/врага' }) : null,
         delBtn
@@ -793,7 +794,60 @@ let vMom = form.momId || '', vDad = form.dadId || '', vLov = form.loveId || '', 
 const fAlive = makeSelect(new Array({ v: '1', l: '💚 Жив' }, { v: '0', l: '💀 Мёртв' }), vAlive, v => { vAlive = v; form.alive = (v === '1'); });
 const fGen = makeSelect(new Array({ v: 'M', l: '♂ Мужской' }, { v: 'F', l: '♀ Женский' }, { v: '?', l: '? Оба пола (универсал)' }), vGen, v => { vGen = v; form.gender = v; });
 const fOri = makeSelect(new Array({ v: 'het', l: 'Гетеро (по умолчанию)' }, { v: 'gay', l: 'Гей / Лесби' }, { v: 'bi', l: 'Бисексуал' }), vOri, v => { vOri = v; form.orient = v; });
-const fTmp = makeSelect(new Array({ v: 'kind', l: 'Добрый' }, { v: 'neu', l: 'Нейтральный' }, { v: 'agg', l: 'Агрессивный' }), vTmp, v => { vTmp = v; form.temp = v; }); const kitSq = el('span', { css: 'display:inline-flex;align-items:center;justify-content:center;width:16px;height:16px;border-radius:3px;border:1.5px solid #56b6c2;font-size:12px;font-weight:900;color:#101822;background:' + (vKitten ? '#56b6c2' : 'transparent'), txt: vKitten ? '✓' : '' }); const kitBox = el('div', { css: 'display:flex;align-items:center;gap:6px;margin-top:6px;cursor:pointer;user-select:none;font-size:12px;color:#56b6c2;font-weight:600', onclick: () => { vKitten = vKitten ? false : true; form.isKitten = vKitten; kitSq.style.background = vKitten ? '#56b6c2' : 'transparent'; kitSq.textContent = vKitten ? '✓' : ''; } }, new Array(kitSq, el('span', { txt: '🍼 Котёнок (не размножается, не бьют)' }))); const fMom = makeCatPicker(new Array({ v: '', l: '— С улицы / Неизвестно —' }).concat(momCats), vMom, v => { vMom = v; form.momId = v; });
+const fTmp = makeSelect(new Array({ v: 'kind', l: 'Добрый' }, { v: 'neu', l: 'Нейтральный' }, { v: 'agg', l: 'Агрессивный' }), vTmp, v => { vTmp = v; form.temp = v; }); const kitSq = el('span', { css: 'display:inline-flex;align-items:center;justify-content:center;width:16px;height:16px;border-radius:3px;border:1.5px solid #56b6c2;font-size:12px;font-weight:900;color:#101822;background:' + (vKitten ? '#56b6c2' : 'transparent'), txt: vKitten ? '✓' : '' }); const kitBox = el('div', { css: 'display:flex;align-items:center;gap:6px;margin-top:6px;cursor:pointer;user-select:none;font-size:12px;color:#56b6c2;font-weight:600', onclick: () => { vKitten = vKitten ? false : true; form.isKitten = vKitten; kitSq.style.background = vKitten ? '#56b6c2' : 'transparent'; kitSq.textContent = vKitten ? '✓' : ''; } }, new Array(kitSq, el('span', { txt: '🍼 Котёнок (не размножается, не бьют)' }))); let vCls = form.cls || 'Без ошейника', vVet = (vCls !== 'Без ошейника') ? true : Boolean(form.vet), vSuperVet = vVet ? Boolean(form.superVet) : false, vHasSkill = Boolean(form.hasSkill), vSkillTier = Number(form.skillTier || 1); const fCls = makeSelect(CLASSES.map(cl => ({ v: cl, l: cl === 'Без ошейника' ? '⭕ Без ошейника' : '🎖️ ' + cl })), vCls, v => {
+      vCls = v; form.cls = v;
+      if (vCls !== 'Без ошейника') { vVet = true; form.vet = true; }
+      syncVetUI();
+    });
+    const vetSel = makeSelect(new Array({ v: '0', l: 'Нет' }, { v: '1', l: 'Да (ветеран)' }), vVet ? '1' : '0', v => {
+      if (vCls !== 'Без ошейника') return;
+      vVet = (v === '1'); form.vet = vVet;
+      if (!vVet) { vSuperVet = false; form.superVet = false; }
+      syncVetUI();
+    });
+    const superVetSel = makeSelect(new Array({ v: '0', l: 'Нет' }, { v: '1', l: 'Да (защитник дома)' }), vSuperVet ? '1' : '0', v => {
+      if (!vVet) return;
+      vSuperVet = (v === '1'); form.superVet = vSuperVet;
+    });
+    function syncVetUI() {
+      if (vCls !== 'Без ошейника') {
+        vVet = true; form.vet = true;
+        vetSel.value = '1'; vetSel.disabled = true; vetSel.style.opacity = '0.65';
+      } else {
+        vetSel.disabled = false; vetSel.style.opacity = '1';
+        vetSel.value = vVet ? '1' : '0';
+      }
+      if (!vVet) {
+        vSuperVet = false; form.superVet = false;
+        superVetSel.value = '0'; superVetSel.disabled = true; superVetSel.style.opacity = '0.65';
+      } else {
+        superVetSel.disabled = false; superVetSel.style.opacity = '1';
+        superVetSel.value = vSuperVet ? '1' : '0';
+      }
+    }
+    syncVetUI();
+
+    const skSq = el('span', { css: 'display:inline-flex;align-items:center;justify-content:center;width:16px;height:16px;border-radius:3px;border:1.5px solid #e5c07b;font-size:12px;font-weight:900;color:#101822;background:' + (vHasSkill ? '#e5c07b' : 'transparent'), txt: vHasSkill ? '✓' : '' });
+    const skTierSel = makeSelect(new Array(
+      { v: '1', l: '1 — Топ (очень крутой)' },
+      { v: '2', l: '2 — Хороший навык' },
+      { v: '3', l: '3 — Ситуативный' }
+    ), String(vSkillTier), v => { vSkillTier = Number(v); form.skillTier = vSkillTier; });
+    skTierSel.disabled = !vHasSkill;
+    skTierSel.style.opacity = vHasSkill ? '1' : '0.45';
+    const skCheck = el('div', {
+      css: 'display:flex;align-items:center;gap:6px;cursor:pointer;user-select:none;font-size:12px;color:#e5c07b;font-weight:600',
+      onclick: () => {
+        vHasSkill = vHasSkill ? false : true;
+        form.hasSkill = vHasSkill;
+        skSq.style.background = vHasSkill ? '#e5c07b' : 'transparent';
+        skSq.textContent = vHasSkill ? '✓' : '';
+        skTierSel.disabled = !vHasSkill;
+        skTierSel.style.opacity = vHasSkill ? '1' : '0.45';
+      }
+    }, new Array(skSq, el('span', { txt: '⭐ Есть наследуемый навык' })));
+    const skillsSection = el('div', { css: 'display:grid;grid-template-columns:1fr 1fr;gap:8px;align-items:center;margin-bottom:8px;padding:6px 8px;background:var(--bg);border:1px solid var(--brd);border-radius:5px' }, new Array(skCheck, skTierSel));
+    const fMom = makeCatPicker(new Array({ v: '', l: '— С улицы / Неизвестно —' }).concat(momCats), vMom, v => { vMom = v; form.momId = v; });
 const fDad = makeCatPicker(new Array({ v: '', l: '— С улицы / Неизвестно —' }).concat(dadCats), vDad, v => { vDad = v; form.dadId = v; });
 const fLov = makeCatPicker(new Array({ v: '', l: '— Нет —' }).concat(otherCats), vLov, v => { vLov = v; form.loveId = v; });
 const fEnm = makeCatPicker(new Array({ v: '', l: '— Нет —' }).concat(otherCats), vEnm, v => { vEnm = v; form.enemyId = v; });
@@ -842,7 +896,7 @@ STATS.forEach(s => stats[s.k] = Math.max(0, Number(statInMap[s.k].value || 0)));
 const obj = {
 id: editing ? editing.id : uid(),
 codeNum: editing ? editing.codeNum : nextFreeCode(),
-name, alive: vAlive === '1', isKitten: vKitten, gender: vGen, orient: vOri, temp: vTmp,
+name, alive: vAlive === '1', isKitten: vKitten, cls: vCls, vet: vVet, superVet: vSuperVet, hasSkill: vHasSkill, skillTier: vSkillTier, gender: vGen, orient: vOri, temp: vTmp,
 momId: vMom, dadId: vDad, loveId: vLov, enemyId: vEnm,
 stats, traitIds: Array.from(selTraits)
 };
@@ -902,7 +956,7 @@ el('div', null, new Array(el('label', { cls: 'lbl', txt: 'Папа' }), fDad)),
 el('div', null, new Array(el('label', { cls: 'lbl', txt: 'Любовь ❤️' }), fLov)),
 el('div', null, new Array(el('label', { cls: 'lbl', txt: 'Враг ⚔️' }), fEnm))
 )),
-el('label', { cls: 'lbl', txt: 'Характеристики' }),
+el('div', { cls: 'grid2' }, new Array(el('div', null, new Array(el('label', { cls: 'lbl', txt: 'Класс (ошейник)' }), fCls)), el('div', null, new Array(el('label', { cls: 'lbl', txt: 'Ветеран / Защитник дома' }), el('div', { css: 'display:grid;grid-template-columns:1fr 1fr;gap:4px' }, new Array(vetSel, superVetSel)))))), skillsSection, el('label', { cls: 'lbl', txt: 'Характеристики' }),
 stGrid,
 trHdr, activeBox, pickWrap,
 
@@ -986,7 +1040,7 @@ const fBox = el('div', { cls: 'box', css: 'padding:8px;margin-bottom:8px' });
   window.addEventListener('resize', updateJumpBtn, { passive: true });
   document.body.appendChild(jumpBtn);
   setTimeout(updateJumpBtn, 100);
-  render(); } } }); const isFetin = Array.isArray(c.traitIds) && c.traitIds.some(id => String(id).includes("fetin")); const topLine = el("div", { css: "display:flex;align-items:center;gap:6px;width:100%" }, new Array(el("span", { cls: "c-code", txt: fmtCode(c) }), el("span", { cls: "c-name", css: "color:" + gCol + ";white-space:nowrap;overflow:hidden;text-overflow:ellipsis", txt: gIco + " " + c.name, onclick: () => { editCatId = c.id; renderRight(); const cr = document.querySelector('.col-right'); if (cr) cr.scrollTo({ top: 0, behavior: 'smooth' }); window.scrollTo({ top: 0, behavior: 'smooth' }); } }), isFetin ? el("span", { cls: "tag", css: "background:rgba(255,180,0,0.22);color:#ffd166;border:1px solid #ffd166", txt: "🌋 Фетин" }) : null, (function(){ const coi = (c.momId && c.dadId) ? calcInbreeding(c.momId, c.dadId).coi : 0; return el("span", { cls: "tag", css: "color:" + (coi === 0 ? "var(--mut)" : coi <= 6.25 ? "#e5c07b" : "#ff7b7b") + ";font-weight:700", txt: "🧬 " + coi + "%" }); })(), c.isKitten ? el('span', { cls: 'tag', css: 'background:rgba(86,182,194,0.2);color:#56b6c2;border:1px solid #56b6c2', txt: '🍼 Котёнок' }) : null, isDead ? el("span", { cls: "tag dead-t", txt: "💀" }) : null, stBadge, treeMini, del)); const tagsLine = tags.length ? el("div", { css: "display:flex;flex-wrap:wrap;gap:4px;width:100%;padding-left:46px" }, tags) : null; listEl.appendChild(el("div", { cls: "c-row" + (isDead ? " dead" : ""), css: "flex-direction:column;align-items:stretch;gap:5px" }, new Array(topLine, tagsLine))); }); } drawRegList(); } let treeZoom = 1;
+  render(); } } }); const isFetin = Array.isArray(c.traitIds) && c.traitIds.some(id => String(id).includes("fetin")); const topLine = el("div", { css: "display:flex;align-items:center;gap:6px;width:100%" }, new Array(el("span", { cls: "c-code", txt: fmtCode(c) }), el("span", { cls: "c-name", css: "color:" + gCol + ";white-space:nowrap;overflow:hidden;text-overflow:ellipsis", txt: gIco + " " + c.name, onclick: () => { editCatId = c.id; renderRight(); const cr = document.querySelector('.col-right'); if (cr) cr.scrollTo({ top: 0, behavior: 'smooth' }); window.scrollTo({ top: 0, behavior: 'smooth' }); } }), isFetin ? el("span", { cls: "tag", css: "background:rgba(255,180,0,0.22);color:#ffd166;border:1px solid #ffd166", txt: "🌋 Фетин" }) : null, (function(){ const coi = (c.momId && c.dadId) ? calcInbreeding(c.momId, c.dadId).coi : 0; return el("span", { cls: "tag", css: "color:" + (coi === 0 ? "var(--mut)" : coi <= 6.25 ? "#e5c07b" : "#ff7b7b") + ";font-weight:700", txt: "🧬 " + coi + "%" }); })(), c.isKitten ? el('span', { cls: 'tag', css: 'background:rgba(86,182,194,0.2);color:#56b6c2;border:1px solid #56b6c2', txt: '🍼 Котёнок' }) : null, (c.cls && c.cls !== 'Без ошейника') ? el('span', { cls: 'tag', css: 'background:rgba(229,192,123,0.18);color:#e5c07b;border:1px solid #e5c07b', txt: '🎖️ ' + c.cls }) : null, c.hasSkill ? el('span', { cls: 'tag', css: 'background:rgba(229,192,123,0.16);color:#e5c07b;border:1px solid #e5c07b', txt: '⭐ Навык [' + (c.skillTier || 1) + ']' }) : null, c.superVet ? el('span', { cls: 'tag', css: 'background:rgba(224,108,117,0.2);color:#e06c75;border:1px solid #e06c75', txt: '🛡️ Супер-ветеран' }) : (c.vet && (!c.cls || c.cls === 'Без ошейника') ? el('span', { cls: 'tag', css: 'color:#8ce89c;border:1px solid #8ce89c', txt: '🏅 Ветеран' }) : null), isDead ? el("span", { cls: "tag dead-t", txt: "💀" }) : null, stBadge, treeMini, del)); const tagsLine = tags.length ? el("div", { css: "display:flex;flex-wrap:wrap;gap:4px;width:100%;padding-left:46px" }, tags) : null; listEl.appendChild(el("div", { cls: "c-row" + (isDead ? " dead" : ""), css: "flex-direction:column;align-items:stretch;gap:5px" }, new Array(topLine, tagsLine))); }); } drawRegList(); } let treeZoom = 1;
   function renderTreeTab(body) {
     body.innerHTML = '';
     if (!state.cats.length) { body.appendChild(el('div', { cls: 'sub', txt: 'В реестре пока нет котов.' })); return; }
@@ -1103,14 +1157,13 @@ const fBox = el('div', { cls: 'box', css: 'padding:8px;margin-bottom:8px' });
           const enemy = (!a.isKitten && !b.isKitten && (a.enemyId === b.id || b.enemyId === a.id));
           const love = (a.loveId === b.id || b.loveId === a.id);
           const aggConflict = ((a.temp === 'agg' || b.temp === 'agg') && !breed);
-          let coi = 0, statSum = 0;
+          let coi = 0, statSum = 0, skillSum = 0;
           if (breed) {
             coi = calcInbreeding(a.id, b.id).coi;
             STATS.forEach(s => {
-              statSum += Math.max(Number((a.stats && a.stats[s.k]) || 0), Number((b.stats && b.stats[s.k]) || 0));
-            });
+              statSum += Math.max(Number((a.stats && a.stats[s.k]) || 0), Number((b.stats && b.stats[s.k]) || 0)); }); const wA = a.hasSkill ? (4 - Number(a.skillTier || 1)) : 0; const wB = b.hasSkill ? (4 - Number(b.skillTier || 1)) : 0; skillSum = wA + wB;
           }
-          pairCache.set(key, { breed, enemy, love, aggConflict, coi, statSum });
+          pairCache.set(key, { breed, enemy, love, aggConflict, coi, statSum, skillSum });
         }
       }
       const getPair = (a, b) => pairCache.get(a.id < b.id ? a.id + '|' + b.id : b.id + '|' + a.id);
@@ -1140,7 +1193,7 @@ const fBox = el('div', { cls: 'box', css: 'padding:8px;margin-bottom:8px' });
                 hasMate[i] = true;
                 hasMate[j] = true;
                 sc += p.coi === 0 ? (strictBreed ? 1200 : 2500) : -p.coi * (strictBreed ? 120 : 200);
-                sc += p.statSum * (strictBreed ? 3 : 12);
+                sc += p.statSum * (strictBreed ? 3 : 12); sc += (p.skillSum || 0) * (strictBreed ? 1 : 3);
               }
               if (p.enemy) sc -= strictBreed ? 20000 : 50000;
               if (p.aggConflict) sc -= 180;
@@ -1302,7 +1355,7 @@ a.download = 'mewgenics_v5_' + new Date().toISOString().slice(0, 10) + '.json';
 a.click();
 };
 document.getElementById('impBtn').onclick = () => document.getElementById('impFile').click();
-document.getElementById('impFile').onchange = e => { const f = e.target.files && e.target.files[0]; if (!f) return; const r = new FileReader(); r.onload = () => { try { const p = JSON.parse(r.result); if (p && Array.isArray(p.cats)) { if (!Array.isArray(p.rooms) || !p.rooms.length) p.rooms = new Array({ catIds: new Array() }, { catIds: new Array() }); p.cats.forEach(cat => { if (typeof cat.alive !== 'boolean') cat.alive = true; if (typeof cat.isKitten !== 'boolean') cat.isKitten = false; if (!Array.isArray(cat.traitIds)) cat.traitIds = new Array(); }); if (!Array.isArray(p.traits)) p.traits = DEFAULT_TRAITS; if (!p.attic) p.attic = { comfort: 0, catIds: new Array() }; p.rooms.forEach(r => { if (typeof r.comfort !== 'number') r.comfort = 4; }); state = p; save(true); const jumpBtn = el('button', {
+document.getElementById('impFile').onchange = e => { const f = e.target.files && e.target.files[0]; if (!f) return; const r = new FileReader(); r.onload = () => { try { const p = JSON.parse(r.result); if (p && Array.isArray(p.cats)) { if (!Array.isArray(p.rooms) || !p.rooms.length) p.rooms = new Array({ catIds: new Array() }, { catIds: new Array() }); p.cats.forEach(cat => { if (typeof cat.alive !== 'boolean') cat.alive = true; if (typeof cat.isKitten !== 'boolean') cat.isKitten = false; if (!Array.isArray(cat.traitIds)) cat.traitIds = new Array(); if (!cat.cls) cat.cls = 'Без ошейника'; if (typeof cat.vet !== 'boolean') cat.vet = (cat.cls !== 'Без ошейника'); if (typeof cat.superVet !== 'boolean' || !cat.vet) cat.superVet = false; if (typeof cat.hasSkill !== 'boolean') cat.hasSkill = false; if (!cat.skillTier) cat.skillTier = 1; }); if (!Array.isArray(p.traits)) p.traits = DEFAULT_TRAITS; if (!p.attic) p.attic = { comfort: 0, catIds: new Array() }; p.rooms.forEach(r => { if (typeof r.comfort !== 'number') r.comfort = 4; }); state = p; save(true); const jumpBtn = el('button', {
     type: 'button',
     txt: '⬇',
     title: 'Быстрый переход вверх / вниз страницы',
@@ -1348,6 +1401,12 @@ const jumpBtn = el('button', {
 </script>
 </body>
 </html>
+
+
+
+
+
+
 
 
 
