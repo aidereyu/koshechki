@@ -1581,9 +1581,9 @@ squadNote = 'Не удалось подобрать команду.';
 const rNames = bestRoute.map(bk => { const b = BOSS_MARKS.find(x => x.k === bk); return b ? b.name : bk; }).join(', ');
 const actNum = (BOSS_MARKS.find(x => x.k === bestRoute.at(0)) || { act: 1 }).act;
 const actLabel = actNum === 4 ? 'Бесконечность' : 'Акт ' + actNum;
-squadNote = 'Маршрут: ' + actLabel + ' (' + rNames + ') • Рейтинг: ' + Math.round(bestScore) + '.';
+squadNote = 'Маршрут: ' + actLabel + ' (' + rNames + ') • В резерве разведения: ' + protectedIds.size + ' • Рейтинг: ' + Math.round(bestScore) + '.';
 } else {
-squadNote = 'Оптимальный отряд собран из ' + candidates.length + ' кандидатов (рейтинг синергии: ' + Math.round(bestScore) + ').';
+squadNote = 'Отряд собран из ' + candidates.length + ' кандидатов (в резерве разведения: ' + protectedIds.size + ' кот. с редкими/рекордными 7) • Рейтинг: ' + Math.round(bestScore) + '.';
 }
 }
 function renderSquadTab(body) {
@@ -1967,6 +1967,7 @@ const jumpBtn = el('button', {
 </script>
 </body>
 </html>
+
 
 
 
