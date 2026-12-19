@@ -201,7 +201,7 @@
       if (typeof c.alive !== 'boolean') c.alive = true;
       if (!c.codeNum) c.codeNum = nextFreeCode(data.cats);
     });
-    return data;
+    if (!data.attic) data.attic = { comfort: 0, catIds: new Array() }; if (typeof data.attic.comfort !== 'number') data.attic.comfort = 0; data.rooms.forEach(r => { if (typeof r.comfort !== 'number') r.comfort = 4; }); return data;
   }
 
   function save(manual) {
@@ -390,151 +390,241 @@ return toRemove;
   };
 
   function renderSidebar() {
-    const list = document.getElementById('roomList');
-    list.innerHTML = '';
+    const list = document.getElementById('roomList'); list.innerHTML = '';
+    const atticTab = el('button', {
+      cls: 'r-tab' + (state.activeRoom === -1 ? ' act' : ''),
+      css: 'font-size:15px;margin-bottom:4px;border-color:#56b6c2',
+      txt: '🏠',
+      title: 'Чердак (неудаляемый)',
+      onclick: () => { state.activeRoom = -1; save(); const jumpBtn = el('button', {
+    type: 'button',
+    txt: '⬇',
+    title: 'Быстрый переход вверх / вниз страницы',
+    css: 'position:fixed;left:86px;bottom:14px;width:40px;height:40px;border-radius:50%;background:var(--acc);color:#101822;border:2px solid #12171f;font-size:20px;font-weight:900;cursor:pointer;z-index:90;box-shadow:0 4px 12px rgba(0,0,0,0.6);display:flex;align-items:center;justify-content:center;transition:transform 0.15s'
+  });
+  function updateJumpBtn() {
+    const maxScroll = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
+    const ratio = window.scrollY / maxScroll;
+    jumpBtn.textContent = ratio <= 0.5 ? '⬇' : '⬆';
+  }
+  jumpBtn.onclick = () => {
+    const maxScroll = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
+    const toBottom = (window.scrollY / maxScroll) <= 0.5;
+    window.scrollTo({ top: toBottom ? document.documentElement.scrollHeight : 0, behavior: 'smooth' });
+  };
+  window.addEventListener('scroll', updateJumpBtn, { passive: true });
+  window.addEventListener('resize', updateJumpBtn, { passive: true });
+  document.body.appendChild(jumpBtn);
+  setTimeout(updateJumpBtn, 100);
+  render(); }
+    });
+    list.appendChild(el('div', { cls: 'r-item' }, new Array(atticTab)));
     state.rooms.forEach((_, i) => {
-      const tab = el('button', {
-        cls: 'r-tab' + (i === state.activeRoom ? ' act' : ''),
-        txt: String(i + 1),
-        onclick: () => { state.activeRoom = i; save(); render(); }
-      });
-      const del = el('button', {
-        cls: 'r-del',
-        txt: '×',
-        onclick: () => {
-          if (state.rooms.length <= 1) return alert('Нельзя удалить последнюю комнату.');
-          if (confirm('Удалить Комнату ' + (i + 1) + '?')) {
-            state.rooms.splice(i, 1);
-            if (state.activeRoom >= state.rooms.length) state.activeRoom = state.rooms.length - 1;
-            save(); render();
-          }
-        }
-      });
+      const tab = el('button', { cls: 'r-tab' + (i === state.activeRoom ? ' act' : ''), txt: String(i + 1), onclick: () => { state.activeRoom = i; save(); const jumpBtn = el('button', {
+    type: 'button',
+    txt: '⬇',
+    title: 'Быстрый переход вверх / вниз страницы',
+    css: 'position:fixed;left:86px;bottom:14px;width:40px;height:40px;border-radius:50%;background:var(--acc);color:#101822;border:2px solid #12171f;font-size:20px;font-weight:900;cursor:pointer;z-index:90;box-shadow:0 4px 12px rgba(0,0,0,0.6);display:flex;align-items:center;justify-content:center;transition:transform 0.15s'
+  });
+  function updateJumpBtn() {
+    const maxScroll = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
+    const ratio = window.scrollY / maxScroll;
+    jumpBtn.textContent = ratio <= 0.5 ? '⬇' : '⬆';
+  }
+  jumpBtn.onclick = () => {
+    const maxScroll = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
+    const toBottom = (window.scrollY / maxScroll) <= 0.5;
+    window.scrollTo({ top: toBottom ? document.documentElement.scrollHeight : 0, behavior: 'smooth' });
+  };
+  window.addEventListener('scroll', updateJumpBtn, { passive: true });
+  window.addEventListener('resize', updateJumpBtn, { passive: true });
+  document.body.appendChild(jumpBtn);
+  setTimeout(updateJumpBtn, 100);
+  render(); } });
+      const del = el('button', { cls: 'r-del', txt: '×', onclick: () => { if (state.rooms.length <= 1) return alert('Нельзя удалить последнюю комнату.'); if (confirm('Удалить Комнату ' + (i + 1) + '?')) { state.rooms.splice(i, 1); if (state.activeRoom >= state.rooms.length) state.activeRoom = state.rooms.length - 1; save(); const jumpBtn = el('button', {
+    type: 'button',
+    txt: '⬇',
+    title: 'Быстрый переход вверх / вниз страницы',
+    css: 'position:fixed;left:86px;bottom:14px;width:40px;height:40px;border-radius:50%;background:var(--acc);color:#101822;border:2px solid #12171f;font-size:20px;font-weight:900;cursor:pointer;z-index:90;box-shadow:0 4px 12px rgba(0,0,0,0.6);display:flex;align-items:center;justify-content:center;transition:transform 0.15s'
+  });
+  function updateJumpBtn() {
+    const maxScroll = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
+    const ratio = window.scrollY / maxScroll;
+    jumpBtn.textContent = ratio <= 0.5 ? '⬇' : '⬆';
+  }
+  jumpBtn.onclick = () => {
+    const maxScroll = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
+    const toBottom = (window.scrollY / maxScroll) <= 0.5;
+    window.scrollTo({ top: toBottom ? document.documentElement.scrollHeight : 0, behavior: 'smooth' });
+  };
+  window.addEventListener('scroll', updateJumpBtn, { passive: true });
+  window.addEventListener('resize', updateJumpBtn, { passive: true });
+  document.body.appendChild(jumpBtn);
+  setTimeout(updateJumpBtn, 100);
+  render(); } } });
       list.appendChild(el('div', { cls: 'r-item' }, new Array(tab, del)));
     });
   }
-
   function renderLeft() {
-    const area = document.getElementById('leftArea');
-    area.innerHTML = '';
-    const room = state.rooms[state.activeRoom];
+    const area = document.getElementById('leftArea'); area.innerHTML = '';
+    const isAttic = state.activeRoom === -1;
+    const room = isAttic ? state.attic : state.rooms[state.activeRoom];
     room.catIds = (room.catIds || new Array()).filter(id => !!catById(id));
-    const roomCats = room.catIds.map(catById);
-    const gMax = getGlobalMaxStats();
-
-    const anyDeadInRooms = state.rooms.some(r => (r.catIds || new Array()).some(id => {
-      const c = catById(id);
-      return c && !c.alive;
-    }));
-
-    const clearDeadBtn = anyDeadInRooms ? el('button', {
-      cls: 'btn-s dng',
-      css: 'width:auto;padding:4px 8px',
-      txt: '💀 Убрать всех мёртвых',
-      title: 'Выселить погибших котов из всех комнат (в реестре они останутся)',
-      onclick: () => {
-        state.rooms.forEach(r => {
-          r.catIds = (r.catIds || new Array()).filter(id => {
-            const c = catById(id);
-            return c && c.alive;
-          });
-        });
-        save(); render();
-      }
-    }) : null;
+    const roomCats = room.catIds.map(catById), gMax = getGlobalMaxStats();
+    const anyDead = state.rooms.some(r => (r.catIds || new Array()).some(id => { const c = catById(id); return c && !c.alive; })) || (state.attic.catIds || new Array()).some(id => { const c = catById(id); return c && !c.alive; });
+    const clearDeadBtn = anyDead ? el('button', { cls: 'btn-s dng', css: 'width:auto;padding:4px 8px', txt: '💀 Убрать всех мёртвых', onclick: () => {
+      state.rooms.forEach(r => r.catIds = (r.catIds || new Array()).filter(id => { const c = catById(id); return c && c.alive; }));
+      state.attic.catIds = (state.attic.catIds || new Array()).filter(id => { const c = catById(id); return c && c.alive; });
+      save(); const jumpBtn = el('button', {
+    type: 'button',
+    txt: '⬇',
+    title: 'Быстрый переход вверх / вниз страницы',
+    css: 'position:fixed;left:86px;bottom:14px;width:40px;height:40px;border-radius:50%;background:var(--acc);color:#101822;border:2px solid #12171f;font-size:20px;font-weight:900;cursor:pointer;z-index:90;box-shadow:0 4px 12px rgba(0,0,0,0.6);display:flex;align-items:center;justify-content:center;transition:transform 0.15s'
+  });
+  function updateJumpBtn() {
+    const maxScroll = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
+    const ratio = window.scrollY / maxScroll;
+    jumpBtn.textContent = ratio <= 0.5 ? '⬇' : '⬆';
+  }
+  jumpBtn.onclick = () => {
+    const maxScroll = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
+    const toBottom = (window.scrollY / maxScroll) <= 0.5;
+    window.scrollTo({ top: toBottom ? document.documentElement.scrollHeight : 0, behavior: 'smooth' });
+  };
+  window.addEventListener('scroll', updateJumpBtn, { passive: true });
+  window.addEventListener('resize', updateJumpBtn, { passive: true });
+  document.body.appendChild(jumpBtn);
+  setTimeout(updateJumpBtn, 100);
+  render();
+    } }) : null;
 
     area.appendChild(el('div', { cls: 'hdr' }, new Array(
       el('div', null, new Array(
-        el('div', { cls: 'title', txt: 'Комната ' + (state.activeRoom + 1) }),
+        el('div', { cls: 'title', css: isAttic ? 'color:#56b6c2' : '', txt: isAttic ? '🏠 Чердак (остаток и котята)' : 'Комната ' + (state.activeRoom + 1) }),
         el('div', { cls: 'sub' }, new Array('Жителей: ', el('strong', { txt: String(roomCats.length) })))
       )),
       clearDeadBtn
     )));
 
+    const baseComf = Number(room.comfort) || 0;
+    const youthBonus = roomCats.filter(c => c.alive && Array.isArray(c.traitIds) && c.traitIds.includes('d_eternal_youth')).length;
+    const aliveResidents = roomCats.filter(c => c.alive).length;
+    const realComf = baseComf - aliveResidents + youthBonus;
+    const realCol = realComf < 0 ? '#ff7b7b' : realComf === 0 ? '#e5c07b' : '#8ce89c';
+    const realValSpan = el('strong', { css: 'font-size:15px;color:' + realCol, txt: String(realComf) + (realComf < 0 ? ' (не размножаются / драки!)' : '') });
+    const comfInp = el('input', {
+      cls: 'inp', type: 'number', value: String(baseComf), css: 'width:68px;text-align:center;font-weight:700',
+      oninput: e => {
+        room.comfort = Number(e.target.value || 0);
+        const rc = room.comfort - aliveResidents + youthBonus;
+        realValSpan.style.color = rc < 0 ? '#ff7b7b' : rc === 0 ? '#e5c07b' : '#8ce89c';
+        realValSpan.textContent = String(rc) + (rc < 0 ? ' (не размножаются / драки!)' : '');
+        save();
+      }
+    });
+    area.appendChild(el('div', { cls: 'box', css: 'padding:8px;margin-bottom:10px' }, new Array(
+      el('div', { css: 'display:flex;justify-content:space-between;align-items:center;margin-bottom:4px' }, new Array(
+        el('span', { css: 'font-size:12px;font-weight:600', txt: '💤 Базовый комфорт (фактический):' }),
+        comfInp
+      )),
+      el('div', { css: 'display:flex;justify-content:space-between;align-items:center;padding-top:4px;border-top:1px solid var(--brd)' }, new Array(
+        el('span', { cls: 'sub', txt: 'Реальный комфорт (с учётом ' + aliveResidents + ' кот.):' }),
+        realValSpan
+      ))
+    )));
+
     const tbody = el('tbody');
     STATS.forEach(s => {
       let maxV = 0, cnt = 0;
-      roomCats.forEach(c => {
-        const v = Number((c.stats && c.stats[s.k]) || 0);
-        if (v > maxV) { maxV = v; cnt = 1; }
-        else if (v === maxV && v > 0) cnt++;
-      });
+      roomCats.forEach(c => { const v = Number((c.stats && c.stats[s.k]) || 0); if (v > maxV) { maxV = v; cnt = 1; } else if (v === maxV && v > 0) cnt++; });
       const col = maxV > 0 ? statColor(maxV, gMax[s.k]) : 'var(--mut)';
       const cntTxt = maxV > 0 ? '(' + cnt + ' ' + (cnt === 1 ? 'кот' : cnt < 5 ? 'кота' : 'котов') + ')' : '—';
-      tbody.appendChild(el('tr', null, new Array(
-        el('td', null, el('div', { cls: 'st-wrap' }, new Array(makeIconSafe(s, 'ico'), el('span', { txt: s.l })))),
-        el('td', null, new Array(
-          el('span', { cls: 'badge-max', txt: String(maxV), css: 'color:' + col }),
-          el('span', { cls: 'cnt-max', txt: cntTxt })
-        ))
-      )));
+      tbody.appendChild(el('tr', null, new Array(el('td', null, el('div', { cls: 'st-wrap' }, new Array(makeIconSafe(s, 'ico'), el('span', { txt: s.l })))), el('td', null, new Array(el('span', { cls: 'badge-max', txt: String(maxV), css: 'color:' + col }), el('span', { cls: 'cnt-max', txt: cntTxt }))))));
     });
     area.appendChild(el('table', { cls: 'st-tbl' }, tbody));
-
-    area.appendChild(el('div', { cls: 'hdr', css: 'margin-bottom:6px' }, new Array(
-      el('div', { css: 'font-weight:600', txt: 'Жители комнаты (из реестра)' }),
-      el('div', { cls: 'sub', txt: 'Tab / Enter — заселить' })
-    )));
-
+    area.appendChild(el('div', { cls: 'hdr', css: 'margin-bottom:6px' }, new Array(el('div', { css: 'font-weight:600', txt: isAttic ? 'Жители Чердака (из реестра)' : 'Жители комнаты (из реестра)' }), el('div', { cls: 'sub', txt: 'Tab / Enter — заселить' }))));
     const ghost = el('span', { cls: 'ac-ghost' });
     const inp = el('input', { cls: 'ac-inp', id: 'acInp', placeholder: 'Введите имя живого кота из базы...', autocomplete: 'off' });
     area.appendChild(el('div', { cls: 'ac-box' }, new Array(ghost, inp)));
-
     let matchedCat = null;
-    const sortedAvail = () => state.cats.slice()
-      .filter(c => c.alive && !room.catIds.includes(c.id))
-      .sort((a, b) => a.name.localeCompare(b.name, 'ru'));
-
+    const sortedAvail = () => state.cats.slice().filter(c => c.alive && !room.catIds.includes(c.id)).sort((a, b) => a.name.localeCompare(b.name, 'ru'));
     inp.oninput = () => {
-      const val = inp.value;
-      if (!val) { ghost.textContent = ''; matchedCat = null; return; }
-      const low = val.toLowerCase();
-      matchedCat = sortedAvail().find(c => c.name.toLowerCase().startsWith(low)) || null;
+      const val = inp.value; if (!val) { ghost.textContent = ''; matchedCat = null; return; }
+      matchedCat = sortedAvail().find(c => c.name.toLowerCase().startsWith(val.toLowerCase())) || null;
       ghost.textContent = matchedCat ? val + matchedCat.name.slice(val.length) + ' (' + fmtCode(matchedCat) + ')' : '';
     };
-
     inp.onkeydown = e => {
       if ((e.key === 'Enter' || e.key === 'Tab') && matchedCat) {
         e.preventDefault();
         state.rooms.forEach(r => r.catIds = r.catIds.filter(id => id !== matchedCat.id));
-        room.catIds.push(matchedCat.id);
-        save(); render();
+        state.attic.catIds = state.attic.catIds.filter(id => id !== matchedCat.id);
+        room.catIds.push(matchedCat.id); save(); const jumpBtn = el('button', {
+    type: 'button',
+    txt: '⬇',
+    title: 'Быстрый переход вверх / вниз страницы',
+    css: 'position:fixed;left:86px;bottom:14px;width:40px;height:40px;border-radius:50%;background:var(--acc);color:#101822;border:2px solid #12171f;font-size:20px;font-weight:900;cursor:pointer;z-index:90;box-shadow:0 4px 12px rgba(0,0,0,0.6);display:flex;align-items:center;justify-content:center;transition:transform 0.15s'
+  });
+  function updateJumpBtn() {
+    const maxScroll = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
+    const ratio = window.scrollY / maxScroll;
+    jumpBtn.textContent = ratio <= 0.5 ? '⬇' : '⬆';
+  }
+  jumpBtn.onclick = () => {
+    const maxScroll = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
+    const toBottom = (window.scrollY / maxScroll) <= 0.5;
+    window.scrollTo({ top: toBottom ? document.documentElement.scrollHeight : 0, behavior: 'smooth' });
+  };
+  window.addEventListener('scroll', updateJumpBtn, { passive: true });
+  window.addEventListener('resize', updateJumpBtn, { passive: true });
+  document.body.appendChild(jumpBtn);
+  setTimeout(updateJumpBtn, 100);
+  render();
         setTimeout(() => { const n = document.getElementById('acInp'); if (n) n.focus(); }, 10);
       }
     };
-
     const listEl = el('div', { cls: 'c-list' });
     roomCats.forEach((c, idx) => {
       const noRel = !c.loveId && !c.enemyId;
-      const gIcon = c.gender === 'F' ? '♀' : c.gender === '?' ? '?' : '♂'; const gCol = c.gender === 'F' ? '#f48fb1' : c.gender === '?' ? '#c678dd' : '#66c0f4';
+      const gIcon = c.gender === 'F' ? '♀' : c.gender === '?' ? '?' : '♂';
+      const gCol = c.gender === 'F' ? '#f48fb1' : c.gender === '?' ? '#c678dd' : '#66c0f4';
       const isConf = delConfirm.id === 'rc_' + c.id;
-      const delBtn = el('button', {
-        cls: 'c-del' + (isConf ? ' conf' : ''),
-        txt: isConf ? 'Убрать?' : '×',
-        onclick: () => {
-          if (isConf) {
-            room.catIds = room.catIds.filter(id => id !== c.id);
-            delConfirm.id = null; save(); render();
-          } else {
-            clearTimeout(delConfirm.t);
-            delConfirm.id = 'rc_' + c.id;
-            renderLeft();
-            delConfirm.t = setTimeout(() => { delConfirm.id = null; renderLeft(); }, 2500);
-          }
-        }
-      });
+      const delBtn = el('button', { cls: 'c-del' + (isConf ? ' conf' : ''), txt: isConf ? 'Убрать?' : '×', onclick: () => {
+        if (isConf) { room.catIds = room.catIds.filter(id => id !== c.id); delConfirm.id = null; save(); const jumpBtn = el('button', {
+    type: 'button',
+    txt: '⬇',
+    title: 'Быстрый переход вверх / вниз страницы',
+    css: 'position:fixed;left:86px;bottom:14px;width:40px;height:40px;border-radius:50%;background:var(--acc);color:#101822;border:2px solid #12171f;font-size:20px;font-weight:900;cursor:pointer;z-index:90;box-shadow:0 4px 12px rgba(0,0,0,0.6);display:flex;align-items:center;justify-content:center;transition:transform 0.15s'
+  });
+  function updateJumpBtn() {
+    const maxScroll = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
+    const ratio = window.scrollY / maxScroll;
+    jumpBtn.textContent = ratio <= 0.5 ? '⬇' : '⬆';
+  }
+  jumpBtn.onclick = () => {
+    const maxScroll = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
+    const toBottom = (window.scrollY / maxScroll) <= 0.5;
+    window.scrollTo({ top: toBottom ? document.documentElement.scrollHeight : 0, behavior: 'smooth' });
+  };
+  window.addEventListener('scroll', updateJumpBtn, { passive: true });
+  window.addEventListener('resize', updateJumpBtn, { passive: true });
+  document.body.appendChild(jumpBtn);
+  setTimeout(updateJumpBtn, 100);
+  render(); }
+        else { clearTimeout(delConfirm.t); delConfirm.id = 'rc_' + c.id; renderLeft(); delConfirm.t = setTimeout(() => { delConfirm.id = null; renderLeft(); }, 2500); }
+      } });
       listEl.appendChild(el('div', { cls: 'c-row' + (!c.alive ? ' dead' : '') }, new Array(
         el('span', { cls: 'c-num', txt: (idx + 1) + '.' }),
         el('span', { cls: 'c-code', txt: fmtCode(c) }),
-        el('span', { cls: 'c-name', css: 'color:' + gCol, txt: gIcon + ' ' + c.name, onclick: () => { editCatId = c.id; rTab = 'cats'; renderRight(); } }), (c.traitIds && c.traitIds.some(id => id.includes('fetin'))) ? el('span', { cls: 'tag', css: 'background:rgba(255,180,0,0.22);color:#ffd166;border:1px solid #ffd166', txt: '🌋 Фетин' }) : null,
-        !c.alive ? el('span', { cls: 'tag dead-t', txt: '💀 Мёртв' }) : null, c.isKitten ? el('span', { cls: 'tag', css: 'background:rgba(86,182,194,0.2);color:#56b6c2;border:1px solid #56b6c2', txt: '🍼 Котёнок' }) : null,
-        c.alive && noRel ? el('span', { cls: 'tag warn', txt: 'Без пары/врага' }) : null,
+        el('span', { cls: 'c-name', css: 'color:' + gCol, txt: gIcon + ' ' + c.name, onclick: () => { editCatId = c.id; rTab = 'cats'; renderRight(); window.scrollTo({ top: 0, behavior: 'smooth' }); } }),
+        (c.traitIds && c.traitIds.some(id => id.includes('fetin'))) ? el('span', { cls: 'tag', css: 'background:rgba(255,180,0,0.22);color:#ffd166;border:1px solid #ffd166', txt: '🌋 Фетин' }) : null,
+        c.isKitten ? el('span', { cls: 'tag', css: 'background:rgba(86,182,194,0.2);color:#56b6c2;border:1px solid #56b6c2', txt: '🍼 Котёнок' }) : null,
+        !c.alive ? el('span', { cls: 'tag dead-t', txt: '💀 Мёртв' }) : null,
+        c.alive && noRel && !c.isKitten ? el('span', { cls: 'tag warn', txt: 'Без пары/врага' }) : null,
         delBtn
       )));
     });
     area.appendChild(listEl);
   }
-
   function renderRight() {
     const area = document.getElementById('rightArea');
     area.innerHTML = '';
@@ -756,7 +846,27 @@ editCatId = null;
 } else {
 state.cats.push(obj); draftCat = null;
 }
-save(); render();
+save(); const jumpBtn = el('button', {
+    type: 'button',
+    txt: '⬇',
+    title: 'Быстрый переход вверх / вниз страницы',
+    css: 'position:fixed;left:86px;bottom:14px;width:40px;height:40px;border-radius:50%;background:var(--acc);color:#101822;border:2px solid #12171f;font-size:20px;font-weight:900;cursor:pointer;z-index:90;box-shadow:0 4px 12px rgba(0,0,0,0.6);display:flex;align-items:center;justify-content:center;transition:transform 0.15s'
+  });
+  function updateJumpBtn() {
+    const maxScroll = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
+    const ratio = window.scrollY / maxScroll;
+    jumpBtn.textContent = ratio <= 0.5 ? '⬇' : '⬆';
+  }
+  jumpBtn.onclick = () => {
+    const maxScroll = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
+    const toBottom = (window.scrollY / maxScroll) <= 0.5;
+    window.scrollTo({ top: toBottom ? document.documentElement.scrollHeight : 0, behavior: 'smooth' });
+  };
+  window.addEventListener('scroll', updateJumpBtn, { passive: true });
+  window.addEventListener('resize', updateJumpBtn, { passive: true });
+  document.body.appendChild(jumpBtn);
+  setTimeout(updateJumpBtn, 100);
+  render();
 }
 });
 const treeBtn = editing ? el('button', {
@@ -807,17 +917,37 @@ const ids = findDeadEndCats();
 if (!ids.size) return alert('Нет мёртвых котов без живых родственников.');
 const namesList = Array.from(ids).map(id => { const x = catById(id); return x ? catLabel(x) : id; }).join(', '); if (confirm('Тупиковые мёртвые (' + ids.size + '):\n' + namesList + '\n\nУдалить их навсегда и освободить #ID?')) {
 state.cats = state.cats.filter(c => !ids.has(c.id));
-state.rooms.forEach(rm => rm.catIds = (rm.catIds || new Array()).filter(id => !ids.has(id)));
+state.rooms.forEach(rm => rm.catIds = (rm.catIds || new Array()).filter(id => !ids.has(id))); if (state.attic) state.attic.catIds = (state.attic.catIds || new Array()).filter(id => !ids.has(id));
 if (editCatId && ids.has(editCatId)) editCatId = null;
 if (treeCatId && ids.has(treeCatId)) treeCatId = null;
-save(); render();
+save(); const jumpBtn = el('button', {
+    type: 'button',
+    txt: '⬇',
+    title: 'Быстрый переход вверх / вниз страницы',
+    css: 'position:fixed;left:86px;bottom:14px;width:40px;height:40px;border-radius:50%;background:var(--acc);color:#101822;border:2px solid #12171f;font-size:20px;font-weight:900;cursor:pointer;z-index:90;box-shadow:0 4px 12px rgba(0,0,0,0.6);display:flex;align-items:center;justify-content:center;transition:transform 0.15s'
+  });
+  function updateJumpBtn() {
+    const maxScroll = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
+    const ratio = window.scrollY / maxScroll;
+    jumpBtn.textContent = ratio <= 0.5 ? '⬇' : '⬆';
+  }
+  jumpBtn.onclick = () => {
+    const maxScroll = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
+    const toBottom = (window.scrollY / maxScroll) <= 0.5;
+    window.scrollTo({ top: toBottom ? document.documentElement.scrollHeight : 0, behavior: 'smooth' });
+  };
+  window.addEventListener('scroll', updateJumpBtn, { passive: true });
+  window.addEventListener('resize', updateJumpBtn, { passive: true });
+  document.body.appendChild(jumpBtn);
+  setTimeout(updateJumpBtn, 100);
+  render();
 }
 }
 })
 )));
 const fBox = el('div', { cls: 'box', css: 'padding:8px;margin-bottom:8px' });
     const fQ = el('input', { cls: 'inp', value: regF.q, placeholder: '🔍 Поиск по имени или #ID...', oninput: e => { regF.q = e.target.value; drawRegList(); } });
-    const fSt = makeSelect(new Array({ v: 'all', l: 'Статус: Все' }, { v: 'alive', l: '💚 Живые' }, { v: 'dead', l: '💀 Мёртвые' }), regF.st, v => { regF.st = v; drawRegList(); });
+    const fSt = makeSelect(new Array({ v: 'all', l: 'Статус: Все' }, { v: 'alive', l: '💚 Живые' }, { v: 'dead', l: '💀 Мёртвые' }, { v: 'kitten', l: '🍼 Только котята' }, { v: 'adult', l: '🐈 Только взрослые' }), regF.st, v => { regF.st = v; drawRegList(); });
     const fG = makeSelect(new Array({ v: 'all', l: 'Пол: Все' }, { v: 'M', l: '♂ Самец' }, { v: 'F', l: '♀ Самка' }, { v: '?', l: '? Универсал' }), regF.gen, v => { regF.gen = v; drawRegList(); });
     const fO = makeSelect(new Array({ v: 'all', l: 'Ориентация: Все' }, { v: 'het', l: 'Гетеро' }, { v: 'gay', l: 'Гей / Лесби' }, { v: 'bi', l: 'Би' }), regF.ori, v => { regF.ori = v; drawRegList(); });
     const fT = makeSelect(new Array({ v: 'all', l: 'Характер: Все' }, { v: 'kind', l: 'Добрый' }, { v: 'neu', l: 'Нейтральный' }, { v: 'agg', l: 'Агрессивный' }), regF.tmp, v => { regF.tmp = v; drawRegList(); });
@@ -829,7 +959,27 @@ const fBox = el('div', { cls: 'box', css: 'padding:8px;margin-bottom:8px' });
     fBox.append(el('div', { cls: 'grid2', css: 'margin-bottom:5px' }, new Array(fQ, fSrt)), el('div', { css: 'display:grid;grid-template-columns:repeat(4,1fr);gap:4px;margin-bottom:5px' }, new Array(fSt, fG, fO, fT)), el('div', { css: 'display:grid;grid-template-columns:2fr 1.3fr 0.7fr auto;gap:4px' }, new Array(fTr, fSk, fMin, fReset)));
     body.appendChild(fBox);
     const listEl = el('div', { cls: 'c-list' }); body.appendChild(listEl);
-    function drawRegList() { listEl.innerHTML = ""; const qLow = String(regF.q || "").trim().toLowerCase(); const arr = state.cats.filter(c => { if (qLow && String(c.name || "").toLowerCase().indexOf(qLow) === -1 && fmtCode(c).toLowerCase().indexOf(qLow) === -1) return false; const isDead = (c.alive === false || c.alive === "0"); if (regF.st === "alive" && isDead) return false; if (regF.st === "dead" && isDead === false) return false; const cGen = c.gender || "M"; if (regF.gen === "all") {} else if (cGen === regF.gen) {} else return false; const cOri = c.orient || "het"; if (regF.ori === "all") {} else if (cOri === regF.ori) {} else return false; const cTmp = c.temp || "neu"; if (regF.tmp === "all") {} else if (cTmp === regF.tmp) {} else return false; const tids = Array.isArray(c.traitIds) ? c.traitIds : new Array(); let trOk = false; if (regF.tr === "all") trOk = true; else if (regF.tr === "any_mut") trOk = tids.some(id => { const x = state.traits.find(z => z.id === id); return x && x.type === "mut"; }); else if (regF.tr === "any_def") trOk = tids.some(id => { const x = state.traits.find(z => z.id === id); return x && x.type === "def"; }); else if (regF.tr === "any_dis") trOk = tids.some(id => { const x = state.traits.find(z => z.id === id); return x && x.type === "dis"; }); else if (regF.tr === "fetin") trOk = tids.some(id => String(id).includes("fetin")); else trOk = tids.includes(regF.tr); if (trOk === false) return false; if (regF.sk === "all") {} else if (Number((c.stats && c.stats[regF.sk]) || 0) >= Number(regF.minV || 0)) {} else return false; return true; }); arr.sort((a, b) => regF.sort === "az" ? String(a.name).localeCompare(String(b.name), "ru") : regF.sort === "id" ? (Number(a.codeNum) || 0) - (Number(b.codeNum) || 0) : Number((b.stats && b.stats[regF.sort]) || 0) - Number((a.stats && a.stats[regF.sort]) || 0)); if (arr.length === 0) { listEl.appendChild(el("div", { cls: "sub", txt: "Никого не найдено по этим фильтрам." })); return; } arr.forEach(c => { const isDead = (c.alive === false || c.alive === "0"); const gIco = c.gender === "F" ? "♀" : c.gender === "?" ? "?" : "♂"; const gCol = c.gender === "F" ? "#f48fb1" : c.gender === "?" ? "#c678dd" : "#66c0f4"; const tags = (Array.isArray(c.traitIds) ? c.traitIds : new Array()).map(tid => { const t = state.traits.find(x => x.id === tid); return t ? el("span", { cls: "tag", txt: t.name, title: t.desc }) : null; }).filter(Boolean); const isCustomSort = (regF.sort === "id" || regF.sort === "az") ? false : true; const stKey = regF.sk === "all" ? (isCustomSort ? regF.sort : null) : regF.sk; const stBadge = stKey ? el("span", { cls: "tag", css: "color:#8ce89c;font-weight:700", txt: STATS.find(s => s.k === stKey).l.slice(0, 3) + ": " + ((c.stats && c.stats[stKey]) || 0) }) : null; const treeMini = el("button", { cls: "c-del", txt: "🌳", title: "Древо", onclick: () => { treeCatId = c.id; rTab = "tree"; renderRight(); } }); const del = el("button", { cls: "c-del", txt: "×", title: "Удалить", onclick: () => { if (confirm("Удалить кота " + catLabel(c) + " из базы навсегда?")) { state.cats = state.cats.filter(x => x.id === c.id ? false : true); state.rooms.forEach(rm => rm.catIds = rm.catIds.filter(id => id === c.id ? false : true)); if (editCatId === c.id) editCatId = null; save(); render(); } } }); const isFetin = Array.isArray(c.traitIds) && c.traitIds.some(id => String(id).includes("fetin")); const topLine = el("div", { css: "display:flex;align-items:center;gap:6px;width:100%" }, new Array(el("span", { cls: "c-code", txt: fmtCode(c) }), el("span", { cls: "c-name", css: "color:" + gCol + ";white-space:nowrap;overflow:hidden;text-overflow:ellipsis", txt: gIco + " " + c.name, onclick: () => { editCatId = c.id; renderRight(); } }), isFetin ? el("span", { cls: "tag", css: "background:rgba(255,180,0,0.22);color:#ffd166;border:1px solid #ffd166", txt: "🌋 Фетин" }) : null, (function(){ const coi = (c.momId && c.dadId) ? calcInbreeding(c.momId, c.dadId).coi : 0; return el("span", { cls: "tag", css: "color:" + (coi === 0 ? "var(--mut)" : coi <= 6.25 ? "#e5c07b" : "#ff7b7b") + ";font-weight:700", txt: "🧬 " + coi + "%" }); })(), c.isKitten ? el('span', { cls: 'tag', css: 'background:rgba(86,182,194,0.2);color:#56b6c2;border:1px solid #56b6c2', txt: '🍼 Котёнок' }) : null, isDead ? el("span", { cls: "tag dead-t", txt: "💀" }) : null, stBadge, treeMini, del)); const tagsLine = tags.length ? el("div", { css: "display:flex;flex-wrap:wrap;gap:4px;width:100%;padding-left:46px" }, tags) : null; listEl.appendChild(el("div", { cls: "c-row" + (isDead ? " dead" : ""), css: "flex-direction:column;align-items:stretch;gap:5px" }, new Array(topLine, tagsLine))); }); } drawRegList(); } let treeZoom = 1;
+    function drawRegList() { listEl.innerHTML = ""; const qLow = String(regF.q || "").trim().toLowerCase(); const arr = state.cats.filter(c => { if (qLow && String(c.name || "").toLowerCase().indexOf(qLow) === -1 && fmtCode(c).toLowerCase().indexOf(qLow) === -1) return false; const isDead = (c.alive === false || c.alive === "0"); if (regF.st === "alive" && isDead) return false; if (regF.st === "dead" && isDead === false) return false; const cGen = c.gender || "M"; if (regF.gen === "all") {} else if (cGen === regF.gen) {} else return false; const cOri = c.orient || "het"; if (regF.ori === "all") {} else if (cOri === regF.ori) {} else return false; const cTmp = c.temp || "neu"; if (regF.tmp === "all") {} else if (cTmp === regF.tmp) {} else return false; const tids = Array.isArray(c.traitIds) ? c.traitIds : new Array(); let trOk = false; if (regF.tr === "all") trOk = true; else if (regF.tr === "any_mut") trOk = tids.some(id => { const x = state.traits.find(z => z.id === id); return x && x.type === "mut"; }); else if (regF.tr === "any_def") trOk = tids.some(id => { const x = state.traits.find(z => z.id === id); return x && x.type === "def"; }); else if (regF.tr === "any_dis") trOk = tids.some(id => { const x = state.traits.find(z => z.id === id); return x && x.type === "dis"; }); else if (regF.tr === "fetin") trOk = tids.some(id => String(id).includes("fetin")); else trOk = tids.includes(regF.tr); if (trOk === false) return false; if (regF.sk === "all") {} else if (Number((c.stats && c.stats[regF.sk]) || 0) >= Number(regF.minV || 0)) {} else return false; return true; }); arr.sort((a, b) => regF.sort === "az" ? String(a.name).localeCompare(String(b.name), "ru") : regF.sort === "id" ? (Number(a.codeNum) || 0) - (Number(b.codeNum) || 0) : Number((b.stats && b.stats[regF.sort]) || 0) - Number((a.stats && a.stats[regF.sort]) || 0)); if (arr.length === 0) { listEl.appendChild(el("div", { cls: "sub", txt: "Никого не найдено по этим фильтрам." })); return; } arr.forEach(c => { const isDead = (c.alive === false || c.alive === "0"); const gIco = c.gender === "F" ? "♀" : c.gender === "?" ? "?" : "♂"; const gCol = c.gender === "F" ? "#f48fb1" : c.gender === "?" ? "#c678dd" : "#66c0f4"; const tags = (Array.isArray(c.traitIds) ? c.traitIds : new Array()).map(tid => { const t = state.traits.find(x => x.id === tid); return t ? el("span", { cls: "tag", txt: t.name, title: t.desc }) : null; }).filter(Boolean); const isCustomSort = (regF.sort === "id" || regF.sort === "az") ? false : true; const stKey = regF.sk === "all" ? (isCustomSort ? regF.sort : null) : regF.sk; const stBadge = stKey ? el("span", { cls: "tag", css: "color:#8ce89c;font-weight:700", txt: STATS.find(s => s.k === stKey).l.slice(0, 3) + ": " + ((c.stats && c.stats[stKey]) || 0) }) : null; const treeMini = el("button", { cls: "c-del", txt: "🌳", title: "Древо", onclick: () => { treeCatId = c.id; rTab = "tree"; renderRight(); } }); const del = el("button", { cls: "c-del", txt: "×", title: "Удалить", onclick: () => { if (confirm("Удалить кота " + catLabel(c) + " из базы навсегда?")) { state.cats = state.cats.filter(x => x.id === c.id ? false : true); state.rooms.forEach(rm => rm.catIds = rm.catIds.filter(id => id === c.id ? false : true)); if (editCatId === c.id) editCatId = null; save(); const jumpBtn = el('button', {
+    type: 'button',
+    txt: '⬇',
+    title: 'Быстрый переход вверх / вниз страницы',
+    css: 'position:fixed;left:86px;bottom:14px;width:40px;height:40px;border-radius:50%;background:var(--acc);color:#101822;border:2px solid #12171f;font-size:20px;font-weight:900;cursor:pointer;z-index:90;box-shadow:0 4px 12px rgba(0,0,0,0.6);display:flex;align-items:center;justify-content:center;transition:transform 0.15s'
+  });
+  function updateJumpBtn() {
+    const maxScroll = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
+    const ratio = window.scrollY / maxScroll;
+    jumpBtn.textContent = ratio <= 0.5 ? '⬇' : '⬆';
+  }
+  jumpBtn.onclick = () => {
+    const maxScroll = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
+    const toBottom = (window.scrollY / maxScroll) <= 0.5;
+    window.scrollTo({ top: toBottom ? document.documentElement.scrollHeight : 0, behavior: 'smooth' });
+  };
+  window.addEventListener('scroll', updateJumpBtn, { passive: true });
+  window.addEventListener('resize', updateJumpBtn, { passive: true });
+  document.body.appendChild(jumpBtn);
+  setTimeout(updateJumpBtn, 100);
+  render(); } } }); const isFetin = Array.isArray(c.traitIds) && c.traitIds.some(id => String(id).includes("fetin")); const topLine = el("div", { css: "display:flex;align-items:center;gap:6px;width:100%" }, new Array(el("span", { cls: "c-code", txt: fmtCode(c) }), el("span", { cls: "c-name", css: "color:" + gCol + ";white-space:nowrap;overflow:hidden;text-overflow:ellipsis", txt: gIco + " " + c.name, onclick: () => { editCatId = c.id; renderRight(); window.scrollTo({ top: 0, behavior: 'smooth' }); } }), isFetin ? el("span", { cls: "tag", css: "background:rgba(255,180,0,0.22);color:#ffd166;border:1px solid #ffd166", txt: "🌋 Фетин" }) : null, (function(){ const coi = (c.momId && c.dadId) ? calcInbreeding(c.momId, c.dadId).coi : 0; return el("span", { cls: "tag", css: "color:" + (coi === 0 ? "var(--mut)" : coi <= 6.25 ? "#e5c07b" : "#ff7b7b") + ";font-weight:700", txt: "🧬 " + coi + "%" }); })(), c.isKitten ? el('span', { cls: 'tag', css: 'background:rgba(86,182,194,0.2);color:#56b6c2;border:1px solid #56b6c2', txt: '🍼 Котёнок' }) : null, isDead ? el("span", { cls: "tag dead-t", txt: "💀" }) : null, stBadge, treeMini, del)); const tagsLine = tags.length ? el("div", { css: "display:flex;flex-wrap:wrap;gap:4px;width:100%;padding-left:46px" }, tags) : null; listEl.appendChild(el("div", { cls: "c-row" + (isDead ? " dead" : ""), css: "flex-direction:column;align-items:stretch;gap:5px" }, new Array(topLine, tagsLine))); }); } drawRegList(); } let treeZoom = 1;
   function renderTreeTab(body) {
     body.innerHTML = '';
     if (!state.cats.length) { body.appendChild(el('div', { cls: 'sub', txt: 'В реестре пока нет котов.' })); return; }
@@ -927,9 +1077,16 @@ const fBox = el('div', { cls: 'box', css: 'padding:8px;margin-bottom:8px' });
     sizer.appendChild(inner); wrap.appendChild(sizer); body.appendChild(wrap);
   }
   let autoModeLabel = '';
+  let autoAtticPlan = null;
   function renderAutoTab(body) {
-    const runBtn = el('button', { cls: 'btn-s', txt: 'Рассчитать расстановку', onclick: () => {
-      const n = state.rooms.length, alive = state.cats.filter(c => c.alive);
+    const runBtn = el('button', { type: 'button', cls: 'btn-s', txt: 'Рассчитать расстановку', onclick: () => {
+      const n = state.rooms.length;
+      const alive = state.cats.filter(c => c.alive !== false && c.alive !== '0');
+      const kittens = alive.filter(c => c.isKitten || (Array.isArray(c.traitIds) && c.traitIds.includes('d_eternal_youth')));
+      const adults = alive.filter(c => !c.isKitten && !(Array.isArray(c.traitIds) && c.traitIds.includes('d_eternal_youth')));
+      const caps = state.rooms.map(r => Math.max(0, Number(r.comfort) || 0));
+      const totalCap = caps.reduce((a, b) => a + b, 0);
+
       const hasDeadRoom = bk => bk.some(rm => {
         if (rm.length === 0) return false;
         for (let i = 0; i < rm.length; i++) {
@@ -939,6 +1096,7 @@ const fBox = el('div', { cls: 'box', css: 'padding:8px;margin-bottom:8px' });
         }
         return true;
       });
+
       const evalPlan = (bk, strictBreed) => {
         let sc = 0;
         bk.forEach(rm => {
@@ -952,13 +1110,10 @@ const fBox = el('div', { cls: 'box', css: 'padding:8px;margin-bottom:8px' });
           if (rm.length > 0 && roomHasPair === false) sc -= strictBreed ? 25000 : 1200;
           rm.forEach(c => {
             const mates = rm.filter(o => o.id !== c.id && canBreed(c, o));
-            if (mates.length === 0 && rm.length > 1 && !c.isKitten && !(c.traitIds && c.traitIds.includes('d_eternal_youth'))) {
-              sc -= strictBreed ? 8000 : 400;
-            }
-            if (c.traitIds && c.traitIds.includes('d_eternal_youth') && rm.length > 1) sc += 250;
+            if (mates.length === 0 && rm.length > 1) sc -= strictBreed ? 8000 : 400;
             rm.forEach(o => {
               if (c.id >= o.id) return;
-              if (!c.isKitten && !o.isKitten && (c.enemyId === o.id || o.enemyId === c.id)) sc -= strictBreed ? 20000 : 50000;
+              if (c.enemyId === o.id || o.enemyId === c.id) sc -= strictBreed ? 20000 : 50000;
               if ((c.temp === 'agg' || o.temp === 'agg') && canBreed(c, o) === false) sc -= 180;
               if (c.loveId === o.id || o.loveId === c.id) sc += strictBreed ? 150 : 250;
               if (canBreed(c, o)) {
@@ -973,38 +1128,88 @@ const fBox = el('div', { cls: 'box', css: 'padding:8px;margin-bottom:8px' });
         });
         return sc;
       };
+
       const searchBest = strictBreed => {
-        let bestBk = null, bestSc = -1e12;
-        for (let tr = 0; tr < 600; tr++) {
+        let bestBk = null, bestAttic = null, bestSc = -1e12;
+        for (let tr = 0; tr < 800; tr++) {
           const bk = Array.from({ length: n }, () => new Array());
-          const shuf = alive.slice().sort(() => Math.random() - 0.5);
-          shuf.forEach((cat, idx) => {
-            const targetIdx = tr < n ? idx % n : Math.floor(Math.random() * n);
-            bk[targetIdx].push(cat);
+          const rem = new Array();
+          const shuf = adults.slice().sort(() => Math.random() - 0.5);
+          shuf.forEach(cat => {
+            const avail = new Array();
+            for (let i = 0; i < n; i++) if (bk[i].length < caps[i]) avail.push(i);
+            if (avail.length) {
+              const pick = avail[Math.floor(Math.random() * avail.length)];
+              bk[pick].push(cat);
+            } else {
+              rem.push(cat);
+            }
           });
           const tot = evalPlan(bk, strictBreed);
-          if (tot > bestSc) { bestSc = tot; bestBk = bk; }
+          if (tot > bestSc) { bestSc = tot; bestBk = bk; bestAttic = kittens.concat(rem); }
         }
-        return bestBk;
+        return { bk: bestBk, attic: bestAttic };
       };
-      let chosen = searchBest(false);
-      if (chosen && hasDeadRoom(chosen)) {
-        chosen = searchBest(true);
-        autoModeLabel = 'Сработал запасной план: Размножение > Отношения > Гены (чтобы ни одна комната не осталась без потомства).';
+
+      let res = searchBest(false);
+      if (res.bk && hasDeadRoom(res.bk)) {
+        res = searchBest(true);
+        autoModeLabel = 'Запасной план (Размножение > Отношения > Гены). Лимит мест по комфорту: ' + totalCap + '.';
       } else {
-        autoModeLabel = 'Сработал основной план: Отношения > Лучшие гены > Размножение (во всех комнатах есть пары).';
+        autoModeLabel = 'Основной план (Отношения > Лучшие гены > Размножение). Лимит мест по комфорту: ' + totalCap + '.';
       }
-      autoPlan = chosen;
+      autoPlan = res.bk;
+      autoAtticPlan = res.attic;
       renderAutoTab(body);
     } });
-    const applyBtn = autoPlan ? el('button', { cls: 'btn-s sec', txt: 'Применить в комнаты', onclick: () => { autoPlan.forEach((arr, i) => state.rooms[i].catIds = arr.map(c => c.id)); save(); render(); } }) : null;
+
+    const applyBtn = autoPlan ? el('button', { type: 'button', cls: 'btn-s sec', txt: 'Применить в комнаты и Чердак', onclick: () => {
+      autoPlan.forEach((arr, i) => state.rooms[i].catIds = arr.map(c => c.id));
+      state.attic.catIds = (autoAtticPlan || new Array()).map(c => c.id);
+      save(); const jumpBtn = el('button', {
+    type: 'button',
+    txt: '⬇',
+    title: 'Быстрый переход вверх / вниз страницы',
+    css: 'position:fixed;left:86px;bottom:14px;width:40px;height:40px;border-radius:50%;background:var(--acc);color:#101822;border:2px solid #12171f;font-size:20px;font-weight:900;cursor:pointer;z-index:90;box-shadow:0 4px 12px rgba(0,0,0,0.6);display:flex;align-items:center;justify-content:center;transition:transform 0.15s'
+  });
+  function updateJumpBtn() {
+    const maxScroll = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
+    const ratio = window.scrollY / maxScroll;
+    jumpBtn.textContent = ratio <= 0.5 ? '⬇' : '⬆';
+  }
+  jumpBtn.onclick = () => {
+    const maxScroll = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
+    const toBottom = (window.scrollY / maxScroll) <= 0.5;
+    window.scrollTo({ top: toBottom ? document.documentElement.scrollHeight : 0, behavior: 'smooth' });
+  };
+  window.addEventListener('scroll', updateJumpBtn, { passive: true });
+  window.addEventListener('resize', updateJumpBtn, { passive: true });
+  document.body.appendChild(jumpBtn);
+  setTimeout(updateJumpBtn, 100);
+  render();
+    } }) : null;
+
     body.innerHTML = '';
     body.appendChild(el('div', { cls: 'box' }, new Array(
-      el('div', { cls: 'sub', css: 'margin-bottom:8px', txt: '1-й проход: Отношения > Лучшие гены > Размножение. Если хоть в одной комнате нет пары для потомства — автоматически перестраивает по приоритету: Размножение > Отношения > Гены.' }),
+      el('div', { cls: 'sub', css: 'margin-bottom:8px', txt: 'Учитывает Комфорт каждой комнаты (не сажает больше лимита, чтобы комфорт не упал ниже 0). Все котята и свободные остатки отправляются на Чердак.' }),
       el('div', { css: 'display:flex;gap:8px;align-items:center' }, new Array(runBtn, applyBtn)),
       autoModeLabel ? el('div', { css: 'margin-top:8px;font-size:11px;color:var(--acc)', txt: autoModeLabel }) : null
     )));
-    if (autoPlan) autoPlan.forEach((arr, i) => body.appendChild(el('div', { cls: 'pair-card' }, new Array(el('div', { css: 'font-weight:700;color:var(--acc);margin-bottom:4px', txt: 'Комната ' + (i + 1) + ' (' + arr.length + ' кот.)' }), el('div', { txt: arr.map(c => catLabel(c)).join(', ') || 'Пусто' })))));
+
+    if (autoPlan) {
+      autoPlan.forEach((arr, i) => {
+        const baseC = Number(state.rooms[i].comfort) || 0;
+        const realC = baseC - arr.length;
+        body.appendChild(el('div', { cls: 'pair-card' }, new Array(
+          el('div', { css: 'font-weight:700;color:var(--acc);margin-bottom:4px', txt: 'Комната ' + (i + 1) + ' (' + arr.length + ' / ' + baseC + ' мест, реальный комфорт: ' + realC + ')' }),
+          el('div', { txt: arr.map(c => catLabel(c)).join(', ') || 'Пусто' })
+        )));
+      });
+      body.appendChild(el('div', { cls: 'pair-card', css: 'border-color:#56b6c2' }, new Array(
+        el('div', { css: 'font-weight:700;color:#56b6c2;margin-bottom:4px', txt: '🏠 Чердак — котята и свободный остаток (' + (autoAtticPlan ? autoAtticPlan.length : 0) + ' кот.)' }),
+        el('div', { txt: (autoAtticPlan && autoAtticPlan.length) ? autoAtticPlan.map(c => catLabel(c)).join(', ') : 'Пусто' })
+      )));
+    }
   }
   function renderTraitsTab(body) {
 let tType = 'mut';
@@ -1058,7 +1263,27 @@ renderRight();
 document.getElementById('addRoomBtn').onclick = () => {
 state.rooms.push({ catIds: new Array() });
 state.activeRoom = state.rooms.length - 1;
-save(); render();
+save(); const jumpBtn = el('button', {
+    type: 'button',
+    txt: '⬇',
+    title: 'Быстрый переход вверх / вниз страницы',
+    css: 'position:fixed;left:86px;bottom:14px;width:40px;height:40px;border-radius:50%;background:var(--acc);color:#101822;border:2px solid #12171f;font-size:20px;font-weight:900;cursor:pointer;z-index:90;box-shadow:0 4px 12px rgba(0,0,0,0.6);display:flex;align-items:center;justify-content:center;transition:transform 0.15s'
+  });
+  function updateJumpBtn() {
+    const maxScroll = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
+    const ratio = window.scrollY / maxScroll;
+    jumpBtn.textContent = ratio <= 0.5 ? '⬇' : '⬆';
+  }
+  jumpBtn.onclick = () => {
+    const maxScroll = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
+    const toBottom = (window.scrollY / maxScroll) <= 0.5;
+    window.scrollTo({ top: toBottom ? document.documentElement.scrollHeight : 0, behavior: 'smooth' });
+  };
+  window.addEventListener('scroll', updateJumpBtn, { passive: true });
+  window.addEventListener('resize', updateJumpBtn, { passive: true });
+  document.body.appendChild(jumpBtn);
+  setTimeout(updateJumpBtn, 100);
+  render();
 };
 document.getElementById('saveBtn').onclick = () => save(true);
 document.getElementById('expBtn').onclick = () => {
@@ -1069,12 +1294,55 @@ a.download = 'mewgenics_v5_' + new Date().toISOString().slice(0, 10) + '.json';
 a.click();
 };
 document.getElementById('impBtn').onclick = () => document.getElementById('impFile').click();
-document.getElementById('impFile').onchange = e => { const f = e.target.files && e.target.files[0]; if (!f) return; const r = new FileReader(); r.onload = () => { try { const p = JSON.parse(r.result); if (p && Array.isArray(p.cats)) { if (!Array.isArray(p.rooms) || !p.rooms.length) p.rooms = new Array({ catIds: new Array() }, { catIds: new Array() }); p.cats.forEach(cat => { if (typeof cat.alive !== 'boolean') cat.alive = true; if (typeof cat.isKitten !== 'boolean') cat.isKitten = false; if (!Array.isArray(cat.traitIds)) cat.traitIds = new Array(); }); if (!Array.isArray(p.traits)) p.traits = DEFAULT_TRAITS; state = p; save(true); render(); alert('Успешно загружено котов: ' + state.cats.length); } else { alert('В файле не найден список котов.'); } } catch (err) { alert('Ошибка разбора JSON: ' + err.message); } e.target.value = ''; }; r.readAsText(f, 'UTF-8'); };
-render();
+document.getElementById('impFile').onchange = e => { const f = e.target.files && e.target.files[0]; if (!f) return; const r = new FileReader(); r.onload = () => { try { const p = JSON.parse(r.result); if (p && Array.isArray(p.cats)) { if (!Array.isArray(p.rooms) || !p.rooms.length) p.rooms = new Array({ catIds: new Array() }, { catIds: new Array() }); p.cats.forEach(cat => { if (typeof cat.alive !== 'boolean') cat.alive = true; if (typeof cat.isKitten !== 'boolean') cat.isKitten = false; if (!Array.isArray(cat.traitIds)) cat.traitIds = new Array(); }); if (!Array.isArray(p.traits)) p.traits = DEFAULT_TRAITS; if (!p.attic) p.attic = { comfort: 0, catIds: new Array() }; p.rooms.forEach(r => { if (typeof r.comfort !== 'number') r.comfort = 4; }); state = p; save(true); const jumpBtn = el('button', {
+    type: 'button',
+    txt: '⬇',
+    title: 'Быстрый переход вверх / вниз страницы',
+    css: 'position:fixed;left:86px;bottom:14px;width:40px;height:40px;border-radius:50%;background:var(--acc);color:#101822;border:2px solid #12171f;font-size:20px;font-weight:900;cursor:pointer;z-index:90;box-shadow:0 4px 12px rgba(0,0,0,0.6);display:flex;align-items:center;justify-content:center;transition:transform 0.15s'
+  });
+  function updateJumpBtn() {
+    const maxScroll = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
+    const ratio = window.scrollY / maxScroll;
+    jumpBtn.textContent = ratio <= 0.5 ? '⬇' : '⬆';
+  }
+  jumpBtn.onclick = () => {
+    const maxScroll = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
+    const toBottom = (window.scrollY / maxScroll) <= 0.5;
+    window.scrollTo({ top: toBottom ? document.documentElement.scrollHeight : 0, behavior: 'smooth' });
+  };
+  window.addEventListener('scroll', updateJumpBtn, { passive: true });
+  window.addEventListener('resize', updateJumpBtn, { passive: true });
+  document.body.appendChild(jumpBtn);
+  setTimeout(updateJumpBtn, 100);
+  render(); alert('Успешно загружено котов: ' + state.cats.length); } else { alert('В файле не найден список котов.'); } } catch (err) { alert('Ошибка разбора JSON: ' + err.message); } e.target.value = ''; }; r.readAsText(f, 'UTF-8'); };
+const jumpBtn = el('button', {
+    type: 'button',
+    txt: '⬇',
+    title: 'Быстрый переход вверх / вниз страницы',
+    css: 'position:fixed;left:86px;bottom:14px;width:40px;height:40px;border-radius:50%;background:var(--acc);color:#101822;border:2px solid #12171f;font-size:20px;font-weight:900;cursor:pointer;z-index:90;box-shadow:0 4px 12px rgba(0,0,0,0.6);display:flex;align-items:center;justify-content:center;transition:transform 0.15s'
+  });
+  function updateJumpBtn() {
+    const maxScroll = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
+    const ratio = window.scrollY / maxScroll;
+    jumpBtn.textContent = ratio <= 0.5 ? '⬇' : '⬆';
+  }
+  jumpBtn.onclick = () => {
+    const maxScroll = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
+    const toBottom = (window.scrollY / maxScroll) <= 0.5;
+    window.scrollTo({ top: toBottom ? document.documentElement.scrollHeight : 0, behavior: 'smooth' });
+  };
+  window.addEventListener('scroll', updateJumpBtn, { passive: true });
+  window.addEventListener('resize', updateJumpBtn, { passive: true });
+  document.body.appendChild(jumpBtn);
+  setTimeout(updateJumpBtn, 100);
+  render();
 })();
 </script>
 </body>
 </html>
+
+
+
 
 
 
