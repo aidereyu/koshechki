@@ -1094,11 +1094,32 @@ const fBox = el('div', { cls: 'box', css: 'padding:8px;margin-bottom:8px' });
       const caps = state.rooms.map(r => Math.max(0, Number(r.comfort) || 0));
       const totalCap = caps.reduce((a, b) => a + b, 0);
 
+      const pairCache = new Map();
+      for (let i = 0; i < adults.length; i++) {
+        for (let j = i + 1; j < adults.length; j++) {
+          const a = adults[i], b = adults[j];
+          const key = a.id < b.id ? a.id + '|' + b.id : b.id + '|' + a.id;
+          const breed = canBreed(a, b);
+          const enemy = (!a.isKitten && !b.isKitten && (a.enemyId === b.id || b.enemyId === a.id));
+          const love = (a.loveId === b.id || b.loveId === a.id);
+          const aggConflict = ((a.temp === 'agg' || b.temp === 'agg') && !breed);
+          let coi = 0, statSum = 0;
+          if (breed) {
+            coi = calcInbreeding(a.id, b.id).coi;
+            STATS.forEach(s => {
+              statSum += Math.max(Number((a.stats && a.stats[s.k]) || 0), Number((b.stats && b.stats[s.k]) || 0));
+            });
+          }
+          pairCache.set(key, { breed, enemy, love, aggConflict, coi, statSum });
+        }
+      }
+      const getPair = (a, b) => pairCache.get(a.id < b.id ? a.id + '|' + b.id : b.id + '|' + a.id);
+
       const hasDeadRoom = bk => bk.some(rm => {
         if (rm.length === 0) return false;
         for (let i = 0; i < rm.length; i++) {
           for (let j = i + 1; j < rm.length; j++) {
-            if (canBreed(rm[i], rm[j])) return false;
+            if (getPair(rm[i], rm[j]).breed) return false;
           }
         }
         return true;
@@ -1107,38 +1128,38 @@ const fBox = el('div', { cls: 'box', css: 'padding:8px;margin-bottom:8px' });
       const evalPlan = (bk, strictBreed) => {
         let sc = 0;
         bk.forEach(rm => {
-          if (rm.length === 1) sc -= strictBreed ? 15000 : 800;
+          const len = rm.length;
+          if (len === 1) sc -= strictBreed ? 15000 : 800;
           let roomHasPair = false;
-          for (let i = 0; i < rm.length; i++) {
-            for (let j = i + 1; j < rm.length; j++) {
-              if (canBreed(rm[i], rm[j])) roomHasPair = true;
+          const hasMate = new Array(len).fill(false);
+          for (let i = 0; i < len; i++) {
+            for (let j = i + 1; j < len; j++) {
+              const p = getPair(rm[i], rm[j]);
+              if (p.breed) {
+                roomHasPair = true;
+                hasMate[i] = true;
+                hasMate[j] = true;
+                sc += p.coi === 0 ? (strictBreed ? 1200 : 2500) : -p.coi * (strictBreed ? 120 : 200);
+                sc += p.statSum * (strictBreed ? 3 : 12);
+              }
+              if (p.enemy) sc -= strictBreed ? 20000 : 50000;
+              if (p.aggConflict) sc -= 180;
+              if (p.love) sc += strictBreed ? 150 : 250;
             }
           }
-          if (rm.length > 0 && roomHasPair === false) sc -= strictBreed ? 25000 : 1200;
-          rm.forEach(c => {
-            const mates = rm.filter(o => o.id !== c.id && canBreed(c, o));
-            if (mates.length === 0 && rm.length > 1) sc -= strictBreed ? 8000 : 400;
-            rm.forEach(o => {
-              if (c.id >= o.id) return;
-              if (c.enemyId === o.id || o.enemyId === c.id) sc -= strictBreed ? 20000 : 50000;
-              if ((c.temp === 'agg' || o.temp === 'agg') && canBreed(c, o) === false) sc -= 180;
-              if (c.loveId === o.id || o.loveId === c.id) sc += strictBreed ? 150 : 250;
-              if (canBreed(c, o)) {
-                const info = calcInbreeding(c.id, o.id);
-                sc += info.coi === 0 ? (strictBreed ? 1200 : 2500) : -info.coi * (strictBreed ? 120 : 200);
-                STATS.forEach(s => {
-                  sc += Math.max(Number((c.stats && c.stats[s.k]) || 0), Number((o.stats && o.stats[s.k]) || 0)) * (strictBreed ? 3 : 12);
-                });
-              }
-            });
-          });
+          if (len > 0 && roomHasPair === false) sc -= strictBreed ? 25000 : 1200;
+          if (len > 1) {
+            for (let i = 0; i < len; i++) {
+              if (!hasMate[i]) sc -= strictBreed ? 8000 : 400;
+            }
+          }
         });
         return sc;
       };
 
       const searchBest = strictBreed => {
         let bestBk = null, bestAttic = null, bestSc = -1e12;
-        for (let tr = 0; tr < 800; tr++) {
+        for (let tr = 0; tr < 250; tr++) {
           const bk = Array.from({ length: n }, () => new Array());
           const rem = new Array();
           const shuf = adults.slice().sort(() => Math.random() - 0.5);
@@ -1173,27 +1194,7 @@ const fBox = el('div', { cls: 'box', css: 'padding:8px;margin-bottom:8px' });
     const applyBtn = autoPlan ? el('button', { type: 'button', cls: 'btn-s sec', txt: 'Применить в комнаты и Чердак', onclick: () => {
       autoPlan.forEach((arr, i) => state.rooms[i].catIds = arr.map(c => c.id));
       state.attic.catIds = (autoAtticPlan || new Array()).map(c => c.id);
-      save(); const jumpBtn = el('button', {
-    type: 'button',
-    txt: '⬇',
-    title: 'Быстрый переход вверх / вниз страницы',
-    css: 'position:fixed;left:86px;bottom:14px;width:40px;height:40px;border-radius:50%;background:var(--acc);color:#101822;border:2px solid #12171f;font-size:20px;font-weight:900;cursor:pointer;z-index:90;box-shadow:0 4px 12px rgba(0,0,0,0.6);display:flex;align-items:center;justify-content:center;transition:transform 0.15s'
-  });
-  function updateJumpBtn() {
-    const maxScroll = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
-    const ratio = window.scrollY / maxScroll;
-    jumpBtn.textContent = ratio <= 0.5 ? '⬇' : '⬆';
-  }
-  jumpBtn.onclick = () => {
-    const maxScroll = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
-    const toBottom = (window.scrollY / maxScroll) <= 0.5;
-    window.scrollTo({ top: toBottom ? document.documentElement.scrollHeight : 0, behavior: 'smooth' });
-  };
-  window.addEventListener('scroll', updateJumpBtn, { passive: true });
-  window.addEventListener('resize', updateJumpBtn, { passive: true });
-  document.body.appendChild(jumpBtn);
-  setTimeout(updateJumpBtn, 100);
-  render();
+      save(); render();
     } }) : null;
 
     body.innerHTML = '';
@@ -1347,6 +1348,7 @@ const jumpBtn = el('button', {
 </script>
 </body>
 </html>
+
 
 
 
