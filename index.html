@@ -425,7 +425,7 @@ return toRemove;
   setTimeout(updateJumpBtn, 150);
   render(); }
     });
-    list.appendChild(el('div', { cls: 'r-item' }, new Array(atticTab)));
+    list.appendChild(el('div', { cls: 'r-item' }, new Array(atticTab, el('button', { cls: 'r-del', css: 'visibility:hidden', txt: '×' }))));
     state.rooms.forEach((_, i) => {
       const tab = el('button', { cls: 'r-tab' + (i === state.activeRoom ? ' act' : ''), txt: String(i + 1), onclick: () => { state.activeRoom = i; save(); const jumpBtn = el('button', {
     type: 'button',
@@ -1083,7 +1083,7 @@ const fBox = el('div', { cls: 'box', css: 'padding:8px;margin-bottom:8px' });
     window.addEventListener('mouseup', () => { if (isPan) { isPan = false; wrap.style.cursor = 'grab'; } });
     sizer.appendChild(inner); wrap.appendChild(sizer); body.appendChild(wrap);
   }
-  let autoModeLabel = '';
+  let autoModeLabel = ''; let autoReserveComf = 0;
   let autoAtticPlan = null;
   function renderAutoTab(body) {
     const runBtn = el('button', { type: 'button', cls: 'btn-s', txt: 'Рассчитать расстановку', onclick: () => {
@@ -1091,7 +1091,7 @@ const fBox = el('div', { cls: 'box', css: 'padding:8px;margin-bottom:8px' });
       const alive = state.cats.filter(c => c.alive !== false && c.alive !== '0');
       const kittens = alive.filter(c => c.isKitten || (Array.isArray(c.traitIds) && c.traitIds.includes('d_eternal_youth')));
       const adults = alive.filter(c => !c.isKitten && !(Array.isArray(c.traitIds) && c.traitIds.includes('d_eternal_youth')));
-      const caps = state.rooms.map(r => Math.max(0, Number(r.comfort) || 0));
+      const caps = state.rooms.map(r => Math.max(0, (Number(r.comfort) || 0) - Math.max(0, Number(autoReserveComf) || 0)));
       const totalCap = caps.reduce((a, b) => a + b, 0);
 
       const pairCache = new Map();
@@ -1199,7 +1199,7 @@ const fBox = el('div', { cls: 'box', css: 'padding:8px;margin-bottom:8px' });
 
     body.innerHTML = '';
     body.appendChild(el('div', { cls: 'box' }, new Array(
-      el('div', { cls: 'sub', css: 'margin-bottom:8px', txt: 'Учитывает Комфорт каждой комнаты (не сажает больше лимита, чтобы комфорт не упал ниже 0). Все котята и свободные остатки отправляются на Чердак.' }),
+      el('div', { cls: 'sub', css: 'margin-bottom:8px', txt: 'Учитывает Комфорт каждой комнаты с учётом заданного запаса. Все котята и свободные остатки отправляются на Чердак.' }), el('div', { css: 'display:flex;align-items:center;gap:8px;margin-bottom:8px' }, new Array(el('label', { css: 'font-size:12px;color:var(--txt)', txt: 'Оставить реального комфорта в комнатах (по умолчанию 0):' }), el('input', { cls: 'inp', type: 'number', min: '0', max: '99', value: String(autoReserveComf), css: 'width:64px;text-align:center;font-weight:700', oninput: e => { autoReserveComf = Math.max(0, Number(e.target.value || 0)); } }))),
       el('div', { css: 'display:flex;gap:8px;align-items:center' }, new Array(runBtn, applyBtn)),
       autoModeLabel ? el('div', { css: 'margin-top:8px;font-size:11px;color:var(--acc)', txt: autoModeLabel }) : null
     )));
@@ -1348,6 +1348,8 @@ const jumpBtn = el('button', {
 </script>
 </body>
 </html>
+
+
 
 
 
