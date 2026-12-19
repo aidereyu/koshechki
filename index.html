@@ -1355,12 +1355,10 @@ const fBox = el('div', { cls: 'box', css: 'padding:8px;margin-bottom:8px' });
       });
       catScores.set(c.id, map);
     });
-    const uniqueAvailClasses = Array.from(new Set(collarPool));
-    const rankedCats = candidates.slice().sort((a, b) => {
-      const maxA = Math.max.apply(null, uniqueAvailClasses.map(cl => catScores.get(a.id)[cl]));
-      const maxB = Math.max.apply(null, uniqueAvailClasses.map(cl => catScores.get(b.id)[cl]));
-      return maxB - maxA;
-    }).slice(0, 18);
+    const topByClass = {};
+    CLASSES.forEach(cl => {
+      topByClass[cl] = candidates.slice().sort((a, b) => catScores.get(b.id)[cl] - catScores.get(a.id)[cl]).slice(0, 6);
+    });
     const uniqueCollarSets = new Array();
     const seenSets = new Set();
     function pickCollars(start, cur) {
@@ -1376,35 +1374,36 @@ const fBox = el('div', { cls: 'box', css: 'padding:8px;margin-bottom:8px' });
       }
     }
     pickCollars(0, new Array());
-    const perms = new Array(
-      new Array(0,1,2,3),new Array(0,1,3,2),new Array(0,2,1,3),new Array(0,2,3,1),new Array(0,3,1,2),new Array(0,3,2,1),
-      new Array(1,0,2,3),new Array(1,0,3,2),new Array(1,2,0,3),new Array(1,2,3,0),new Array(1,3,0,2),new Array(1,3,2,0),
-      new Array(2,0,1,3),new Array(2,0,3,1),new Array(2,1,0,3),new Array(2,1,3,0),new Array(2,3,0,1),new Array(2,3,1,0),
-      new Array(3,0,1,2),new Array(3,0,2,1),new Array(3,1,0,2),new Array(3,1,2,0),new Array(3,2,0,1),new Array(3,2,1,0)
-    );
     let bestTeam = null, bestScore = -1e12;
-    const n = rankedCats.length;
-    for (let i = 0; i < n - 3; i++) {
-      for (let j = i + 1; j < n - 2; j++) {
-        for (let k = j + 1; k < n - 1; k++) {
-          for (let l = k + 1; l < n; l++) {
-            const four = new Array(rankedCats.at(i), rankedCats.at(j), rankedCats.at(k), rankedCats.at(l));
-            for (let s = 0; s < uniqueCollarSets.length; s++) {
-              const cSet = uniqueCollarSets.at(s);
-              for (let p = 0; p < 24; p++) {
-                const pm = perms.at(p);
-                const team = new Array(
-                  { cat: four.at(0), cls: cSet.at(pm.at(0)), catScore: catScores.get(four.at(0).id)[cSet.at(pm.at(0))] },
-                  { cat: four.at(1), cls: cSet.at(pm.at(1)), catScore: catScores.get(four.at(1).id)[cSet.at(pm.at(1))] },
-                  { cat: four.at(2), cls: cSet.at(pm.at(2)), catScore: catScores.get(four.at(2).id)[cSet.at(pm.at(2))] },
-                  { cat: four.at(3), cls: cSet.at(pm.at(3)), catScore: catScores.get(four.at(3).id)[cSet.at(pm.at(3))] }
-                );
-                const sc = evalSquadCombo(team);
-                if (sc > bestScore) { bestScore = sc; bestTeam = team; }
-              }
+    for (let s = 0; s < uniqueCollarSets.length; s++) {
+      const cSet = uniqueCollarSets.at(s);
+      const c0 = topByClass[cSet.at(0)], c1 = topByClass[cSet.at(1)], c2 = topByClass[cSet.at(2)], c3 = topByClass[cSet.at(3)];
+      let bestSetSum = -1e12, bestFour = null;
+      for (let i = 0; i < c0.length; i++) {
+        const cat0 = c0.at(i), sc0 = catScores.get(cat0.id)[cSet.at(0)];
+        for (let j = 0; j < c1.length; j++) {
+          const cat1 = c1.at(j); if (cat1.id === cat0.id) continue;
+          const sc1 = sc0 + catScores.get(cat1.id)[cSet.at(1)];
+          for (let k = 0; k < c2.length; k++) {
+            const cat2 = c2.at(k); if (cat2.id === cat0.id || cat2.id === cat1.id) continue;
+            const sc2 = sc1 + catScores.get(cat2.id)[cSet.at(2)];
+            for (let l = 0; l < c3.length; l++) {
+              const cat3 = c3.at(l); if (cat3.id === cat0.id || cat3.id === cat1.id || cat3.id === cat2.id) continue;
+              const sum = sc2 + catScores.get(cat3.id)[cSet.at(3)];
+              if (sum > bestSetSum) { bestSetSum = sum; bestFour = new Array(cat0, cat1, cat2, cat3); }
             }
           }
         }
+      }
+      if (bestFour) {
+        const team = new Array(
+          { cat: bestFour.at(0), cls: cSet.at(0), catScore: catScores.get(bestFour.at(0).id)[cSet.at(0)] },
+          { cat: bestFour.at(1), cls: cSet.at(1), catScore: catScores.get(bestFour.at(1).id)[cSet.at(1)] },
+          { cat: bestFour.at(2), cls: cSet.at(2), catScore: catScores.get(bestFour.at(2).id)[cSet.at(2)] },
+          { cat: bestFour.at(3), cls: cSet.at(3), catScore: catScores.get(bestFour.at(3).id)[cSet.at(3)] }
+        );
+        const sc = evalSquadCombo(team);
+        if (sc > bestScore) { bestScore = sc; bestTeam = team; }
       }
     }
     squadResult = bestTeam;
@@ -1618,6 +1617,7 @@ const jumpBtn = el('button', {
 </script>
 </body>
 </html>
+
 
 
 
