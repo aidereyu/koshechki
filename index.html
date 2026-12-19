@@ -27,8 +27,8 @@
   .r-del:hover { background: rgba(184,59,59,0.25); color: #ff7b7b; }
   .btn-add-r { width: 44px; height: 32px; background: var(--card); border: 1px dashed var(--brd); border-radius: 7px; color: var(--acc); font-size: 18px; font-weight: 700; cursor: pointer; margin-right: 24px; }
   .workspace { flex: 1; display: flex; flex-wrap: wrap; gap: 16px; padding: 14px 16px; align-items: flex-start; }
-  .col-left { flex: 1 1 340px; max-width: 440px; }
-  .col-right { flex: 1 1 420px; max-width: 680px; background: var(--side); border: 1px solid var(--brd); border-radius: 8px; padding: 12px; }
+  .col-left { flex: 1 1 0; min-width: 340px; }
+  .col-right { flex: 1 1 0; min-width: 400px; background: var(--side); border: 1px solid var(--brd); border-radius: 8px; padding: 12px; }
   .hdr { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; gap: 8px; }
   .title { font-size: 18px; font-weight: 700; color: var(--acc); }
   .sub { font-size: 11px; color: var(--mut); }
@@ -773,7 +773,7 @@ editing ? el('button', { cls: 'btn-s sec', txt: 'Закрыть / Новый', o
 body.appendChild(el('div', { cls: 'box', css: (typeof editing !== 'undefined' && editing) ? 'border:1.5px solid #e5c07b;background:rgba(229,192,123,0.08);box-shadow:0 0 14px rgba(229,192,123,0.16)' : '' }, new Array(
 el('div', { cls: 'hdr', css: 'margin-bottom:6px' }, new Array(
 el('div', { css: 'font-weight:700;color:var(--acc)', css: 'font-weight:700;color:' + (editing ? '#e5c07b' : 'var(--acc)'), txt: editing ? '✏️ Редактирование: ' + catLabel(editing) : '✨ Новый кот (' + nextCodePreview + ')' }),
-editing ? el('div', { css: 'display:flex;align-items:center;gap:6px' }, new Array(el('span', { cls: 'c-code', txt: fmtCode(editing) }), (function(){ const ownCoi = (editing.momId && editing.dadId) ? calcInbreeding(editing.momId, editing.dadId).coi : 0; const col = ownCoi === 0 ? '#8ce89c' : ownCoi <= 6.25 ? '#e5c07b' : '#ff7b7b'; return el('span', { cls: 'tag', css: 'font-weight:700;color:' + col, txt: '🧬 Инбридинг: ' + ownCoi + '%' }); })(), el('button', { cls: 'btn-s', css: 'width:auto;padding:3px 8px;font-size:11px', txt: '+ Новый кот', onclick: () => { editCatId = null; renderRight(); } }))) : null
+editing ? el('div', { css: 'display:flex;align-items:center;gap:6px' }, new Array(el('span', { cls: 'c-code', txt: fmtCode(editing) }), (function(){ const ownCoi = (editing.momId && editing.dadId) ? calcInbreeding(editing.momId, editing.dadId).coi : 0; const col = ownCoi === 0 ? '#8ce89c' : ownCoi <= 6.25 ? '#e5c07b' : '#ff7b7b'; return el('span', { cls: 'tag', css: 'font-weight:700;color:' + col, txt: '🧬 Инбридинг: ' + ownCoi + '%' }); })(), el('button', { type: 'button', cls: 'btn-s sec', css: 'width:26px;padding:3px 0;font-size:11px', txt: '◀', title: 'Предыдущий кот', onclick: () => { const sc = state.cats.slice().sort((a, b) => (Number(a.codeNum) || 0) - (Number(b.codeNum) || 0)); const idx = sc.findIndex(x => x.id === editing.id); editCatId = sc[(idx - 1 + sc.length) % sc.length].id; renderRight(); } }), el('button', { type: 'button', cls: 'btn-s sec', css: 'width:26px;padding:3px 0;font-size:11px', txt: '▶', title: 'Следующий кот', onclick: () => { const sc = state.cats.slice().sort((a, b) => (Number(a.codeNum) || 0) - (Number(b.codeNum) || 0)); const idx = sc.findIndex(x => x.id === editing.id); editCatId = sc[(idx + 1) % sc.length].id; renderRight(); } }), el('button', { cls: 'btn-s', css: 'width:auto;padding:3px 8px;font-size:11px', txt: '+ Новый кот', onclick: () => { editCatId = null; renderRight(); } }))) : null
 )),
 el('div', { cls: 'grid2' }, new Array(
 el('div', null, new Array(el('label', { cls: 'lbl', txt: 'Имя кота' }), fName)),
@@ -1087,6 +1087,9 @@ render();
 </script>
 </body>
 </html>
+
+
+
 
 
 
