@@ -517,14 +517,14 @@ return toRemove;
     const baseComf = Number(room.comfort) || 0;
     const youthBonus = roomCats.filter(c => c.alive && Array.isArray(c.traitIds) && c.traitIds.includes('d_eternal_youth')).length;
     const aliveResidents = roomCats.filter(c => c.alive).length;
-    const realComf = baseComf - aliveResidents + youthBonus;
+    const realComf = baseComf - Math.max(0, aliveResidents - 4) + youthBonus;
     const realCol = realComf < 0 ? '#ff7b7b' : realComf === 0 ? '#e5c07b' : '#8ce89c';
     const realValSpan = el('strong', { css: 'font-size:15px;color:' + realCol, txt: String(realComf) + (realComf < 0 ? ' (не размножаются / драки!)' : '') });
     const comfInp = el('input', {
       cls: 'inp', type: 'number', value: String(baseComf), css: 'width:68px;text-align:center;font-weight:700',
       oninput: e => {
         room.comfort = Number(e.target.value || 0);
-        const rc = room.comfort - aliveResidents + youthBonus;
+        const rc = room.comfort - Math.max(0, aliveResidents - 4) + youthBonus;
         realValSpan.style.color = rc < 0 ? '#ff7b7b' : rc === 0 ? '#e5c07b' : '#8ce89c';
         realValSpan.textContent = String(rc) + (rc < 0 ? ' (не размножаются / драки!)' : '');
         save();
@@ -1145,7 +1145,7 @@ const fBox = el('div', { cls: 'box', css: 'padding:8px;margin-bottom:8px' });
       const alive = state.cats.filter(c => c.alive !== false && c.alive !== '0');
       const kittens = alive.filter(c => c.isKitten || (Array.isArray(c.traitIds) && c.traitIds.includes('d_eternal_youth')));
       const adults = alive.filter(c => !c.isKitten && !(Array.isArray(c.traitIds) && c.traitIds.includes('d_eternal_youth')));
-      const caps = state.rooms.map(r => Math.max(0, (Number(r.comfort) || 0) - Math.max(0, Number(autoReserveComf) || 0)));
+      const caps = state.rooms.map(r => { const availComf = (Number(r.comfort) || 0) - Math.max(0, Number(autoReserveComf) || 0); return availComf < 0 ? 0 : 4 + availComf; });
       const totalCap = caps.reduce((a, b) => a + b, 0);
 
       const pairCache = new Map();
@@ -1260,7 +1260,7 @@ const fBox = el('div', { cls: 'box', css: 'padding:8px;margin-bottom:8px' });
     if (autoPlan) {
       autoPlan.forEach((arr, i) => {
         const baseC = Number(state.rooms[i].comfort) || 0;
-        const realC = baseC - arr.length;
+        const realC = baseC - Math.max(0, arr.length - 4);
         body.appendChild(el('div', { cls: 'pair-card' }, new Array(
           el('div', { css: 'font-weight:700;color:var(--acc);margin-bottom:4px', txt: 'Комната ' + (i + 1) + ' (' + arr.length + ' / ' + baseC + ' мест, реальный комфорт: ' + realC + ')' }),
           el('div', { txt: arr.map(c => catLabel(c)).join(', ') || 'Пусто' })
@@ -1967,6 +1967,7 @@ const jumpBtn = el('button', {
 </script>
 </body>
 </html>
+
 
 
 
