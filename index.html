@@ -959,12 +959,12 @@ const fBox = el('div', { cls: 'box', css: 'padding:8px;margin-bottom:8px' });
             if (c.traitIds && c.traitIds.includes('d_eternal_youth') && rm.length > 1) sc += 250;
             rm.forEach(o => {
               if (c.id >= o.id) return;
-              if (c.enemyId === o.id || o.enemyId === c.id) sc -= strictBreed ? 4500 : 9000;
+              if (c.enemyId === o.id || o.enemyId === c.id) sc -= strictBreed ? 20000 : 50000;
               if ((c.temp === 'agg' || o.temp === 'agg') && canBreed(c, o) === false) sc -= 180;
-              if (c.loveId === o.id || o.loveId === c.id) sc += strictBreed ? 350 : 900;
+              if (c.loveId === o.id || o.loveId === c.id) sc += strictBreed ? 150 : 250;
               if (canBreed(c, o)) {
                 const info = calcInbreeding(c.id, o.id);
-                sc += info.coi === 0 ? (strictBreed ? 400 : 850) : -info.coi * (strictBreed ? 25 : 55);
+                sc += info.coi === 0 ? (strictBreed ? 1200 : 2500) : -info.coi * (strictBreed ? 120 : 200);
                 STATS.forEach(s => {
                   sc += Math.max(Number((c.stats && c.stats[s.k]) || 0), Number((o.stats && o.stats[s.k]) || 0)) * (strictBreed ? 3 : 12);
                 });
@@ -1087,6 +1087,7 @@ render();
 </script>
 </body>
 </html>
+
 
 
 
