@@ -399,23 +399,30 @@ return toRemove;
       onclick: () => { state.activeRoom = -1; save(); const jumpBtn = el('button', {
     type: 'button',
     txt: '⬇',
-    title: 'Быстрый переход вверх / вниз страницы',
-    css: 'position:fixed;left:86px;bottom:14px;width:40px;height:40px;border-radius:50%;background:var(--acc);color:#101822;border:2px solid #12171f;font-size:20px;font-weight:900;cursor:pointer;z-index:90;box-shadow:0 4px 12px rgba(0,0,0,0.6);display:flex;align-items:center;justify-content:center;transition:transform 0.15s'
+    title: 'В самый низ / в самый верх списка',
+    css: 'position:fixed;left:86px;bottom:14px;width:40px;height:40px;border-radius:50%;background:var(--acc);color:#101822;border:2px solid #12171f;font-size:20px;font-weight:900;cursor:pointer;z-index:999;box-shadow:0 4px 12px rgba(0,0,0,0.6);display:flex;align-items:center;justify-content:center'
   });
+  function getScroller() {
+    const r = document.querySelector('.col-right');
+    if (r && r.scrollHeight > r.clientHeight + 10) return r;
+    return document.scrollingElement || document.documentElement;
+  }
   function updateJumpBtn() {
-    const maxScroll = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
-    const ratio = window.scrollY / maxScroll;
+    const sc = getScroller();
+    const maxS = Math.max(1, sc.scrollHeight - sc.clientHeight);
+    const ratio = sc.scrollTop / maxS;
     jumpBtn.textContent = ratio <= 0.5 ? '⬇' : '⬆';
   }
   jumpBtn.onclick = () => {
-    const maxScroll = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
-    const toBottom = (window.scrollY / maxScroll) <= 0.5;
-    window.scrollTo({ top: toBottom ? document.documentElement.scrollHeight : 0, behavior: 'smooth' });
+    const sc = getScroller();
+    const maxS = Math.max(1, sc.scrollHeight - sc.clientHeight);
+    const toBottom = (sc.scrollTop / maxS) <= 0.5;
+    sc.scrollTo({ top: toBottom ? sc.scrollHeight : 0, behavior: 'smooth' });
   };
-  window.addEventListener('scroll', updateJumpBtn, { passive: true });
+  document.addEventListener('scroll', updateJumpBtn, true);
   window.addEventListener('resize', updateJumpBtn, { passive: true });
   document.body.appendChild(jumpBtn);
-  setTimeout(updateJumpBtn, 100);
+  setTimeout(updateJumpBtn, 150);
   render(); }
     });
     list.appendChild(el('div', { cls: 'r-item' }, new Array(atticTab)));
@@ -615,7 +622,7 @@ return toRemove;
       listEl.appendChild(el('div', { cls: 'c-row' + (!c.alive ? ' dead' : '') }, new Array(
         el('span', { cls: 'c-num', txt: (idx + 1) + '.' }),
         el('span', { cls: 'c-code', txt: fmtCode(c) }),
-        el('span', { cls: 'c-name', css: 'color:' + gCol, txt: gIcon + ' ' + c.name, onclick: () => { editCatId = c.id; rTab = 'cats'; renderRight(); window.scrollTo({ top: 0, behavior: 'smooth' }); } }),
+        el('span', { cls: 'c-name', css: 'color:' + gCol, txt: gIcon + ' ' + c.name, onclick: () => { editCatId = c.id; rTab = 'cats'; renderRight(); const cr = document.querySelector('.col-right'); if (cr) cr.scrollTo({ top: 0, behavior: 'smooth' }); window.scrollTo({ top: 0, behavior: 'smooth' }); } }),
         (c.traitIds && c.traitIds.some(id => id.includes('fetin'))) ? el('span', { cls: 'tag', css: 'background:rgba(255,180,0,0.22);color:#ffd166;border:1px solid #ffd166', txt: '🌋 Фетин' }) : null,
         c.isKitten ? el('span', { cls: 'tag', css: 'background:rgba(86,182,194,0.2);color:#56b6c2;border:1px solid #56b6c2', txt: '🍼 Котёнок' }) : null,
         !c.alive ? el('span', { cls: 'tag dead-t', txt: '💀 Мёртв' }) : null,
@@ -979,7 +986,7 @@ const fBox = el('div', { cls: 'box', css: 'padding:8px;margin-bottom:8px' });
   window.addEventListener('resize', updateJumpBtn, { passive: true });
   document.body.appendChild(jumpBtn);
   setTimeout(updateJumpBtn, 100);
-  render(); } } }); const isFetin = Array.isArray(c.traitIds) && c.traitIds.some(id => String(id).includes("fetin")); const topLine = el("div", { css: "display:flex;align-items:center;gap:6px;width:100%" }, new Array(el("span", { cls: "c-code", txt: fmtCode(c) }), el("span", { cls: "c-name", css: "color:" + gCol + ";white-space:nowrap;overflow:hidden;text-overflow:ellipsis", txt: gIco + " " + c.name, onclick: () => { editCatId = c.id; renderRight(); window.scrollTo({ top: 0, behavior: 'smooth' }); } }), isFetin ? el("span", { cls: "tag", css: "background:rgba(255,180,0,0.22);color:#ffd166;border:1px solid #ffd166", txt: "🌋 Фетин" }) : null, (function(){ const coi = (c.momId && c.dadId) ? calcInbreeding(c.momId, c.dadId).coi : 0; return el("span", { cls: "tag", css: "color:" + (coi === 0 ? "var(--mut)" : coi <= 6.25 ? "#e5c07b" : "#ff7b7b") + ";font-weight:700", txt: "🧬 " + coi + "%" }); })(), c.isKitten ? el('span', { cls: 'tag', css: 'background:rgba(86,182,194,0.2);color:#56b6c2;border:1px solid #56b6c2', txt: '🍼 Котёнок' }) : null, isDead ? el("span", { cls: "tag dead-t", txt: "💀" }) : null, stBadge, treeMini, del)); const tagsLine = tags.length ? el("div", { css: "display:flex;flex-wrap:wrap;gap:4px;width:100%;padding-left:46px" }, tags) : null; listEl.appendChild(el("div", { cls: "c-row" + (isDead ? " dead" : ""), css: "flex-direction:column;align-items:stretch;gap:5px" }, new Array(topLine, tagsLine))); }); } drawRegList(); } let treeZoom = 1;
+  render(); } } }); const isFetin = Array.isArray(c.traitIds) && c.traitIds.some(id => String(id).includes("fetin")); const topLine = el("div", { css: "display:flex;align-items:center;gap:6px;width:100%" }, new Array(el("span", { cls: "c-code", txt: fmtCode(c) }), el("span", { cls: "c-name", css: "color:" + gCol + ";white-space:nowrap;overflow:hidden;text-overflow:ellipsis", txt: gIco + " " + c.name, onclick: () => { editCatId = c.id; renderRight(); const cr = document.querySelector('.col-right'); if (cr) cr.scrollTo({ top: 0, behavior: 'smooth' }); window.scrollTo({ top: 0, behavior: 'smooth' }); } }), isFetin ? el("span", { cls: "tag", css: "background:rgba(255,180,0,0.22);color:#ffd166;border:1px solid #ffd166", txt: "🌋 Фетин" }) : null, (function(){ const coi = (c.momId && c.dadId) ? calcInbreeding(c.momId, c.dadId).coi : 0; return el("span", { cls: "tag", css: "color:" + (coi === 0 ? "var(--mut)" : coi <= 6.25 ? "#e5c07b" : "#ff7b7b") + ";font-weight:700", txt: "🧬 " + coi + "%" }); })(), c.isKitten ? el('span', { cls: 'tag', css: 'background:rgba(86,182,194,0.2);color:#56b6c2;border:1px solid #56b6c2', txt: '🍼 Котёнок' }) : null, isDead ? el("span", { cls: "tag dead-t", txt: "💀" }) : null, stBadge, treeMini, del)); const tagsLine = tags.length ? el("div", { css: "display:flex;flex-wrap:wrap;gap:4px;width:100%;padding-left:46px" }, tags) : null; listEl.appendChild(el("div", { cls: "c-row" + (isDead ? " dead" : ""), css: "flex-direction:column;align-items:stretch;gap:5px" }, new Array(topLine, tagsLine))); }); } drawRegList(); } let treeZoom = 1;
   function renderTreeTab(body) {
     body.innerHTML = '';
     if (!state.cats.length) { body.appendChild(el('div', { cls: 'sub', txt: 'В реестре пока нет котов.' })); return; }
@@ -1340,6 +1347,7 @@ const jumpBtn = el('button', {
 </script>
 </body>
 </html>
+
 
 
 
