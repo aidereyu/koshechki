@@ -1371,193 +1371,229 @@ const fBox = el('div', { cls: 'box', css: 'padding:8px;margin-bottom:8px' });
 flex:  new Array('Вор', 'Монах', 'Воин', 'Шут', 'Без ошейника')
 };
 function isCatExpeditionReady(c) {
-if (!c || c.alive === false || c.alive === '0') return false;
-if (c.isKitten || (Array.isArray(c.traitIds) && c.traitIds.includes('d_eternal_youth'))) return false;
-if (c.vet || c.superVet || (c.cls && c.cls !== 'Без ошейника')) return false;
-return true;
-}
-function isCatDefenseReady(c) {
-if (!c || c.alive === false || c.alive === '0') return false;
-return Boolean(c.vet) && !c.superVet;
-}
-function needsMarkForBoss(cl, bossKey, markType) {
-const m = state.marks && state.marks[cl] && state.marks[cl][bossKey];
-if (!m) return true;
-if (markType === 'solo') return !(m.done && m.squad === 2);
-if (markType === 'mono') return !(m.done && m.squad >= 1);
-if (markType === 'hard') return !(m.done && m.diff >= 1);
-if (markType === 'insane') return !(m.done && m.diff >= 2);
-if (markType === 'impossible') return !(m.done && m.diff >= 3);
-return !m.done;
-}
-function evalSquadCombo(team, routeBossKeys) {
-let total = team.reduce((acc, m) => acc + m.catScore, 0);
-const clsList = team.map(m => m.cls);
-const hasFront = clsList.some(c => ROLE_GROUPS.front.includes(c));
-const hasHeal  = clsList.some(c => ROLE_GROUPS.heal.includes(c));
-const hasRange = clsList.some(c => ROLE_GROUPS.range.includes(c));
-const hasFlex  = clsList.some(c => ROLE_GROUPS.flex.includes(c));
-if (hasFront) total += 20;
-if (hasHeal)  total += 26;
-if (hasRange) total += 16;
-if (hasFlex)  total += 10;
-if (!hasHeal) total -= 34;
-if (!hasFront) total -= 24;
-const has = c => clsList.includes(c);
-if ((has('Танк') || has('Экстрасенс')) && has('Охотник')) total += 10;
-if ((has('Охотник') || has('Монах')) && (has('Воин') || has('Вор'))) total += 9;
-if (has('Танк') && has('Вор')) total += 8;
-if (has('Мясник') && has('Некромант')) total += 10;
-if (has('Маг') && has('Инженер')) total += 8;
-if (has('Друид') && (has('Охотник') || has('Некромант'))) total += 8;
-if (has('Клирик') && has('Некромант')) total -= 14;
-const prefs = (state.goal && state.goal.preferredClasses) || new Array();
-if (prefs.length) {
-const uniquePrefsHit = new Set(clsList.filter(c => prefs.includes(c)));
-total += uniquePrefsHit.size * 32;
-}
-if (routeBossKeys && routeBossKeys.length) {
-const mType = (state.goal && state.goal.markType) || 'any';
-const countedClasses = new Set();
-clsList.forEach(cl => {
-if (countedClasses.has(cl)) return;
-countedClasses.add(cl);
-let missingOnRoute = 0;
-routeBossKeys.forEach(bk => {
-if (needsMarkForBoss(cl, bk, mType)) missingOnRoute++;
-});
-if (missingOnRoute > 0) {
-total += 28 + missingOnRoute * 18;
-}
-});
-}
-return total;
-}
-function runSquadBuilder() {
-ensureSquadState();
-const mode = state.goal.mode || 'vets';
-if (mode === 'defense') {
-const vets = state.cats.filter(isCatDefenseReady);
-if (vets.length < 4) {
-squadResult = null;
-squadNote = 'Недостаточно обычных Ветеранов для защиты дома! Нужно минимум 4 живых Ветерана (сейчас: ' + vets.length + ').';
-return;
-}
-const scored = vets.map(c => {
-const cl = (c.cls && CLASS_META[c.cls]) ? c.cls : 'Без ошейника';
-const base = {
-str: Number((c.stats && c.stats.str) || 0), rng: Number((c.stats && c.stats.rng) || 0),
-hp:  Number((c.stats && c.stats.hp)  || 0), int: Number((c.stats && c.stats.int) || 0),
-spd: Number((c.stats && c.stats.spd) || 0), cha: Number((c.stats && c.stats.cha) || 0),
-lck: Number((c.stats && c.stats.lck) || 0)
-};
-const meta = CLASS_META[cl];
-const eff = Object.assign({}, base);
-Object.keys(meta.mod).forEach(k => { eff[k] = Math.max(0, eff[k] + meta.mod[k]); });
-return { cat: c, cls: cl, catScore: meta.score(eff) };
-}).sort((a, b) => b.catScore - a.catScore).slice(0, 16);
-let bestTeam = null, bestScore = -1e12;
-const n = scored.length;
-for (let i = 0; i < n - 3; i++) {
-for (let j = i + 1; j < n - 2; j++) {
-for (let k = j + 1; k < n - 1; k++) {
-for (let l = k + 1; l < n; l++) {
-const team = new Array(scored.at(i), scored.at(j), scored.at(k), scored.at(l));
-const sc = evalSquadCombo(team, null);
-if (sc > bestScore) { bestScore = sc; bestTeam = team; }
-}
-}
-}
-}
-squadResult = bestTeam;
-squadNote = bestTeam ? 'Отряд обороны дома собран из ' + vets.length + ' Ветеранов (рейтинг: ' + Math.round(bestScore) + ').' : 'Не удалось собрать отряд обороны.';
-return;
-}
-const candidates = state.cats.filter(isCatExpeditionReady);
-if (candidates.length < 4) {
-squadResult = null;
-squadNote = 'Недостаточно подходящих котов! Нужно минимум 4 живых взрослых кота без статуса «Ветеран» (сейчас: ' + candidates.length + ').';
-return;
-}
-const collarPool = new Array('Без ошейника', 'Без ошейника', 'Без ошейника', 'Без ошейника');
-CLASSES.forEach(cl => {
-if (cl === 'Без ошейника') return;
-const pair = state.collars[cl] || new Array(0, 0);
-const totalCnt = Math.min(4, Math.max(0, Number(pair.at(0)) || 0) + Math.max(0, Number(pair.at(1)) || 0));
-for (let i = 0; i < totalCnt; i++) collarPool.push(cl);
-});
-const catScores = new Map();
-candidates.forEach(c => {
-const base = {
-str: Number((c.stats && c.stats.str) || 0), rng: Number((c.stats && c.stats.rng) || 0),
-hp:  Number((c.stats && c.stats.hp)  || 0), int: Number((c.stats && c.stats.int) || 0),
-spd: Number((c.stats && c.stats.spd) || 0), cha: Number((c.stats && c.stats.cha) || 0),
-lck: Number((c.stats && c.stats.lck) || 0)
-};
-const map = {};
-CLASSES.forEach(cl => {
-const meta = CLASS_META[cl];
-const eff = Object.assign({}, base);
-Object.keys(meta.mod).forEach(k => { eff[k] = Math.max(0, eff[k] + meta.mod[k]); });
-map[cl] = meta.score(eff);
-});
-catScores.set(c.id, map);
-});
-const topByClass = {};
-CLASSES.forEach(cl => {
-topByClass[cl] = candidates.slice().sort((a, b) => catScores.get(b.id)[cl] - catScores.get(a.id)[cl]).slice(0, 6);
-});
-const uniqueCollarSets = new Array();
-const seenSets = new Set();
-function pickCollars(start, cur) {
-if (cur.length === 4) {
-const key = cur.slice().sort().join('|');
-if (!seenSets.has(key)) { seenSets.add(key); uniqueCollarSets.push(cur.slice()); }
-return;
-}
-for (let i = start; i < collarPool.length; i++) {
-cur.push(collarPool.at(i));
-pickCollars(i + 1, cur);
-cur.pop();
-}
-}
-pickCollars(0, new Array());
-let routes = new Array(null);
-if (mode === 'marks') {
-const selKeys = state.goal.targetBosses.slice();
-if (!selKeys.length) {
-squadResult = null;
-squadNote = 'Отметь в мини-сетке хотя бы одну целевую метку (босса), за которой идём!';
-return;
-}
-const byAct = new Map();
-selKeys.forEach(bk => {
-const bInfo = BOSS_MARKS.find(x => x.k === bk);
-const actId = bInfo ? bInfo.act : 1;
-if (!byAct.has(actId)) byAct.set(actId, new Array());
-byAct.get(actId).push(bk);
-});
-routes = Array.from(byAct.values());
-}
-let bestTeam = null, bestScore = -1e12, bestRoute = null;
-for (let r = 0; r < routes.length; r++) {
-const routeKeys = routes.at(r);
-for (let s = 0; s < uniqueCollarSets.length; s++) {
-const cSet = uniqueCollarSets.at(s);
-const c0 = topByClass[cSet.at(0)], c1 = topByClass[cSet.at(1)], c2 = topByClass[cSet.at(2)], c3 = topByClass[cSet.at(3)];
-let bestSetSum = -1e12, bestFour = null;
-for (let i = 0; i < c0.length; i++) {
-const cat0 = c0.at(i), sc0 = catScores.get(cat0.id)[cSet.at(0)];
-for (let j = 0; j < c1.length; j++) {
-const cat1 = c1.at(j); if (cat1.id === cat0.id) continue;
-const sc1 = sc0 + catScores.get(cat1.id)[cSet.at(1)];
-for (let k = 0; k < c2.length; k++) {
-const cat2 = c2.at(k); if (cat2.id === cat0.id || cat2.id === cat1.id) continue;
-const sc2 = sc1 + catScores.get(cat2.id)[cSet.at(2)];
+    if (!c || c.alive === false || c.alive === '0') return false;
+    if (c.isKitten || (Array.isArray(c.traitIds) && c.traitIds.includes('d_eternal_youth'))) return false;
+    if (c.vet || c.superVet || (c.cls && c.cls !== 'Без ошейника')) return false;
+    return true;
+  }
+
+  function isCatDefenseReady(c) {
+    if (!c || c.alive === false || c.alive === '0') return false;
+    if (c.isKitten || (Array.isArray(c.traitIds) && c.traitIds.includes('d_eternal_youth'))) return false;
+    return Boolean(c.vet) && !c.superVet;
+  }
+
+  function needsMarkForBoss(cl, bossKey, markType) {
+    const m = state.marks && state.marks[cl] && state.marks[cl][bossKey];
+    if (!m) return true;
+    if (markType === 'solo') return !(m.done && m.squad === 2);
+    if (markType === 'mono') return !(m.done && m.squad >= 1);
+    if (markType === 'hard') return !(m.done && m.diff >= 1);
+    if (markType === 'insane') return !(m.done && m.diff >= 2);
+    if (markType === 'impossible') return !(m.done && m.diff >= 3);
+    return !m.done;
+  }
+
+  function evalSquadCombo(team, routeBossKeys) {
+    let total = team.reduce((acc, m) => acc + m.catScore, 0);
+    const clsList = team.map(m => m.cls);
+    const hasFront = clsList.some(c => ROLE_GROUPS.front.includes(c));
+    const hasHeal  = clsList.some(c => ROLE_GROUPS.heal.includes(c));
+    const hasRange = clsList.some(c => ROLE_GROUPS.range.includes(c));
+    const hasFlex  = clsList.some(c => ROLE_GROUPS.flex.includes(c));
+    if (hasFront) total += 20;
+    if (hasHeal)  total += 26;
+    if (hasRange) total += 16;
+    if (hasFlex)  total += 10;
+    if (!hasHeal) total -= 34;
+    if (!hasFront) total -= 24;
+
+    const has = c => clsList.includes(c);
+    if ((has('Танк') || has('Экстрасенс')) && has('Охотник')) total += 10;
+    if ((has('Охотник') || has('Монах')) && (has('Воин') || has('Вор'))) total += 9;
+    if (has('Танк') && has('Вор')) total += 8;
+    if (has('Мясник') && has('Некромант')) total += 10;
+    if (has('Маг') && has('Инженер')) total += 8;
+    if (has('Друид') && (has('Охотник') || has('Некромант'))) total += 8;
+    if (has('Клирик') && has('Некромант')) total -= 14;
+
+    const prefs = (state.goal && state.goal.preferredClasses) || new Array();
+    if (prefs.length) {
+      const uniquePrefsHit = new Set(clsList.filter(c => prefs.includes(c)));
+      total += uniquePrefsHit.size * 32;
+    }
+
+    if (routeBossKeys && routeBossKeys.length) {
+      const mType = (state.goal && state.goal.markType) || 'any';
+      const countedClasses = new Set();
+      clsList.forEach(cl => {
+        if (countedClasses.has(cl)) return;
+        countedClasses.add(cl);
+        let missingOnRoute = 0;
+        routeBossKeys.forEach(bk => {
+          if (needsMarkForBoss(cl, bk, mType)) missingOnRoute++;
+        });
+        if (missingOnRoute > 0) {
+          total += 28 + missingOnRoute * 18;
+        }
+      });
+    }
+    return total;
+  }
+
+  function runSquadBuilder() {
+    ensureSquadState();
+    const mode = state.goal.mode || 'vets';
+
+    if (mode === 'defense') {
+      const vets = state.cats.filter(isCatDefenseReady);
+      if (vets.length < 4) {
+        squadResult = null;
+        squadNote = 'Недостаточно обычных Ветеранов для защиты дома! Нужно минимум 4 живых Ветерана без котят (сейчас: ' + vets.length + ').';
+        return;
+      }
+      const scored = vets.map(c => {
+        const cl = (c.cls && CLASS_META[c.cls]) ? c.cls : 'Без ошейника';
+        const base = {
+          str: Number((c.stats && c.stats.str) || 0), rng: Number((c.stats && c.stats.rng) || 0),
+          hp:  Number((c.stats && c.stats.hp)  || 0), int: Number((c.stats && c.stats.int) || 0),
+          spd: Number((c.stats && c.stats.spd) || 0), cha: Number((c.stats && c.stats.cha) || 0),
+          lck: Number((c.stats && c.stats.lck) || 0)
+        };
+        const meta = CLASS_META[cl];
+        const eff = Object.assign({}, base);
+        Object.keys(meta.mod).forEach(k => { eff[k] = Math.max(0, eff[k] + meta.mod[k]); });
+        const skBonus = c.hasSkill ? (Number(c.skillTier) === 1 ? 6.5 : Number(c.skillTier) === 2 ? 4.0 : 1.8) : 0;
+        return { cat: c, cls: cl, catScore: meta.score(eff) + skBonus };
+      }).sort((a, b) => b.catScore - a.catScore).slice(0, 12);
+
+      let bestTeam = null, bestScore = -1e12;
+      const n = scored.length;
+      for (let i = 0; i < n - 3; i++) {
+        for (let j = i + 1; j < n - 2; j++) {
+          for (let k = j + 1; k < n - 1; k++) {
+            for (let l = k + 1; l < n; l++) {
+              const team = new Array(scored.at(i), scored.at(j), scored.at(k), scored.at(l));
+              const sc = evalSquadCombo(team, null);
+              if (sc > bestScore) { bestScore = sc; bestTeam = team; }
+            }
+          }
+        }
+      }
+      squadResult = bestTeam;
+      squadNote = bestTeam ? 'Отряд обороны дома собран из ' + vets.length + ' Ветеранов (рейтинг: ' + Math.round(bestScore) + ').' : 'Не удалось собрать отряд обороны.';
+      return;
+    }
+
+    const rawCandidates = state.cats.filter(isCatExpeditionReady);
+    const alivePool = state.cats.filter(c => c && c.alive !== false && c.alive !== '0' && !c.isKitten);
+    const stat7Counts = {};
+    STATS.forEach(s => {
+      stat7Counts[s.k] = alivePool.filter(c => Number((c.stats && c.stats[s.k]) || 0) >= 7).length;
+    });
+    const rareStatKeys = new Set(STATS.filter(s => stat7Counts[s.k] > 0 && stat7Counts[s.k] <= 4).map(s => s.k));
+
+    const protectedIds = new Set();
+    const nonRare = new Array();
+    rawCandidates.forEach(c => {
+      const myRare = STATS.filter(s => Number((c.stats && c.stats[s.k]) || 0) >= 7 && rareStatKeys.has(s.k));
+      if (myRare.length > 0) protectedIds.add(c.id);
+      else nonRare.push(c);
+    });
+
+    if (nonRare.length > 0) {
+      const sevensInfo = nonRare.map(c => {
+        const keys7 = STATS.filter(s => Number((c.stats && c.stats[s.k]) || 0) >= 7).map(s => s.k);
+        const freqSum = keys7.reduce((acc, k) => acc + (stat7Counts[k] || 0), 0);
+        return { cat: c, cnt: keys7.length, freqSum: freqSum };
+      });
+      const max7 = Math.max.apply(null, sevensInfo.map(x => x.cnt));
+      if (max7 > 0) {
+        const recordHolders = sevensInfo.filter(x => x.cnt === max7).sort((a, b) => b.freqSum - a.freqSum);
+        const keepStartIdx = recordHolders.length > 1 ? 1 : 0;
+        for (let idx = keepStartIdx; idx < recordHolders.length; idx++) protectedIds.add(recordHolders.at(idx).cat.id);
+      }
+    }
+
+    const candidates = rawCandidates.filter(c => !protectedIds.has(c.id));
+    if (candidates.length < 4) {
+      squadResult = null;
+      squadNote = 'Недостаточно котов для похода после защиты редких/рекордных 7 (доступно: ' + candidates.length + ', оставлено в разведение: ' + protectedIds.size + ').';
+      return;
+    }
+
+    const collarCounts = { 'Без ошейника': 4 };
+    CLASSES.forEach(cl => {
+      if (cl === 'Без ошейника') return;
+      const pair = state.collars[cl] || new Array(0, 0);
+      collarCounts[cl] = Math.min(4, Math.max(0, Number(pair.at(0)) || 0) + Math.max(0, Number(pair.at(1)) || 0));
+    });
+
+    const catScores = new Map();
+    candidates.forEach(c => {
+      const base = {
+        str: Number((c.stats && c.stats.str) || 0), rng: Number((c.stats && c.stats.rng) || 0),
+        hp:  Number((c.stats && c.stats.hp)  || 0), int: Number((c.stats && c.stats.int) || 0),
+        spd: Number((c.stats && c.stats.spd) || 0), cha: Number((c.stats && c.stats.cha) || 0),
+        lck: Number((c.stats && c.stats.lck) || 0)
+      };
+      const skBonus = c.hasSkill ? (Number(c.skillTier) === 1 ? 6.5 : Number(c.skillTier) === 2 ? 4.0 : 1.8) : 0;
+      const map = {};
+      CLASSES.forEach(cl => {
+        const meta = CLASS_META[cl];
+        const eff = Object.assign({}, base);
+        Object.keys(meta.mod).forEach(k => { eff[k] = Math.max(0, eff[k] + meta.mod[k]); });
+        map[cl] = meta.score(eff) + skBonus;
+      });
+      catScores.set(c.id, map);
+    });
+
+    const topByClass = {};
+    CLASSES.forEach(cl => {
+      topByClass[cl] = candidates.slice().sort((a, b) => catScores.get(b.id)[cl] - catScores.get(a.id)[cl]).slice(0, 4);
+    });
+
+    let routes = new Array(null);
+    if (mode === 'marks') {
+      const selKeys = state.goal.targetBosses.slice();
+      if (!selKeys.length) {
+        squadResult = null;
+        squadNote = 'Отметь в мини-сетке хотя бы одну целевую метку (босса), за которой идём!';
+        return;
+      }
+      const byAct = new Map();
+      selKeys.forEach(bk => {
+        const bInfo = BOSS_MARKS.find(x => x.k === bk);
+        const actId = bInfo ? bInfo.act : 1;
+        if (!byAct.has(actId)) byAct.set(actId, new Array());
+        byAct.get(actId).push(bk);
+      });
+      routes = Array.from(byAct.values());
+    }
+
+    const availClasses = CLASSES.filter(cl => (collarCounts[cl] || 0) > 0);
+    const poolFlat = new Array();
+    availClasses.forEach(cl => {
+      const cnt = Math.min(4, collarCounts[cl]);
+      for (let i = 0; i < cnt; i++) poolFlat.push(cl);
+    });
+
+    let bestTeam = null, bestScore = -1e12, bestRoute = null;
+
+    function testCollarSet(cSet, routeKeys) {
+      const c0 = topByClass[cSet.at(0)], c1 = topByClass[cSet.at(1)], c2 = topByClass[cSet.at(2)], c3 = topByClass[cSet.at(3)];
+      let bestSetSum = -1e12, bestFour = null;
+      for (let i = 0; i < c0.length; i++) {
+        const cat0 = c0.at(i), sc0 = catScores.get(cat0.id)[cSet.at(0)];
+        for (let j = 0; j < c1.length; j++) {
+          const cat1 = c1.at(j); if (cat1.id === cat0.id) continue;
+          const sc1 = sc0 + catScores.get(cat1.id)[cSet.at(1)];
+          for (let k = 0; k < c2.length; k++) {
+            const cat2 = c2.at(k); if (cat2.id === cat0.id || cat2.id === cat1.id) continue; const sc2 = sc1 + catScores.get(cat2.id)[cSet.at(2)];
 for (let l = 0; l < c3.length; l++) {
 const cat3 = c3.at(l); if (cat3.id === cat0.id || cat3.id === cat1.id || cat3.id === cat2.id) continue;
 const sum = sc2 + catScores.get(cat3.id)[cSet.at(3)];
-if (sum > bestSetSum) { bestSetSum = sum; bestFour = new Array(cat0, cat1, cat2, cat3); }
+if (sum > bestSetSum) { bestSetSum = sum; bestFour = new Array(cat0, cat1, cat2, cat3); break; }
 }
 }
 }
@@ -1573,6 +1609,51 @@ const sc = evalSquadCombo(team, routeKeys);
 if (sc > bestScore) { bestScore = sc; bestTeam = team; bestRoute = routeKeys; }
 }
 }
+for (let r = 0; r < routes.length; r++) {
+const routeKeys = routes.at(r);
+const testedKeys = new Set();
+// Сортируем классы по их важности для текущего маршрута/предпочтений и берём топ-7 + случайные сочетания
+const sortedCls = availClasses.slice().sort((a, b) => {
+const prefA = state.goal.preferredClasses.includes(a) ? 30 : 0;
+const prefB = state.goal.preferredClasses.includes(b) ? 30 : 0;
+let markA = 0, markB = 0;
+if (routeKeys) {
+const mt = state.goal.markType || 'any';
+routeKeys.forEach(bk => { if (needsMarkForBoss(a, bk, mt)) markA += 25; if (needsMarkForBoss(b, bk, mt)) markB += 25; });
+}
+return (prefB + markB + (topByClass[b].at(0) ? catScores.get(topByClass[b].at(0).id)[b] : 0)) - (prefA + markA + (topByClass[a].at(0) ? catScores.get(topByClass[a].at(0).id)[a] : 0));
+}).slice(0, 8);
+const corePool = new Array();
+sortedCls.forEach(cl => {
+const cnt = Math.min(4, collarCounts[cl]);
+for (let i = 0; i < cnt; i++) corePool.push(cl);
+});
+// Полный перебор только по топ-8 приоритетным классам (мгновенно, < 150 комбинаций)
+const m = corePool.length;
+for (let a = 0; a < m - 3; a++) {
+for (let b = a + 1; b < m - 2; b++) {
+for (let c = b + 1; c < m - 1; c++) {
+for (let d = c + 1; d < m; d++) {
+const set = new Array(corePool.at(a), corePool.at(b), corePool.at(c), corePool.at(d));
+const kStr = set.slice().sort().join('|');
+if (testedKeys.has(kStr)) continue;
+testedKeys.add(kStr);
+testCollarSet(set, routeKeys);
+}
+}
+}
+}
+// Плюс 120 случайных сбалансированных наборов из всех доступных ошейников (чтобы не упустить редкие синергии)
+for (let t = 0; t < 120; t++) {
+if (poolFlat.length < 4) break;
+const idxs = new Set();
+while (idxs.size < 4) idxs.add(Math.floor(Math.random() * poolFlat.length));
+const set = Array.from(idxs).map(ix => poolFlat.at(ix));
+const kStr = set.slice().sort().join('|');
+if (testedKeys.has(kStr)) continue;
+testedKeys.add(kStr);
+testCollarSet(set, routeKeys);
+}
 }
 squadResult = bestTeam;
 if (!bestTeam) {
@@ -1583,10 +1664,9 @@ const actNum = (BOSS_MARKS.find(x => x.k === bestRoute.at(0)) || { act: 1 }).act
 const actLabel = actNum === 4 ? 'Бесконечность' : 'Акт ' + actNum;
 squadNote = 'Маршрут: ' + actLabel + ' (' + rNames + ') • В резерве разведения: ' + protectedIds.size + ' • Рейтинг: ' + Math.round(bestScore) + '.';
 } else {
-squadNote = 'Отряд собран из ' + candidates.length + ' кандидатов (в резерве разведения: ' + protectedIds.size + ' кот. с редкими/рекордными 7) • Рейтинг: ' + Math.round(bestScore) + '.';
+squadNote = 'Отряд собран из ' + candidates.length + ' кандидатов (в резерве разведения: ' + protectedIds.size + ' кот.) • Рейтинг: ' + Math.round(bestScore) + '.';
 }
-}
-function renderSquadTab(body) {
+}function renderSquadTab(body) {
 body.innerHTML = '';
 ensureSquadState();
 const layout = el('div', { css: 'display:grid;grid-template-columns:1.35fr 1fr;gap:12px;align-items:start' });
@@ -1967,6 +2047,9 @@ const jumpBtn = el('button', {
 </script>
 </body>
 </html>
+
+
+
 
 
 
