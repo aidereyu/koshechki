@@ -2062,7 +2062,7 @@ body.appendChild(layout);
     return { display: num + (isPct ? '%' : ''), num: num, isPct: isPct };
   }
 
-  function buildTraitAutoDesc(statMods, effects, manualDesc) {
+  function buildTraitAutoDesc(statMods, effects, manualDesc, grantClass) { if (grantClass && grantClass !== 'none') manualDesc = ('Способности: ' + grantClass + (manualDesc ? ' • ' + manualDesc : ''));
     const parts = new Array();
     if (statMods) {
       STATS.forEach(s => {
@@ -2085,7 +2085,7 @@ body.appendChild(layout);
     return autoTxt || mTxt || 'Без описания';
   }
 
-  function createTraitStructEditor(initMods, initEffects) {
+  function createTraitStructEditor(initMods, initEffects, initGrantClass) { let grantCls = initGrantClass || 'none';
     const mods = Object.assign({ str: 0, rng: 0, hp: 0, int: 0, spd: 0, cha: 0, lck: 0 }, initMods || {});
     const effects = Array.isArray(initEffects) ? initEffects.map(e => Object.assign({}, e)) : new Array();
 
@@ -2117,7 +2117,7 @@ body.appendChild(layout);
         }
       })
     ));
-    wrap.appendChild(effHeader);
+    const clsOpts = new Array({ v: 'none', l: '— Нет (обычный)' }).concat(CLASSES.filter(cl => cl !== 'Без ошейника').map(cl => ({ v: cl, l: '🎖️ Способности класса: ' + cl }))); const clsGrantSel = makeSelect(clsOpts, grantCls, v => { grantCls = v; }); clsGrantSel.style.fontSize = '11px'; wrap.appendChild(el('div', { css: 'margin-bottom:6px' }, new Array(el('div', { css: 'font-size:10px;color:#e5c07b;font-weight:700;margin-bottom:3px', txt: '🎯 Пул способностей класса (для дефектов):' }), clsGrantSel))); wrap.appendChild(effHeader);
 
     const rowsBox = el('div', { css: 'display:flex;flex-direction:column;gap:4px' });
     function drawRows() {
@@ -2158,7 +2158,7 @@ body.appendChild(layout);
     return {
       el: wrap,
       getData: () => ({
-        statMods: Object.assign({}, mods),
+        statMods: Object.assign({}, mods), grantClass: grantCls,
         effects: effects.map(e => {
           const norm = normalizeEffVal(e.valRaw || e.valDisplay);
           return { trigger: e.trigger, status: e.status, valDisplay: norm.display, num: norm.num, isPct: norm.isPct };
@@ -2167,13 +2167,13 @@ body.appendChild(layout);
     };
   }
 
-  function evalCatTraitCombatBonus(c, clsName) {
+  function parseDisorderImpact(t) { const mods = { str: 0, rng: 0, hp: 0, int: 0, spd: 0, cha: 0, lck: 0 }; let pen = 0; const d = String((t && t.desc) || ''); const am = d.match(/([+-]\d+)\s+ко\s+всем/i); if (am) { const v = Number(am.at(1)); STATS.forEach(s => { mods[s.k] += v; }); } else if (/Всеми\s+статами\s+вниз/i.test(d)) { STATS.forEach(s => { mods[s.k] -= 1; }); } STATS.forEach(s => { const rx = new RegExp('([+-]\\d+)\\s+' + s.l.slice(0, 4), 'gi'); let m; while ((m = rx.exec(d)) !== null) mods[s.k] += Number(m.at(1)); }); if (/неподвижны|не\s+можете\s+убивать|не\s+можете\s+лечить|до\s+1|Обречённость|теряете\s+3/i.test(d)) pen -= 18; if (/ИИ|Безумие|Стивен|пропустить\s+ход|убивает\s+вас/i.test(d)) pen -= 10; if (/Заразно|Все\s+статы\s*-2/i.test(d)) pen -= 6; return { mods, pen }; } function evalCatTraitCombatBonus(c, clsName) {
     let bonus = 0;
     const isFront = ROLE_GROUPS.front.includes(clsName);
     const isDmg = ['Воин', 'Вор', 'Охотник', 'Монах', 'Мясник', 'Маг'].includes(clsName);
     (c.traitIds || new Array()).forEach(tid => {
       const t = state.traits.find(x => x.id === tid);
-      if (!t || !Array.isArray(t.effects)) return;
+      if (!t) return; if (t.type === 'dis') bonus += parseDisorderImpact(t).pen; if (t.grantClass && t.grantClass !== 'none') bonus += (clsName === 'Без ошейника' ? 14 : 4.5); if (!Array.isArray(t.effects)) return;
       t.effects.forEach(ef => {
         const st = String(ef.status || '');
         const weight = ef.isPct ? Math.min(12, (ef.num || 0) * 0.22) : Math.min(12, (ef.num || 1) * 2.4);
@@ -2201,7 +2201,7 @@ body.appendChild(layout);
 
   function hasTraitFilledFields(t) {
     const hasMods = t.statMods && Object.values(t.statMods).some(v => Number(v) !== 0);
-    const hasEffs = Array.isArray(t.effects) && t.effects.length > 0;
+    const hasEffs = (Array.isArray(t.effects) && t.effects.length > 0) || Boolean(t.grantClass && t.grantClass !== 'none');
     return Boolean(hasMods || hasEffs);
   }
 
@@ -2211,7 +2211,7 @@ body.appendChild(layout);
     let tType = editingT ? editingT.type : 'mut';
     const fType = makeSelect(new Array({ v: 'mut', l: '🧬 Мутация' }, { v: 'def', l: '⚠️ Врождённый дефект' }, { v: 'dis', l: '🦠 Болезнь / расстройство' }), tType, v => { tType = v; });
     const fName = el('input', { cls: 'inp', value: editingT ? editingT.name : '', placeholder: 'Название...' });
-    const structEd = createTraitStructEditor(editingT ? editingT.statMods : null, editingT ? editingT.effects : null);
+    const structEd = createTraitStructEditor(editingT ? editingT.statMods : null, editingT ? editingT.effects : null, editingT ? editingT.grantClass : 'none');
     const fDesc = el('input', { cls: 'inp', value: editingT ? editingT.desc : '', placeholder: 'Текстовая заметка (если пусто — заполнится автоматически из конструктора)...' });
 
     const saveBtn = el('button', {
@@ -2222,13 +2222,13 @@ body.appendChild(layout);
         const name = fName.value.trim(); if (!name) return alert('Введи название!');
         const stData = structEd.getData();
         const rawNote = editingT && editingT.desc === fDesc.value.trim() ? '' : fDesc.value.trim();
-        const desc = buildTraitAutoDesc(stData.statMods, stData.effects, rawNote || fDesc.value.trim());
+        const desc = buildTraitAutoDesc(stData.statMods, stData.effects, rawNote || fDesc.value.trim(), stData.grantClass);
         if (editingT) {
           editingT.type = tType; editingT.name = name; editingT.desc = desc;
-          editingT.statMods = stData.statMods; editingT.effects = stData.effects;
+          editingT.statMods = stData.statMods; editingT.effects = stData.effects; editingT.grantClass = stData.grantClass;
           editTraitId = null;
         } else {
-          state.traits.push({ id: uid(), type: tType, name: name, desc: desc, statMods: stData.statMods, effects: stData.effects });
+          state.traits.push({ id: uid(), type: tType, name: name, desc: desc, statMods: stData.statMods, effects: stData.effects, grantClass: stData.grantClass });
         }
         save(); renderTraitsTab(body);
       }
@@ -2253,7 +2253,7 @@ body.appendChild(layout);
         if (traitFilterMode === 'mut' && t.type !== 'mut') return false;
         if (traitFilterMode === 'def' && t.type !== 'def') return false;
         if (traitFilterMode === 'dis' && t.type !== 'dis') return false;
-        if (traitFilterMode === 'unfilled' && (t.type !== 'mut' || hasTraitFilledFields(t))) return false;
+        if (traitFilterMode === 'unfilled' && ((t.type !== 'mut' && t.type !== 'def') || hasTraitFilledFields(t))) return false;
         if (q && !t.name.toLowerCase().includes(q) && !(t.desc || '').toLowerCase().includes(q)) return false;
         return true;
       });
@@ -2267,7 +2267,7 @@ body.appendChild(layout);
       filtered.forEach(t => {
         const icon = t.type === 'mut' ? '🧬' : t.type === 'def' ? '⚠️' : '🦠';
         const filled = hasTraitFilledFields(t);
-        const isUnfilledMut = t.type === 'mut' && !filled;
+        const isUnfilledMut = (t.type === 'mut' || t.type === 'def') && !filled;
         const openEditFn = () => {
           editTraitId = t.id;
           renderTraitsTab(body);
@@ -2409,6 +2409,8 @@ const jumpBtn = el('button', {
 </script>
 </body>
 </html>
+
+
 
 
 
