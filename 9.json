@@ -1,0 +1,5106 @@
+{
+  "activeRoom": 1,
+  "rooms": [
+    {
+      "catIds": [
+        "c_mxu66t9b42ze",
+        "c_mxugzqy5z29o",
+        "c_mxub1ha38tha",
+        "c_mxu6wkjhjmk9",
+        "c_mxuezxqk93xz",
+        "c_mxu7ihzb6ucz",
+        "c_mxud4ay65kxn",
+        "c_mxsgqnm9mq2d",
+        "c_mxub9ovsu9nq",
+        "c_mxufksi3smbw",
+        "c_mxu81a5xconz",
+        "c_mxudds9nsa33",
+        "c_mxu9r6p61d00",
+        "c_mxuc0qcs5rwe",
+        "c_mxud0xforvix",
+        "c_mxuh3jhsjhbm",
+        "c_mxugkvy4lsnc",
+        "c_mxu9lsvprjkd",
+        "c_mxua1pdzi1az",
+        "c_mxucca76nsjx",
+        "c_mxufcpzlutes",
+        "c_mxu6tm5xf16a",
+        "c_mxucl77ky5tc",
+        "c_mxuasu0q8fdg"
+      ],
+      "comfort": 21
+    },
+    {
+      "catIds": [
+        "c_mxuaazxr8m1n",
+        "c_mxryaeo75imd",
+        "c_mxuave2al490",
+        "c_mxugn203pyqq",
+        "c_mxu6rv9azauf",
+        "c_mxugayxksi0z",
+        "c_mxuby8bbfysl",
+        "c_mxueus5fg9fx",
+        "c_mxufmx7q1z0a",
+        "c_mxugf8f8hf51",
+        "c_mxuboi2hnmky",
+        "c_mxubkbte451d",
+        "c_mxuft4xajrvj",
+        "c_mxug03bnx22c",
+        "c_mxuffj2wncf2",
+        "c_mxuaia1trn5c",
+        "c_mxugwbsa6xrj",
+        "c_mxugtkhfzwcd",
+        "c_mxt9ynyvraee",
+        "c_mxufw3aw2n2f",
+        "c_mxua7igzpz1m",
+        "c_mxucpwvzrj58",
+        "c_mxuci273y1wi",
+        "c_mxub6elc6n3h",
+        "c_mxueqnamf3kv",
+        "c_mxug88opydn1",
+        "c_mxu7u1d14acb",
+        "c_mxucssjqw4sk"
+      ],
+      "comfort": 25
+    }
+  ],
+  "cats": [
+    {
+      "id": "c_mxryaeo75imd",
+      "codeNum": 1,
+      "name": "Bagira",
+      "alive": true,
+      "isKitten": false,
+      "cls": "Экстрасенс",
+      "vet": true,
+      "superVet": false,
+      "hasSkill": true,
+      "skillTier": 1,
+      "gender": "F",
+      "orient": "het",
+      "temp": "neu",
+      "momId": "c_mxryt8m343n6",
+      "dadId": "c_mxryrncqtopg",
+      "loveId": "c_mxu7003vgf4s",
+      "enemyId": "c_mxua1pdzi1az",
+      "stats": {
+        "str": 6,
+        "rng": 6,
+        "hp": 6,
+        "int": 5,
+        "spd": 6,
+        "cha": 7,
+        "lck": 4
+      },
+      "traitIds": [
+        "c_mxryf110qnbi",
+        "c_mxryg94mh44m",
+        "c_mxrygvicx1xf",
+        "c_mxryiap71mwi",
+        "c_mxrykgmp02c5",
+        "c_mxryptyxpwqb"
+      ]
+    },
+    {
+      "id": "c_mxryrncqtopg",
+      "codeNum": 2,
+      "name": "Basic B",
+      "alive": false,
+      "gender": "?",
+      "orient": "bi",
+      "temp": "neu",
+      "momId": "c_mxs0b49s6s51",
+      "dadId": "c_mxrywpd36jfh",
+      "loveId": "",
+      "enemyId": "",
+      "stats": {
+        "str": 0,
+        "rng": 0,
+        "hp": 0,
+        "int": 0,
+        "spd": 0,
+        "cha": 0,
+        "lck": 0
+      },
+      "traitIds": [
+        "c_mxryf110qnbi",
+        "c_mxryiap71mwi",
+        "c_mxryptyxpwqb"
+      ]
+    },
+    {
+      "id": "c_mxryt8m343n6",
+      "codeNum": 3,
+      "name": "Big Jim",
+      "alive": false,
+      "gender": "?",
+      "orient": "bi",
+      "temp": "neu",
+      "momId": "c_mxs0c6fm575h",
+      "dadId": "c_mxs09l1acvh9",
+      "loveId": "c_mxryrncqtopg",
+      "enemyId": "",
+      "stats": {
+        "str": 0,
+        "rng": 0,
+        "hp": 0,
+        "int": 0,
+        "spd": 0,
+        "cha": 0,
+        "lck": 0
+      },
+      "traitIds": []
+    },
+    {
+      "id": "c_mxrywpd36jfh",
+      "codeNum": 4,
+      "name": "Cary",
+      "alive": false,
+      "gender": "?",
+      "orient": "bi",
+      "temp": "neu",
+      "momId": "c_mxryygf2ypsn",
+      "dadId": "c_mxryxns9b9xk",
+      "loveId": "",
+      "enemyId": "",
+      "stats": {
+        "str": 0,
+        "rng": 0,
+        "hp": 0,
+        "int": 0,
+        "spd": 0,
+        "cha": 0,
+        "lck": 0
+      },
+      "traitIds": [
+        "c_mxryf110qnbi",
+        "c_mxryiap71mwi"
+      ]
+    },
+    {
+      "id": "c_mxryxns9b9xk",
+      "codeNum": 5,
+      "name": "Kingsley",
+      "alive": false,
+      "gender": "M",
+      "orient": "het",
+      "temp": "neu",
+      "momId": "c_mxrz0slwnz23",
+      "dadId": "c_mxrz2dk5stts",
+      "loveId": "",
+      "enemyId": "",
+      "stats": {
+        "str": 0,
+        "rng": 0,
+        "hp": 0,
+        "int": 0,
+        "spd": 0,
+        "cha": 0,
+        "lck": 0
+      },
+      "traitIds": [
+        "c_mxryf110qnbi",
+        "c_mxryiap71mwi"
+      ]
+    },
+    {
+      "id": "c_mxryygf2ypsn",
+      "codeNum": 6,
+      "name": "Aziza",
+      "alive": false,
+      "gender": "F",
+      "orient": "het",
+      "temp": "neu",
+      "momId": "",
+      "dadId": "",
+      "loveId": "c_mxryxns9b9xk",
+      "enemyId": "",
+      "stats": {
+        "str": 0,
+        "rng": 0,
+        "hp": 0,
+        "int": 0,
+        "spd": 0,
+        "cha": 0,
+        "lck": 0
+      },
+      "traitIds": []
+    },
+    {
+      "id": "c_mxrz0slwnz23",
+      "codeNum": 7,
+      "name": "Morrigan",
+      "alive": false,
+      "gender": "F",
+      "orient": "gay",
+      "temp": "neu",
+      "momId": "",
+      "dadId": "",
+      "loveId": "",
+      "enemyId": "",
+      "stats": {
+        "str": 0,
+        "rng": 0,
+        "hp": 0,
+        "int": 0,
+        "spd": 0,
+        "cha": 0,
+        "lck": 0
+      },
+      "traitIds": []
+    },
+    {
+      "id": "c_mxrz2dk5stts",
+      "codeNum": 8,
+      "name": "Edgeworth",
+      "alive": false,
+      "gender": "?",
+      "orient": "bi",
+      "temp": "neu",
+      "momId": "c_mxrzilzbzxw8",
+      "dadId": "c_mxrzjfurmzn4",
+      "loveId": "c_mxrz0slwnz23",
+      "enemyId": "",
+      "stats": {
+        "str": 0,
+        "rng": 0,
+        "hp": 0,
+        "int": 0,
+        "spd": 0,
+        "cha": 0,
+        "lck": 0
+      },
+      "traitIds": [
+        "c_mxryiap71mwi"
+      ]
+    },
+    {
+      "id": "c_mxrzilzbzxw8",
+      "codeNum": 9,
+      "name": "Mojito",
+      "alive": false,
+      "gender": "?",
+      "orient": "het",
+      "temp": "neu",
+      "momId": "c_mxrzmj25v3hc",
+      "dadId": "c_mxrzlwe160gt",
+      "loveId": "",
+      "enemyId": "",
+      "stats": {
+        "str": 0,
+        "rng": 0,
+        "hp": 0,
+        "int": 0,
+        "spd": 0,
+        "cha": 0,
+        "lck": 0
+      },
+      "traitIds": []
+    },
+    {
+      "id": "c_mxrzjfurmzn4",
+      "codeNum": 10,
+      "name": "Jami Jo",
+      "alive": false,
+      "gender": "M",
+      "orient": "het",
+      "temp": "neu",
+      "momId": "c_mxrzt5vtl4ly",
+      "dadId": "c_mxrzohzoqoik",
+      "loveId": "c_mxrzilzbzxw8",
+      "enemyId": "",
+      "stats": {
+        "str": 0,
+        "rng": 0,
+        "hp": 0,
+        "int": 0,
+        "spd": 0,
+        "cha": 0,
+        "lck": 0
+      },
+      "traitIds": []
+    },
+    {
+      "id": "c_mxrzlwe160gt",
+      "codeNum": 11,
+      "name": "Beka",
+      "alive": false,
+      "gender": "M",
+      "orient": "het",
+      "temp": "neu",
+      "momId": "c_mxrzntzqb3l6",
+      "dadId": "c_mxrzohzoqoik",
+      "loveId": "",
+      "enemyId": "",
+      "stats": {
+        "str": 0,
+        "rng": 0,
+        "hp": 0,
+        "int": 0,
+        "spd": 0,
+        "cha": 0,
+        "lck": 0
+      },
+      "traitIds": []
+    },
+    {
+      "id": "c_mxrzmj25v3hc",
+      "codeNum": 12,
+      "name": "Hakimi",
+      "alive": false,
+      "gender": "?",
+      "orient": "het",
+      "temp": "neu",
+      "momId": "c_mxrzr7aj13th",
+      "dadId": "c_mxrzohzoqoik",
+      "loveId": "",
+      "enemyId": "",
+      "stats": {
+        "str": 0,
+        "rng": 0,
+        "hp": 0,
+        "int": 0,
+        "spd": 0,
+        "cha": 0,
+        "lck": 0
+      },
+      "traitIds": []
+    },
+    {
+      "id": "c_mxrzntzqb3l6",
+      "codeNum": 13,
+      "name": "Cofi",
+      "alive": false,
+      "gender": "F",
+      "orient": "het",
+      "temp": "neu",
+      "momId": "",
+      "dadId": "",
+      "loveId": "",
+      "enemyId": "",
+      "stats": {
+        "str": 0,
+        "rng": 0,
+        "hp": 0,
+        "int": 0,
+        "spd": 0,
+        "cha": 0,
+        "lck": 0
+      },
+      "traitIds": []
+    },
+    {
+      "id": "c_mxrzohzoqoik",
+      "codeNum": 14,
+      "name": "Archy",
+      "alive": false,
+      "gender": "M",
+      "orient": "het",
+      "temp": "neu",
+      "momId": "",
+      "dadId": "",
+      "loveId": "c_mxrzntzqb3l6",
+      "enemyId": "",
+      "stats": {
+        "str": 0,
+        "rng": 0,
+        "hp": 0,
+        "int": 0,
+        "spd": 0,
+        "cha": 0,
+        "lck": 0
+      },
+      "traitIds": []
+    },
+    {
+      "id": "c_mxrzr7aj13th",
+      "codeNum": 15,
+      "name": "Palcio",
+      "alive": false,
+      "gender": "?",
+      "orient": "het",
+      "temp": "neu",
+      "momId": "",
+      "dadId": "",
+      "loveId": "",
+      "enemyId": "",
+      "stats": {
+        "str": 0,
+        "rng": 0,
+        "hp": 0,
+        "int": 0,
+        "spd": 0,
+        "cha": 0,
+        "lck": 0
+      },
+      "traitIds": []
+    },
+    {
+      "id": "c_mxrzt5vtl4ly",
+      "codeNum": 16,
+      "name": "Catsune Miku",
+      "alive": false,
+      "gender": "F",
+      "orient": "het",
+      "temp": "neu",
+      "momId": "",
+      "dadId": "",
+      "loveId": "",
+      "enemyId": "",
+      "stats": {
+        "str": 0,
+        "rng": 0,
+        "hp": 0,
+        "int": 0,
+        "spd": 0,
+        "cha": 0,
+        "lck": 0
+      },
+      "traitIds": []
+    },
+    {
+      "id": "c_mxrzulrbpq5s",
+      "codeNum": 17,
+      "name": "Murray",
+      "alive": false,
+      "gender": "M",
+      "orient": "het",
+      "temp": "neu",
+      "momId": "c_mxt83f30k9qp",
+      "dadId": "c_mxrzohzoqoik",
+      "loveId": "",
+      "enemyId": "",
+      "stats": {
+        "str": 0,
+        "rng": 0,
+        "hp": 0,
+        "int": 0,
+        "spd": 0,
+        "cha": 0,
+        "lck": 0
+      },
+      "traitIds": []
+    },
+    {
+      "id": "c_mxrzvlpyjvze",
+      "codeNum": 18,
+      "name": "Jadzia",
+      "alive": false,
+      "gender": "F",
+      "orient": "het",
+      "temp": "neu",
+      "momId": "c_mxrzr7aj13th",
+      "dadId": "c_mxrzulrbpq5s",
+      "loveId": "",
+      "enemyId": "",
+      "stats": {
+        "str": 0,
+        "rng": 0,
+        "hp": 0,
+        "int": 0,
+        "spd": 0,
+        "cha": 0,
+        "lck": 0
+      },
+      "traitIds": []
+    },
+    {
+      "id": "c_mxrzxk0dvrhu",
+      "codeNum": 19,
+      "name": "Cedric",
+      "alive": false,
+      "gender": "M",
+      "orient": "het",
+      "temp": "neu",
+      "momId": "",
+      "dadId": "",
+      "loveId": "",
+      "enemyId": "",
+      "stats": {
+        "str": 0,
+        "rng": 0,
+        "hp": 0,
+        "int": 0,
+        "spd": 0,
+        "cha": 0,
+        "lck": 0
+      },
+      "traitIds": []
+    },
+    {
+      "id": "c_mxs00dodzx7f",
+      "codeNum": 20,
+      "name": "Kinich",
+      "alive": false,
+      "gender": "M",
+      "orient": "het",
+      "temp": "neu",
+      "momId": "c_mxrzt5vtl4ly",
+      "dadId": "c_mxrzxk0dvrhu",
+      "loveId": "",
+      "enemyId": "",
+      "stats": {
+        "str": 0,
+        "rng": 0,
+        "hp": 0,
+        "int": 0,
+        "spd": 0,
+        "cha": 0,
+        "lck": 0
+      },
+      "traitIds": [
+        "d_blood_frenzy"
+      ]
+    },
+    {
+      "id": "c_mxs03ud9thmt",
+      "codeNum": 21,
+      "name": "Bublinka",
+      "alive": false,
+      "gender": "F",
+      "orient": "het",
+      "temp": "neu",
+      "momId": "c_mxrzilzbzxw8",
+      "dadId": "c_mxrzjfurmzn4",
+      "loveId": "",
+      "enemyId": "",
+      "stats": {
+        "str": 0,
+        "rng": 0,
+        "hp": 0,
+        "int": 0,
+        "spd": 0,
+        "cha": 0,
+        "lck": 0
+      },
+      "traitIds": []
+    },
+    {
+      "id": "c_mxs04v53hqls",
+      "codeNum": 22,
+      "name": "Bicho",
+      "alive": false,
+      "gender": "M",
+      "orient": "het",
+      "temp": "neu",
+      "momId": "c_mxrzvlpyjvze",
+      "dadId": "c_mxs00dodzx7f",
+      "loveId": "",
+      "enemyId": "",
+      "stats": {
+        "str": 0,
+        "rng": 0,
+        "hp": 0,
+        "int": 0,
+        "spd": 0,
+        "cha": 0,
+        "lck": 0
+      },
+      "traitIds": []
+    },
+    {
+      "id": "c_mxs05omsenl2",
+      "codeNum": 23,
+      "name": "Bedivere",
+      "alive": false,
+      "gender": "?",
+      "orient": "het",
+      "temp": "neu",
+      "momId": "c_mxs03ud9thmt",
+      "dadId": "c_mxs04v53hqls",
+      "loveId": "",
+      "enemyId": "",
+      "stats": {
+        "str": 0,
+        "rng": 0,
+        "hp": 0,
+        "int": 0,
+        "spd": 0,
+        "cha": 0,
+        "lck": 0
+      },
+      "traitIds": []
+    },
+    {
+      "id": "c_mxs07bdac7ni",
+      "codeNum": 24,
+      "name": "Pires",
+      "alive": false,
+      "gender": "M",
+      "orient": "het",
+      "temp": "neu",
+      "momId": "",
+      "dadId": "",
+      "loveId": "",
+      "enemyId": "",
+      "stats": {
+        "str": 0,
+        "rng": 0,
+        "hp": 0,
+        "int": 0,
+        "spd": 0,
+        "cha": 0,
+        "lck": 0
+      },
+      "traitIds": []
+    },
+    {
+      "id": "c_mxs08oq3acd7",
+      "codeNum": 25,
+      "name": "Redgie",
+      "alive": false,
+      "gender": "M",
+      "orient": "het",
+      "temp": "neu",
+      "momId": "c_mxs05omsenl2",
+      "dadId": "c_mxs07bdac7ni",
+      "loveId": "",
+      "enemyId": "",
+      "stats": {
+        "str": 0,
+        "rng": 0,
+        "hp": 0,
+        "int": 0,
+        "spd": 0,
+        "cha": 0,
+        "lck": 0
+      },
+      "traitIds": []
+    },
+    {
+      "id": "c_mxs09l1acvh9",
+      "codeNum": 26,
+      "name": "Turki",
+      "alive": false,
+      "gender": "M",
+      "orient": "het",
+      "temp": "neu",
+      "momId": "c_mxs03ud9thmt",
+      "dadId": "c_mxs08oq3acd7",
+      "loveId": "",
+      "enemyId": "",
+      "stats": {
+        "str": 0,
+        "rng": 0,
+        "hp": 0,
+        "int": 0,
+        "spd": 0,
+        "cha": 0,
+        "lck": 0
+      },
+      "traitIds": []
+    },
+    {
+      "id": "c_mxs0b49s6s51",
+      "codeNum": 27,
+      "name": "Poupy",
+      "alive": false,
+      "gender": "?",
+      "orient": "het",
+      "temp": "neu",
+      "momId": "c_mxs05omsenl2",
+      "dadId": "c_mxs07bdac7ni",
+      "loveId": "",
+      "enemyId": "",
+      "stats": {
+        "str": 0,
+        "rng": 0,
+        "hp": 0,
+        "int": 0,
+        "spd": 0,
+        "cha": 0,
+        "lck": 0
+      },
+      "traitIds": []
+    },
+    {
+      "id": "c_mxs0c6fm575h",
+      "codeNum": 28,
+      "name": "Loulou",
+      "alive": false,
+      "gender": "F",
+      "orient": "het",
+      "temp": "neu",
+      "momId": "",
+      "dadId": "",
+      "loveId": "",
+      "enemyId": "",
+      "stats": {
+        "str": 0,
+        "rng": 0,
+        "hp": 0,
+        "int": 0,
+        "spd": 0,
+        "cha": 0,
+        "lck": 0
+      },
+      "traitIds": []
+    },
+    {
+      "id": "c_mxsgqnm9mq2d",
+      "codeNum": 29,
+      "name": "Sir Fredrick Mewson",
+      "alive": true,
+      "isKitten": false,
+      "cls": "Охотник",
+      "vet": true,
+      "superVet": true,
+      "hasSkill": true,
+      "skillTier": 1,
+      "gender": "M",
+      "orient": "het",
+      "temp": "neu",
+      "momId": "c_mxt80gfkp20s",
+      "dadId": "c_mxt8e271ma68",
+      "loveId": "c_mxu6yoq3igej",
+      "enemyId": "c_mxu6p1cbwqzo",
+      "stats": {
+        "str": 6,
+        "rng": 5,
+        "hp": 6,
+        "int": 5,
+        "spd": 4,
+        "cha": 7,
+        "lck": 5
+      },
+      "traitIds": [
+        "d_ibs",
+        "c_mxsgenfp7d6u",
+        "c_mxsgg14kkasp",
+        "c_mxsggybrt9ki",
+        "c_mxsgi3637z2n",
+        "c_mxsgj4bsh2nh",
+        "c_mxsgk0eowmeb",
+        "c_mxsgkuvh3cwx",
+        "c_mxsgmaylhm6z",
+        "c_mxsgozr8vx7q"
+      ]
+    },
+    {
+      "id": "c_mxt80gfkp20s",
+      "codeNum": 30,
+      "name": "Magdalene",
+      "alive": false,
+      "gender": "F",
+      "orient": "het",
+      "temp": "neu",
+      "momId": "c_mxs05omsenl2",
+      "dadId": "c_mxs07bdac7ni",
+      "loveId": "",
+      "enemyId": "",
+      "stats": {
+        "str": 0,
+        "rng": 0,
+        "hp": 0,
+        "int": 0,
+        "spd": 0,
+        "cha": 0,
+        "lck": 0
+      },
+      "traitIds": [
+        "c_mxsgmaylhm6z",
+        "c_mxsgg14kkasp"
+      ]
+    },
+    {
+      "id": "c_mxt83f30k9qp",
+      "codeNum": 31,
+      "name": "Anthy",
+      "alive": false,
+      "gender": "?",
+      "orient": "het",
+      "temp": "neu",
+      "momId": "",
+      "dadId": "",
+      "loveId": "",
+      "enemyId": "",
+      "stats": {
+        "str": 0,
+        "rng": 0,
+        "hp": 0,
+        "int": 0,
+        "spd": 0,
+        "cha": 0,
+        "lck": 0
+      },
+      "traitIds": []
+    },
+    {
+      "id": "c_mxt8e271ma68",
+      "codeNum": 32,
+      "name": "Amadeus",
+      "alive": false,
+      "gender": "M",
+      "orient": "het",
+      "temp": "neu",
+      "momId": "c_mxt8fyxaflda",
+      "dadId": "c_mxt8pwzk3a6i",
+      "loveId": "",
+      "enemyId": "",
+      "stats": {
+        "str": 0,
+        "rng": 0,
+        "hp": 0,
+        "int": 0,
+        "spd": 0,
+        "cha": 0,
+        "lck": 0
+      },
+      "traitIds": []
+    },
+    {
+      "id": "c_mxt8fyxaflda",
+      "codeNum": 33,
+      "name": "Divina",
+      "alive": false,
+      "gender": "F",
+      "orient": "het",
+      "temp": "neu",
+      "momId": "c_mxt8urgxh7ic",
+      "dadId": "c_mxt8se1na2u5",
+      "loveId": "",
+      "enemyId": "",
+      "stats": {
+        "str": 0,
+        "rng": 0,
+        "hp": 0,
+        "int": 0,
+        "spd": 0,
+        "cha": 0,
+        "lck": 0
+      },
+      "traitIds": []
+    },
+    {
+      "id": "c_mxt8pwzk3a6i",
+      "codeNum": 34,
+      "name": "Madrox",
+      "alive": false,
+      "gender": "M",
+      "orient": "het",
+      "temp": "neu",
+      "momId": "c_mxs03ud9thmt",
+      "dadId": "c_mxs08oq3acd7",
+      "loveId": "",
+      "enemyId": "",
+      "stats": {
+        "str": 0,
+        "rng": 0,
+        "hp": 0,
+        "int": 0,
+        "spd": 0,
+        "cha": 0,
+        "lck": 0
+      },
+      "traitIds": []
+    },
+    {
+      "id": "c_mxt8se1na2u5",
+      "codeNum": 35,
+      "name": "Shamos",
+      "alive": false,
+      "gender": "M",
+      "orient": "het",
+      "temp": "neu",
+      "momId": "c_mxs05omsenl2",
+      "dadId": "c_mxs07bdac7ni",
+      "loveId": "",
+      "enemyId": "",
+      "stats": {
+        "str": 0,
+        "rng": 0,
+        "hp": 0,
+        "int": 0,
+        "spd": 0,
+        "cha": 0,
+        "lck": 0
+      },
+      "traitIds": []
+    },
+    {
+      "id": "c_mxt8urgxh7ic",
+      "codeNum": 36,
+      "name": "Kett",
+      "alive": false,
+      "gender": "F",
+      "orient": "het",
+      "temp": "neu",
+      "momId": "c_mxt8wj75zf23",
+      "dadId": "c_mxt8wwfcnjiy",
+      "loveId": "",
+      "enemyId": "",
+      "stats": {
+        "str": 0,
+        "rng": 0,
+        "hp": 0,
+        "int": 0,
+        "spd": 0,
+        "cha": 0,
+        "lck": 0
+      },
+      "traitIds": []
+    },
+    {
+      "id": "c_mxt8wj75zf23",
+      "codeNum": 37,
+      "name": "Saorise",
+      "alive": false,
+      "gender": "F",
+      "orient": "het",
+      "temp": "neu",
+      "momId": "c_mxt8zn148htl",
+      "dadId": "c_mxt9006mrufo",
+      "loveId": "",
+      "enemyId": "",
+      "stats": {
+        "str": 0,
+        "rng": 0,
+        "hp": 0,
+        "int": 0,
+        "spd": 0,
+        "cha": 0,
+        "lck": 0
+      },
+      "traitIds": []
+    },
+    {
+      "id": "c_mxt8wwfcnjiy",
+      "codeNum": 38,
+      "name": "Gismo",
+      "alive": false,
+      "gender": "M",
+      "orient": "het",
+      "temp": "neu",
+      "momId": "c_mxt984fvy2kw",
+      "dadId": "c_mxt96vzu0hq0",
+      "loveId": "",
+      "enemyId": "",
+      "stats": {
+        "str": 0,
+        "rng": 0,
+        "hp": 0,
+        "int": 0,
+        "spd": 0,
+        "cha": 0,
+        "lck": 0
+      },
+      "traitIds": []
+    },
+    {
+      "id": "c_mxt8zn148htl",
+      "codeNum": 39,
+      "name": "Maisey",
+      "alive": false,
+      "gender": "F",
+      "orient": "het",
+      "temp": "neu",
+      "momId": "",
+      "dadId": "",
+      "loveId": "",
+      "enemyId": "",
+      "stats": {
+        "str": 0,
+        "rng": 0,
+        "hp": 0,
+        "int": 0,
+        "spd": 0,
+        "cha": 0,
+        "lck": 0
+      },
+      "traitIds": []
+    },
+    {
+      "id": "c_mxt9006mrufo",
+      "codeNum": 40,
+      "name": "Boomer",
+      "alive": false,
+      "gender": "?",
+      "orient": "het",
+      "temp": "neu",
+      "momId": "c_mxt924bi39cy",
+      "dadId": "c_mxrzlwe160gt",
+      "loveId": "",
+      "enemyId": "",
+      "stats": {
+        "str": 0,
+        "rng": 0,
+        "hp": 0,
+        "int": 0,
+        "spd": 0,
+        "cha": 0,
+        "lck": 0
+      },
+      "traitIds": []
+    },
+    {
+      "id": "c_mxt924bi39cy",
+      "codeNum": 41,
+      "name": "Jussi",
+      "alive": false,
+      "gender": "F",
+      "orient": "het",
+      "temp": "neu",
+      "momId": "",
+      "dadId": "",
+      "loveId": "",
+      "enemyId": "",
+      "stats": {
+        "str": 0,
+        "rng": 0,
+        "hp": 0,
+        "int": 0,
+        "spd": 0,
+        "cha": 0,
+        "lck": 0
+      },
+      "traitIds": []
+    },
+    {
+      "id": "c_mxt95lh3xq4x",
+      "codeNum": 42,
+      "name": "Tenrii",
+      "alive": false,
+      "gender": "M",
+      "orient": "het",
+      "temp": "neu",
+      "momId": "",
+      "dadId": "",
+      "loveId": "",
+      "enemyId": "",
+      "stats": {
+        "str": 0,
+        "rng": 0,
+        "hp": 0,
+        "int": 0,
+        "spd": 0,
+        "cha": 0,
+        "lck": 0
+      },
+      "traitIds": []
+    },
+    {
+      "id": "c_mxt96vzu0hq0",
+      "codeNum": 43,
+      "name": "Gollum",
+      "alive": false,
+      "gender": "M",
+      "orient": "het",
+      "temp": "neu",
+      "momId": "c_mxt924bi39cy",
+      "dadId": "c_mxs07bdac7ni",
+      "loveId": "",
+      "enemyId": "",
+      "stats": {
+        "str": 0,
+        "rng": 0,
+        "hp": 0,
+        "int": 0,
+        "spd": 0,
+        "cha": 0,
+        "lck": 0
+      },
+      "traitIds": []
+    },
+    {
+      "id": "c_mxt984fvy2kw",
+      "codeNum": 44,
+      "name": "Mausy Lou",
+      "alive": false,
+      "gender": "F",
+      "orient": "het",
+      "temp": "neu",
+      "momId": "c_mxt9006mrufo",
+      "dadId": "c_mxt95lh3xq4x",
+      "loveId": "",
+      "enemyId": "",
+      "stats": {
+        "str": 0,
+        "rng": 0,
+        "hp": 0,
+        "int": 0,
+        "spd": 0,
+        "cha": 0,
+        "lck": 0
+      },
+      "traitIds": []
+    },
+    {
+      "id": "c_mxt9ynyvraee",
+      "codeNum": 45,
+      "name": "Vano",
+      "alive": true,
+      "isKitten": false,
+      "cls": "Без ошейника",
+      "vet": false,
+      "superVet": false,
+      "hasSkill": false,
+      "skillTier": 1,
+      "gender": "M",
+      "orient": "het",
+      "temp": "agg",
+      "momId": "c_mxu3ald1zpfd",
+      "dadId": "c_mxu398dkvlzf",
+      "loveId": "c_mxu6lvbhix1a",
+      "enemyId": "c_mxu9lsvprjkd",
+      "stats": {
+        "str": 7,
+        "rng": 5,
+        "hp": 4,
+        "int": 5,
+        "spd": 6,
+        "cha": 7,
+        "lck": 3
+      },
+      "traitIds": [
+        "c_mxu21eroq4sa",
+        "c_mxrygvicx1xf",
+        "c_mxu23fihdrf7"
+      ]
+    },
+    {
+      "id": "c_mxu398dkvlzf",
+      "codeNum": 46,
+      "name": "Mr. Jynx",
+      "alive": false,
+      "gender": "M",
+      "orient": "het",
+      "temp": "neu",
+      "momId": "c_mxs05omsenl2",
+      "dadId": "c_mxs07bdac7ni",
+      "loveId": "",
+      "enemyId": "",
+      "stats": {
+        "str": 0,
+        "rng": 0,
+        "hp": 0,
+        "int": 0,
+        "spd": 0,
+        "cha": 0,
+        "lck": 0
+      },
+      "traitIds": []
+    },
+    {
+      "id": "c_mxu3ald1zpfd",
+      "codeNum": 47,
+      "name": "Henrietta",
+      "alive": false,
+      "gender": "F",
+      "orient": "het",
+      "temp": "neu",
+      "momId": "c_mxt80gfkp20s",
+      "dadId": "c_mxu3bcmm34iw",
+      "loveId": "",
+      "enemyId": "",
+      "stats": {
+        "str": 0,
+        "rng": 0,
+        "hp": 0,
+        "int": 0,
+        "spd": 0,
+        "cha": 0,
+        "lck": 0
+      },
+      "traitIds": []
+    },
+    {
+      "id": "c_mxu3bcmm34iw",
+      "codeNum": 48,
+      "name": "Landon Knight",
+      "alive": false,
+      "gender": "M",
+      "orient": "het",
+      "temp": "neu",
+      "momId": "",
+      "dadId": "",
+      "loveId": "",
+      "enemyId": "",
+      "stats": {
+        "str": 0,
+        "rng": 0,
+        "hp": 0,
+        "int": 0,
+        "spd": 0,
+        "cha": 0,
+        "lck": 0
+      },
+      "traitIds": []
+    },
+    {
+      "id": "c_mxu66t9b42ze",
+      "codeNum": 49,
+      "name": "Tiny Tina",
+      "alive": true,
+      "isKitten": false,
+      "cls": "Мясник",
+      "vet": true,
+      "superVet": false,
+      "hasSkill": true,
+      "skillTier": 3,
+      "gender": "F",
+      "orient": "bi",
+      "temp": "neu",
+      "momId": "c_mxu6obzt4l1v",
+      "dadId": "c_mxu6p1cbwqzo",
+      "loveId": "",
+      "enemyId": "c_mxu7u1d14acb",
+      "stats": {
+        "str": 7,
+        "rng": 6,
+        "hp": 6,
+        "int": 5,
+        "spd": 6,
+        "cha": 7,
+        "lck": 4
+      },
+      "traitIds": [
+        "c_mxu68q7li372",
+        "c_mxu69fn4u9ii",
+        "c_mxu6d83p7imz",
+        "c_mxu6ape4xfrd",
+        "c_mxu6ber4ui6v",
+        "c_mxu6c1re6eaj"
+      ]
+    },
+    {
+      "id": "c_mxu6gnhydgmy",
+      "codeNum": 50,
+      "name": "Inari",
+      "alive": false,
+      "gender": "?",
+      "orient": "het",
+      "temp": "neu",
+      "momId": "c_mxt984fvy2kw",
+      "dadId": "c_mxs07bdac7ni",
+      "loveId": "",
+      "enemyId": "",
+      "stats": {
+        "str": 0,
+        "rng": 0,
+        "hp": 0,
+        "int": 0,
+        "spd": 0,
+        "cha": 0,
+        "lck": 0
+      },
+      "traitIds": []
+    },
+    {
+      "id": "c_mxu6ia9cd4so",
+      "codeNum": 51,
+      "name": "Tiggs",
+      "alive": false,
+      "gender": "M",
+      "orient": "het",
+      "temp": "neu",
+      "momId": "c_mxt984fvy2kw",
+      "dadId": "c_mxs05omsenl2",
+      "loveId": "",
+      "enemyId": "",
+      "stats": {
+        "str": 0,
+        "rng": 0,
+        "hp": 0,
+        "int": 0,
+        "spd": 0,
+        "cha": 0,
+        "lck": 0
+      },
+      "traitIds": []
+    },
+    {
+      "id": "c_mxu6k12b4oyl",
+      "codeNum": 52,
+      "name": "Tori",
+      "alive": false,
+      "gender": "M",
+      "orient": "het",
+      "temp": "neu",
+      "momId": "c_mxu6gnhydgmy",
+      "dadId": "c_mxu6ia9cd4so",
+      "loveId": "",
+      "enemyId": "",
+      "stats": {
+        "str": 0,
+        "rng": 0,
+        "hp": 0,
+        "int": 0,
+        "spd": 0,
+        "cha": 0,
+        "lck": 0
+      },
+      "traitIds": []
+    },
+    {
+      "id": "c_mxu6lvbhix1a",
+      "codeNum": 53,
+      "name": "The Creature",
+      "alive": false,
+      "gender": "?",
+      "orient": "het",
+      "temp": "neu",
+      "momId": "c_mxs0b49s6s51",
+      "dadId": "c_mxu6k12b4oyl",
+      "loveId": "",
+      "enemyId": "",
+      "stats": {
+        "str": 0,
+        "rng": 0,
+        "hp": 0,
+        "int": 0,
+        "spd": 0,
+        "cha": 0,
+        "lck": 0
+      },
+      "traitIds": []
+    },
+    {
+      "id": "c_mxu6n3743oid",
+      "codeNum": 54,
+      "name": "Cooler Cat",
+      "alive": false,
+      "gender": "M",
+      "orient": "het",
+      "temp": "neu",
+      "momId": "c_mxu6lvbhix1a",
+      "dadId": "c_mxs09l1acvh9",
+      "loveId": "",
+      "enemyId": "",
+      "stats": {
+        "str": 0,
+        "rng": 0,
+        "hp": 0,
+        "int": 0,
+        "spd": 0,
+        "cha": 0,
+        "lck": 0
+      },
+      "traitIds": []
+    },
+    {
+      "id": "c_mxu6obzt4l1v",
+      "codeNum": 55,
+      "name": "Squeegee",
+      "alive": false,
+      "gender": "?",
+      "orient": "het",
+      "temp": "neu",
+      "momId": "c_mxu3ald1zpfd",
+      "dadId": "c_mxu6n3743oid",
+      "loveId": "",
+      "enemyId": "",
+      "stats": {
+        "str": 0,
+        "rng": 0,
+        "hp": 0,
+        "int": 0,
+        "spd": 0,
+        "cha": 0,
+        "lck": 0
+      },
+      "traitIds": []
+    },
+    {
+      "id": "c_mxu6p1cbwqzo",
+      "codeNum": 56,
+      "name": "Botas",
+      "alive": false,
+      "isKitten": false,
+      "cls": "Без ошейника",
+      "vet": false,
+      "superVet": false,
+      "hasSkill": false,
+      "skillTier": 1,
+      "gender": "M",
+      "orient": "het",
+      "temp": "neu",
+      "momId": "c_mxs0b49s6s51",
+      "dadId": "c_mxu6ia9cd4so",
+      "loveId": "",
+      "enemyId": "",
+      "stats": {
+        "str": 0,
+        "rng": 0,
+        "hp": 0,
+        "int": 0,
+        "spd": 0,
+        "cha": 0,
+        "lck": 0
+      },
+      "traitIds": []
+    },
+    {
+      "id": "c_mxu6rv9azauf",
+      "codeNum": 57,
+      "name": "Shankley",
+      "alive": true,
+      "isKitten": false,
+      "cls": "Без ошейника",
+      "vet": false,
+      "superVet": false,
+      "hasSkill": true,
+      "skillTier": 3,
+      "gender": "M",
+      "orient": "het",
+      "temp": "neu",
+      "momId": "",
+      "dadId": "",
+      "loveId": "c_mxu6yoq3igej",
+      "enemyId": "c_mxu6p1cbwqzo",
+      "stats": {
+        "str": 7,
+        "rng": 4,
+        "hp": 7,
+        "int": 6,
+        "spd": 5,
+        "cha": 3,
+        "lck": 4
+      },
+      "traitIds": []
+    },
+    {
+      "id": "c_mxu6tm5xf16a",
+      "codeNum": 58,
+      "name": "Grogu",
+      "alive": true,
+      "isKitten": false,
+      "cls": "Без ошейника",
+      "vet": false,
+      "superVet": false,
+      "hasSkill": false,
+      "skillTier": 1,
+      "gender": "?",
+      "orient": "bi",
+      "temp": "agg",
+      "momId": "",
+      "dadId": "",
+      "loveId": "c_mxu6p1cbwqzo",
+      "enemyId": "c_mxu6yoq3igej",
+      "stats": {
+        "str": 4,
+        "rng": 3,
+        "hp": 7,
+        "int": 7,
+        "spd": 4,
+        "cha": 6,
+        "lck": 7
+      },
+      "traitIds": []
+    },
+    {
+      "id": "c_mxu6wkjhjmk9",
+      "codeNum": 59,
+      "name": "Mr. Hops",
+      "alive": true,
+      "isKitten": false,
+      "cls": "Охотник",
+      "vet": true,
+      "superVet": false,
+      "hasSkill": true,
+      "skillTier": 2,
+      "gender": "M",
+      "orient": "het",
+      "temp": "kind",
+      "momId": "c_mxu6yoq3igej",
+      "dadId": "c_mxu7003vgf4s",
+      "loveId": "",
+      "enemyId": "",
+      "stats": {
+        "str": 4,
+        "rng": 7,
+        "hp": 6,
+        "int": 6,
+        "spd": 4,
+        "cha": 7,
+        "lck": 6
+      },
+      "traitIds": []
+    },
+    {
+      "id": "c_mxu6yoq3igej",
+      "codeNum": 60,
+      "name": "Ninny",
+      "alive": false,
+      "gender": "F",
+      "orient": "het",
+      "temp": "neu",
+      "momId": "c_mxu72ilhp5it",
+      "dadId": "c_mxrywpd36jfh",
+      "loveId": "",
+      "enemyId": "",
+      "stats": {
+        "str": 0,
+        "rng": 0,
+        "hp": 0,
+        "int": 0,
+        "spd": 0,
+        "cha": 0,
+        "lck": 0
+      },
+      "traitIds": []
+    },
+    {
+      "id": "c_mxu7003vgf4s",
+      "codeNum": 61,
+      "name": "Sir Henry Macduff",
+      "alive": false,
+      "gender": "M",
+      "orient": "het",
+      "temp": "neu",
+      "momId": "c_mxu72ilhp5it",
+      "dadId": "c_mxu73s8xcwtp",
+      "loveId": "",
+      "enemyId": "",
+      "stats": {
+        "str": 0,
+        "rng": 0,
+        "hp": 0,
+        "int": 0,
+        "spd": 0,
+        "cha": 0,
+        "lck": 0
+      },
+      "traitIds": []
+    },
+    {
+      "id": "c_mxu72ilhp5it",
+      "codeNum": 62,
+      "name": "Gretta",
+      "alive": false,
+      "gender": "F",
+      "orient": "het",
+      "temp": "neu",
+      "momId": "c_mxu77afqiy4c",
+      "dadId": "c_mxu76i1jcu4n",
+      "loveId": "",
+      "enemyId": "",
+      "stats": {
+        "str": 0,
+        "rng": 0,
+        "hp": 0,
+        "int": 0,
+        "spd": 0,
+        "cha": 0,
+        "lck": 0
+      },
+      "traitIds": []
+    },
+    {
+      "id": "c_mxu73s8xcwtp",
+      "codeNum": 63,
+      "name": "Maneo",
+      "alive": false,
+      "gender": "M",
+      "orient": "het",
+      "temp": "neu",
+      "momId": "",
+      "dadId": "",
+      "loveId": "",
+      "enemyId": "",
+      "stats": {
+        "str": 0,
+        "rng": 0,
+        "hp": 0,
+        "int": 0,
+        "spd": 0,
+        "cha": 0,
+        "lck": 0
+      },
+      "traitIds": []
+    },
+    {
+      "id": "c_mxu76i1jcu4n",
+      "codeNum": 64,
+      "name": "Bubba Luke",
+      "alive": false,
+      "gender": "M",
+      "orient": "het",
+      "temp": "neu",
+      "momId": "",
+      "dadId": "",
+      "loveId": "",
+      "enemyId": "",
+      "stats": {
+        "str": 0,
+        "rng": 0,
+        "hp": 0,
+        "int": 0,
+        "spd": 0,
+        "cha": 0,
+        "lck": 0
+      },
+      "traitIds": []
+    },
+    {
+      "id": "c_mxu77afqiy4c",
+      "codeNum": 65,
+      "name": "Sauda",
+      "alive": false,
+      "gender": "F",
+      "orient": "het",
+      "temp": "neu",
+      "momId": "c_mxs03ud9thmt",
+      "dadId": "c_mxu398dkvlzf",
+      "loveId": "",
+      "enemyId": "",
+      "stats": {
+        "str": 0,
+        "rng": 0,
+        "hp": 0,
+        "int": 0,
+        "spd": 0,
+        "cha": 0,
+        "lck": 0
+      },
+      "traitIds": []
+    },
+    {
+      "id": "c_mxu7ihzb6ucz",
+      "codeNum": 66,
+      "name": "Kitty Girl",
+      "alive": true,
+      "isKitten": false,
+      "cls": "Без ошейника",
+      "vet": false,
+      "superVet": false,
+      "hasSkill": false,
+      "skillTier": 1,
+      "gender": "F",
+      "orient": "het",
+      "temp": "neu",
+      "momId": "c_mxryrncqtopg",
+      "dadId": "c_mxu7kerhpb6z",
+      "loveId": "c_mxubecos08xn",
+      "enemyId": "c_mxua7igzpz1m",
+      "stats": {
+        "str": 6,
+        "rng": 4,
+        "hp": 6,
+        "int": 6,
+        "spd": 6,
+        "cha": 6,
+        "lck": 7
+      },
+      "traitIds": [
+        "c_mxryf110qnbi",
+        "c_mxu68q7li372",
+        "c_mxu7ff9pvnca",
+        "c_mxu7ghubr0tu"
+      ]
+    },
+    {
+      "id": "c_mxu7kerhpb6z",
+      "codeNum": 67,
+      "name": "Krispy Bits",
+      "alive": false,
+      "gender": "M",
+      "orient": "het",
+      "temp": "neu",
+      "momId": "c_mxu7lnspulat",
+      "dadId": "c_mxu73s8xcwtp",
+      "loveId": "",
+      "enemyId": "",
+      "stats": {
+        "str": 0,
+        "rng": 0,
+        "hp": 0,
+        "int": 0,
+        "spd": 0,
+        "cha": 0,
+        "lck": 0
+      },
+      "traitIds": []
+    },
+    {
+      "id": "c_mxu7lnspulat",
+      "codeNum": 68,
+      "name": "Lyuba",
+      "alive": false,
+      "gender": "F",
+      "orient": "het",
+      "temp": "neu",
+      "momId": "",
+      "dadId": "",
+      "loveId": "",
+      "enemyId": "",
+      "stats": {
+        "str": 0,
+        "rng": 0,
+        "hp": 0,
+        "int": 0,
+        "spd": 0,
+        "cha": 0,
+        "lck": 0
+      },
+      "traitIds": []
+    },
+    {
+      "id": "c_mxu7u1d14acb",
+      "codeNum": 69,
+      "name": "Eros",
+      "alive": true,
+      "isKitten": false,
+      "cls": "Шут",
+      "vet": true,
+      "superVet": false,
+      "hasSkill": true,
+      "skillTier": 2,
+      "gender": "M",
+      "orient": "het",
+      "temp": "neu",
+      "momId": "c_mxu7xjiagutg",
+      "dadId": "c_mxu7v39kd0dx",
+      "loveId": "c_mxryaeo75imd",
+      "enemyId": "c_mxu9r6p61d00",
+      "stats": {
+        "str": 6,
+        "rng": 7,
+        "hp": 6,
+        "int": 5,
+        "spd": 4,
+        "cha": 7,
+        "lck": 6
+      },
+      "traitIds": [
+        "c_mxu7ottt2tu0",
+        "c_mxsgg14kkasp",
+        "c_mxrygvicx1xf",
+        "c_mxu7pj3nvhwc",
+        "c_mxu7qv3wlnx0"
+      ]
+    },
+    {
+      "id": "c_mxu7v39kd0dx",
+      "codeNum": 70,
+      "name": "McTrahen",
+      "alive": false,
+      "gender": "?",
+      "orient": "het",
+      "temp": "neu",
+      "momId": "c_mxu77afqiy4c",
+      "dadId": "c_mxu6ia9cd4so",
+      "loveId": "",
+      "enemyId": "",
+      "stats": {
+        "str": 0,
+        "rng": 0,
+        "hp": 0,
+        "int": 0,
+        "spd": 0,
+        "cha": 0,
+        "lck": 0
+      },
+      "traitIds": []
+    },
+    {
+      "id": "c_mxu7wn2x2vmj",
+      "codeNum": 71,
+      "name": "Florek",
+      "alive": false,
+      "gender": "M",
+      "orient": "het",
+      "temp": "neu",
+      "momId": "c_mxryrncqtopg",
+      "dadId": "c_mxryt8m343n6",
+      "loveId": "",
+      "enemyId": "",
+      "stats": {
+        "str": 0,
+        "rng": 0,
+        "hp": 0,
+        "int": 0,
+        "spd": 0,
+        "cha": 0,
+        "lck": 0
+      },
+      "traitIds": []
+    },
+    {
+      "id": "c_mxu7xjiagutg",
+      "codeNum": 72,
+      "name": "Ibra",
+      "alive": false,
+      "gender": "?",
+      "orient": "het",
+      "temp": "neu",
+      "momId": "c_mxu72ilhp5it",
+      "dadId": "c_mxu7wn2x2vmj",
+      "loveId": "",
+      "enemyId": "",
+      "stats": {
+        "str": 0,
+        "rng": 0,
+        "hp": 0,
+        "int": 0,
+        "spd": 0,
+        "cha": 0,
+        "lck": 0
+      },
+      "traitIds": []
+    },
+    {
+      "id": "c_mxu81a5xconz",
+      "codeNum": 73,
+      "name": "Noomi",
+      "alive": true,
+      "isKitten": false,
+      "cls": "Без ошейника",
+      "vet": false,
+      "superVet": false,
+      "hasSkill": false,
+      "skillTier": 1,
+      "gender": "F",
+      "orient": "bi",
+      "temp": "kind",
+      "momId": "c_mxu82u0x97o7",
+      "dadId": "c_mxu9ez1qwy61",
+      "loveId": "c_mxu6wkjhjmk9",
+      "enemyId": "c_mxueus5fg9fx",
+      "stats": {
+        "str": 7,
+        "rng": 7,
+        "hp": 6,
+        "int": 5,
+        "spd": 6,
+        "cha": 7,
+        "lck": 6
+      },
+      "traitIds": [
+        "c_mxrygvicx1xf"
+      ]
+    },
+    {
+      "id": "c_mxu82u0x97o7",
+      "codeNum": 74,
+      "name": "Ann",
+      "alive": false,
+      "gender": "F",
+      "orient": "het",
+      "temp": "neu",
+      "momId": "c_mxt80gfkp20s",
+      "dadId": "c_mxu3bcmm34iw",
+      "loveId": "",
+      "enemyId": "",
+      "stats": {
+        "str": 0,
+        "rng": 0,
+        "hp": 0,
+        "int": 0,
+        "spd": 0,
+        "cha": 0,
+        "lck": 0
+      },
+      "traitIds": []
+    },
+    {
+      "id": "c_mxu8cwyo82am",
+      "codeNum": 75,
+      "name": "Jeff",
+      "alive": false,
+      "gender": "M",
+      "orient": "het",
+      "temp": "neu",
+      "momId": "c_mxs0b49s6s51",
+      "dadId": "c_mxrywpd36jfh",
+      "loveId": "",
+      "enemyId": "",
+      "stats": {
+        "str": 0,
+        "rng": 0,
+        "hp": 0,
+        "int": 0,
+        "spd": 0,
+        "cha": 0,
+        "lck": 0
+      },
+      "traitIds": []
+    },
+    {
+      "id": "c_mxu9d4mtffh8",
+      "codeNum": 76,
+      "name": "Mr. Meow",
+      "alive": false,
+      "gender": "M",
+      "orient": "het",
+      "temp": "neu",
+      "momId": "",
+      "dadId": "",
+      "loveId": "",
+      "enemyId": "",
+      "stats": {
+        "str": 0,
+        "rng": 0,
+        "hp": 0,
+        "int": 0,
+        "spd": 0,
+        "cha": 0,
+        "lck": 0
+      },
+      "traitIds": []
+    },
+    {
+      "id": "c_mxu9e2gbcl5j",
+      "codeNum": 77,
+      "name": "Nessie",
+      "alive": false,
+      "gender": "F",
+      "orient": "het",
+      "temp": "neu",
+      "momId": "c_mxu72ilhp5it",
+      "dadId": "c_mxu9d4mtffh8",
+      "loveId": "",
+      "enemyId": "",
+      "stats": {
+        "str": 0,
+        "rng": 0,
+        "hp": 0,
+        "int": 0,
+        "spd": 0,
+        "cha": 0,
+        "lck": 0
+      },
+      "traitIds": []
+    },
+    {
+      "id": "c_mxu9ez1qwy61",
+      "codeNum": 78,
+      "name": "Dev",
+      "alive": false,
+      "gender": "M",
+      "orient": "het",
+      "temp": "neu",
+      "momId": "c_mxu9e2gbcl5j",
+      "dadId": "c_mxu8cwyo82am",
+      "loveId": "",
+      "enemyId": "",
+      "stats": {
+        "str": 0,
+        "rng": 0,
+        "hp": 0,
+        "int": 0,
+        "spd": 0,
+        "cha": 0,
+        "lck": 0
+      },
+      "traitIds": []
+    },
+    {
+      "id": "c_mxu9lsvprjkd",
+      "codeNum": 79,
+      "name": "Tux",
+      "alive": true,
+      "isKitten": false,
+      "cls": "Без ошейника",
+      "vet": false,
+      "superVet": false,
+      "hasSkill": true,
+      "skillTier": 3,
+      "gender": "M",
+      "orient": "het",
+      "temp": "kind",
+      "momId": "c_mxu7v39kd0dx",
+      "dadId": "c_mxu7003vgf4s",
+      "loveId": "c_mxufgr57av37",
+      "enemyId": "c_mxuaazxr8m1n",
+      "stats": {
+        "str": 4,
+        "rng": 7,
+        "hp": 6,
+        "int": 6,
+        "spd": 6,
+        "cha": 6,
+        "lck": 5
+      },
+      "traitIds": [
+        "c_mxu6umel7atk",
+        "c_mxu9jkt4ecfz",
+        "c_mxu7pj3nvhwc",
+        "c_mxu9inyvrnd7"
+      ]
+    },
+    {
+      "id": "c_mxu9r6p61d00",
+      "codeNum": 80,
+      "name": "El Gato De Auge",
+      "alive": true,
+      "isKitten": false,
+      "cls": "Без ошейника",
+      "vet": false,
+      "superVet": false,
+      "hasSkill": false,
+      "skillTier": 1,
+      "gender": "M",
+      "orient": "het",
+      "temp": "neu",
+      "momId": "c_mxu6tm5xf16a",
+      "dadId": "c_mxu9ve9r7g91",
+      "loveId": "c_mxua1pdzi1az",
+      "enemyId": "c_mxubcrxak33o",
+      "stats": {
+        "str": 6,
+        "rng": 7,
+        "hp": 6,
+        "int": 7,
+        "spd": 4,
+        "cha": 7,
+        "lck": 7
+      },
+      "traitIds": [
+        "c_mxu6umel7atk",
+        "c_mxrygvicx1xf"
+      ]
+    },
+    {
+      "id": "c_mxu9trnt3yc0",
+      "codeNum": 81,
+      "name": "Snowbelle",
+      "alive": false,
+      "gender": "F",
+      "orient": "het",
+      "temp": "neu",
+      "momId": "c_mxu6gnhydgmy",
+      "dadId": "c_mxu9d4mtffh8",
+      "loveId": "",
+      "enemyId": "",
+      "stats": {
+        "str": 0,
+        "rng": 0,
+        "hp": 0,
+        "int": 0,
+        "spd": 0,
+        "cha": 0,
+        "lck": 0
+      },
+      "traitIds": []
+    },
+    {
+      "id": "c_mxu9ve9r7g91",
+      "codeNum": 82,
+      "name": "Waffle Stomp",
+      "alive": false,
+      "gender": "M",
+      "orient": "het",
+      "temp": "neu",
+      "momId": "c_mxu9trnt3yc0",
+      "dadId": "c_mxu7003vgf4s",
+      "loveId": "",
+      "enemyId": "",
+      "stats": {
+        "str": 0,
+        "rng": 0,
+        "hp": 0,
+        "int": 0,
+        "spd": 0,
+        "cha": 0,
+        "lck": 0
+      },
+      "traitIds": []
+    },
+    {
+      "id": "c_mxua1pdzi1az",
+      "codeNum": 83,
+      "name": "Mjao",
+      "alive": true,
+      "isKitten": false,
+      "cls": "Вор",
+      "vet": true,
+      "superVet": false,
+      "hasSkill": true,
+      "skillTier": 2,
+      "gender": "?",
+      "orient": "het",
+      "temp": "neu",
+      "momId": "c_mxua2v4jvacc",
+      "dadId": "c_mxt8e271ma68",
+      "loveId": "c_mxu9r6p61d00",
+      "enemyId": "c_mxryaeo75imd",
+      "stats": {
+        "str": 6,
+        "rng": 6,
+        "hp": 6,
+        "int": 5,
+        "spd": 4,
+        "cha": 7,
+        "lck": 5
+      },
+      "traitIds": [
+        "c_mxua0607jpm1",
+        "c_mxu9zb4a268z",
+        "c_mxsgmaylhm6z",
+        "c_mxsgozr8vx7q"
+      ]
+    },
+    {
+      "id": "c_mxua2v4jvacc",
+      "codeNum": 84,
+      "name": "Palim",
+      "alive": false,
+      "gender": "?",
+      "orient": "het",
+      "temp": "neu",
+      "momId": "c_mxt80gfkp20s",
+      "dadId": "c_mxu9ez1qwy61",
+      "loveId": "",
+      "enemyId": "",
+      "stats": {
+        "str": 0,
+        "rng": 0,
+        "hp": 0,
+        "int": 0,
+        "spd": 0,
+        "cha": 0,
+        "lck": 0
+      },
+      "traitIds": [],
+      "superVet": false
+    },
+    {
+      "id": "c_mxua7igzpz1m",
+      "codeNum": 85,
+      "name": "Luly",
+      "alive": true,
+      "isKitten": false,
+      "cls": "Маг",
+      "vet": true,
+      "superVet": true,
+      "hasSkill": true,
+      "skillTier": 1,
+      "gender": "F",
+      "orient": "het",
+      "temp": "agg",
+      "momId": "c_mxu6lvbhix1a",
+      "dadId": "c_mxu6wkjhjmk9",
+      "loveId": "c_mxuaomb7x5rl",
+      "enemyId": "c_mxu66t9b42ze",
+      "stats": {
+        "str": 4,
+        "rng": 7,
+        "hp": 6,
+        "int": 6,
+        "spd": 6,
+        "cha": 7,
+        "lck": 6
+      },
+      "traitIds": [
+        "c_mxu21eroq4sa",
+        "c_mxu6umel7atk"
+      ]
+    },
+    {
+      "id": "c_mxuaazxr8m1n",
+      "codeNum": 86,
+      "name": "Tasiyana",
+      "alive": true,
+      "isKitten": false,
+      "cls": "Без ошейника",
+      "vet": false,
+      "superVet": false,
+      "hasSkill": true,
+      "skillTier": 3,
+      "gender": "F",
+      "orient": "het",
+      "temp": "agg",
+      "momId": "c_mxu6yoq3igej",
+      "dadId": "c_mxu6rv9azauf",
+      "loveId": "c_mxua2v4jvacc",
+      "enemyId": "c_mxuc0qcs5rwe",
+      "stats": {
+        "str": 7,
+        "rng": 7,
+        "hp": 7,
+        "int": 6,
+        "spd": 4,
+        "cha": 3,
+        "lck": 6
+      },
+      "traitIds": []
+    },
+    {
+      "id": "c_mxuafeouilgh",
+      "codeNum": 87,
+      "name": "Fuzzo",
+      "alive": true,
+      "isKitten": false,
+      "cls": "Без ошейника",
+      "vet": false,
+      "superVet": false,
+      "hasSkill": false,
+      "skillTier": 1,
+      "gender": "?",
+      "orient": "het",
+      "temp": "neu",
+      "momId": "c_mxu81a5xconz",
+      "dadId": "c_mxu6wkjhjmk9",
+      "loveId": "c_mxsgqnm9mq2d",
+      "enemyId": "c_mxuboi2hnmky",
+      "stats": {
+        "str": 7,
+        "rng": 7,
+        "hp": 6,
+        "int": 6,
+        "spd": 4,
+        "cha": 7,
+        "lck": 6
+      },
+      "traitIds": [
+        "c_mxrygvicx1xf",
+        "c_mxuacm92hzgy"
+      ]
+    },
+    {
+      "id": "c_mxuaia1trn5c",
+      "codeNum": 88,
+      "name": "Gosha",
+      "alive": true,
+      "isKitten": false,
+      "cls": "Без ошейника",
+      "vet": false,
+      "superVet": false,
+      "hasSkill": false,
+      "skillTier": 1,
+      "gender": "M",
+      "orient": "het",
+      "temp": "kind",
+      "momId": "",
+      "dadId": "",
+      "loveId": "c_mxu82u0x97o7",
+      "enemyId": "c_mxu6wkjhjmk9",
+      "stats": {
+        "str": 7,
+        "rng": 6,
+        "hp": 3,
+        "int": 5,
+        "spd": 5,
+        "cha": 4,
+        "lck": 7
+      },
+      "traitIds": []
+    },
+    {
+      "id": "c_mxuaomb7x5rl",
+      "codeNum": 89,
+      "name": "Shuu",
+      "alive": true,
+      "isKitten": false,
+      "cls": "Охотник",
+      "vet": true,
+      "superVet": true,
+      "hasSkill": true,
+      "skillTier": 1,
+      "gender": "?",
+      "orient": "het",
+      "temp": "kind",
+      "momId": "c_mxuapwz064bp",
+      "dadId": "c_mxu6wkjhjmk9",
+      "loveId": "c_mxua7igzpz1m",
+      "enemyId": "c_mxucpwvzrj58",
+      "stats": {
+        "str": 4,
+        "rng": 7,
+        "hp": 6,
+        "int": 4,
+        "spd": 4,
+        "cha": 7,
+        "lck": 6
+      },
+      "traitIds": [
+        "c_mxu6umel7atk",
+        "c_mxualk2d0ixs",
+        "c_mxsgk0eowmeb",
+        "c_mxsgkuvh3cwx",
+        "c_mxsgmaylhm6z"
+      ]
+    },
+    {
+      "id": "c_mxuapwz064bp",
+      "codeNum": 90,
+      "name": "Swag",
+      "alive": false,
+      "gender": "?",
+      "orient": "het",
+      "temp": "neu",
+      "momId": "c_mxu9e2gbcl5j",
+      "dadId": "c_mxsgqnm9mq2d",
+      "loveId": "",
+      "enemyId": "",
+      "stats": {
+        "str": 0,
+        "rng": 0,
+        "hp": 0,
+        "int": 0,
+        "spd": 0,
+        "cha": 0,
+        "lck": 0
+      },
+      "traitIds": []
+    },
+    {
+      "id": "c_mxuasu0q8fdg",
+      "codeNum": 91,
+      "name": "Jhordan",
+      "alive": true,
+      "isKitten": false,
+      "cls": "Без ошейника",
+      "vet": false,
+      "superVet": false,
+      "hasSkill": false,
+      "skillTier": 1,
+      "gender": "M",
+      "orient": "het",
+      "temp": "kind",
+      "momId": "c_mxu7lnspulat",
+      "dadId": "c_mxu6tm5xf16a",
+      "loveId": "",
+      "enemyId": "c_mxuave2al490",
+      "stats": {
+        "str": 5,
+        "rng": 3,
+        "hp": 5,
+        "int": 7,
+        "spd": 7,
+        "cha": 5,
+        "lck": 7
+      },
+      "traitIds": []
+    },
+    {
+      "id": "c_mxuave2al490",
+      "codeNum": 92,
+      "name": "Arthas",
+      "alive": true,
+      "isKitten": false,
+      "cls": "Воин",
+      "vet": true,
+      "superVet": false,
+      "hasSkill": true,
+      "skillTier": 2,
+      "gender": "M",
+      "orient": "het",
+      "temp": "kind",
+      "momId": "c_mxu82u0x97o7",
+      "dadId": "c_mxt9ynyvraee",
+      "loveId": "c_mxufnlvp8tmk",
+      "enemyId": "c_mxu66t9b42ze",
+      "stats": {
+        "str": 7,
+        "rng": 5,
+        "hp": 4,
+        "int": 5,
+        "spd": 6,
+        "cha": 7,
+        "lck": 3
+      },
+      "traitIds": [
+        "c_mxrygvicx1xf"
+      ]
+    },
+    {
+      "id": "c_mxub1ha38tha",
+      "codeNum": 93,
+      "name": "The Dude",
+      "alive": true,
+      "isKitten": false,
+      "cls": "Охотник",
+      "vet": true,
+      "superVet": false,
+      "hasSkill": true,
+      "skillTier": 1,
+      "gender": "M",
+      "orient": "het",
+      "temp": "neu",
+      "momId": "c_mxua7igzpz1m",
+      "dadId": "c_mxuaomb7x5rl",
+      "loveId": "c_mxu3ald1zpfd",
+      "enemyId": "",
+      "stats": {
+        "str": 4,
+        "rng": 7,
+        "hp": 6,
+        "int": 6,
+        "spd": 4,
+        "cha": 7,
+        "lck": 6
+      },
+      "traitIds": [
+        "c_mxu6umel7atk",
+        "c_mxualk2d0ixs",
+        "c_mxu21eroq4sa",
+        "c_mxuazj9crtgs"
+      ]
+    },
+    {
+      "id": "c_mxub6elc6n3h",
+      "codeNum": 94,
+      "name": "Nicodemus",
+      "alive": true,
+      "isKitten": false,
+      "cls": "Без ошейника",
+      "vet": false,
+      "superVet": false,
+      "hasSkill": true,
+      "skillTier": 3,
+      "gender": "M",
+      "orient": "het",
+      "temp": "agg",
+      "momId": "c_mxuaazxr8m1n",
+      "dadId": "c_mxua2v4jvacc",
+      "loveId": "c_mxu6tm5xf16a",
+      "enemyId": "c_mxudds9nsa33",
+      "stats": {
+        "str": 7,
+        "rng": 7,
+        "hp": 6,
+        "int": 5,
+        "spd": 4,
+        "cha": 7,
+        "lck": 6
+      },
+      "traitIds": [
+        "c_mxub4kn6zwzp",
+        "c_mxsgg14kkasp",
+        "c_mxu9zb4a268z",
+        "c_mxsgmaylhm6z"
+      ]
+    },
+    {
+      "id": "c_mxub9ovsu9nq",
+      "codeNum": 95,
+      "name": "Midnite",
+      "alive": true,
+      "isKitten": false,
+      "cls": "Без ошейника",
+      "vet": false,
+      "superVet": false,
+      "hasSkill": false,
+      "skillTier": 1,
+      "gender": "?",
+      "orient": "het",
+      "temp": "kind",
+      "momId": "c_mxubecos08xn",
+      "dadId": "c_mxubgltmnx3z",
+      "loveId": "c_mxu9lsvprjkd",
+      "enemyId": "c_mxugf8f8hf51",
+      "stats": {
+        "str": 5,
+        "rng": 7,
+        "hp": 6,
+        "int": 7,
+        "spd": 4,
+        "cha": 5,
+        "lck": 5
+      },
+      "traitIds": []
+    },
+    {
+      "id": "c_mxubbnso2dnn",
+      "codeNum": 96,
+      "name": "Stalky",
+      "alive": false,
+      "gender": "?",
+      "orient": "het",
+      "temp": "neu",
+      "momId": "c_mxt8fyxaflda",
+      "dadId": "c_mxu398dkvlzf",
+      "loveId": "",
+      "enemyId": "",
+      "stats": {
+        "str": 0,
+        "rng": 0,
+        "hp": 0,
+        "int": 0,
+        "spd": 0,
+        "cha": 0,
+        "lck": 0
+      },
+      "traitIds": []
+    },
+    {
+      "id": "c_mxubcrxak33o",
+      "codeNum": 97,
+      "name": "Princess Carolyn",
+      "alive": false,
+      "gender": "F",
+      "orient": "het",
+      "temp": "neu",
+      "momId": "c_mxubbnso2dnn",
+      "dadId": "c_mxu9ve9r7g91",
+      "loveId": "",
+      "enemyId": "",
+      "stats": {
+        "str": 0,
+        "rng": 0,
+        "hp": 0,
+        "int": 0,
+        "spd": 0,
+        "cha": 0,
+        "lck": 0
+      },
+      "traitIds": []
+    },
+    {
+      "id": "c_mxubecos08xn",
+      "codeNum": 98,
+      "name": "Peteski",
+      "alive": false,
+      "gender": "?",
+      "orient": "het",
+      "temp": "neu",
+      "momId": "c_mxubcrxak33o",
+      "dadId": "c_mxu7xjiagutg",
+      "loveId": "",
+      "enemyId": "",
+      "stats": {
+        "str": 0,
+        "rng": 0,
+        "hp": 0,
+        "int": 0,
+        "spd": 0,
+        "cha": 0,
+        "lck": 0
+      },
+      "traitIds": []
+    },
+    {
+      "id": "c_mxubgltmnx3z",
+      "codeNum": 99,
+      "name": "Shylow",
+      "alive": false,
+      "gender": "M",
+      "orient": "het",
+      "temp": "neu",
+      "momId": "",
+      "dadId": "",
+      "loveId": "",
+      "enemyId": "",
+      "stats": {
+        "str": 0,
+        "rng": 0,
+        "hp": 0,
+        "int": 0,
+        "spd": 0,
+        "cha": 0,
+        "lck": 0
+      },
+      "traitIds": []
+    },
+    {
+      "id": "c_mxubkbte451d",
+      "codeNum": 100,
+      "name": "Yoruichi",
+      "alive": true,
+      "isKitten": false,
+      "cls": "Некромант",
+      "vet": true,
+      "superVet": false,
+      "hasSkill": true,
+      "skillTier": 3,
+      "gender": "F",
+      "orient": "het",
+      "temp": "kind",
+      "momId": "c_mxu6lvbhix1a",
+      "dadId": "c_mxu9r6p61d00",
+      "loveId": "c_mxuafeouilgh",
+      "enemyId": "c_mxudds9nsa33",
+      "stats": {
+        "str": 6,
+        "rng": 6,
+        "hp": 6,
+        "int": 7,
+        "spd": 6,
+        "cha": 6,
+        "lck": 6
+      },
+      "traitIds": [
+        "c_mxrygvicx1xf",
+        "c_mxu6d83p7imz",
+        "c_mxsgmaylhm6z"
+      ]
+    },
+    {
+      "id": "c_mxuboi2hnmky",
+      "codeNum": 101,
+      "name": "Vilgermina",
+      "alive": true,
+      "isKitten": false,
+      "cls": "Без ошейника",
+      "vet": false,
+      "superVet": false,
+      "hasSkill": false,
+      "skillTier": 1,
+      "gender": "F",
+      "orient": "het",
+      "temp": "neu",
+      "momId": "c_mxu81a5xconz",
+      "dadId": "c_mxubun80drji",
+      "loveId": "c_mxuci273y1wi",
+      "enemyId": "",
+      "stats": {
+        "str": 7,
+        "rng": 7,
+        "hp": 6,
+        "int": 5,
+        "spd": 4,
+        "cha": 7,
+        "lck": 6
+      },
+      "traitIds": [
+        "c_mxublsz97ga4",
+        "c_mxrygvicx1xf"
+      ]
+    },
+    {
+      "id": "c_mxubq6k8q6oj",
+      "codeNum": 102,
+      "name": "Faust",
+      "alive": false,
+      "gender": "M",
+      "orient": "het",
+      "temp": "neu",
+      "momId": "c_mxt9006mrufo",
+      "dadId": "c_mxu6ia9cd4so",
+      "loveId": "",
+      "enemyId": "",
+      "stats": {
+        "str": 0,
+        "rng": 0,
+        "hp": 0,
+        "int": 0,
+        "spd": 0,
+        "cha": 0,
+        "lck": 0
+      },
+      "traitIds": []
+    },
+    {
+      "id": "c_mxubs9q64l4v",
+      "codeNum": 103,
+      "name": "Clam",
+      "alive": false,
+      "gender": "?",
+      "orient": "het",
+      "temp": "neu",
+      "momId": "c_mxt80gfkp20s",
+      "dadId": "c_mxubq6k8q6oj",
+      "loveId": "",
+      "enemyId": "",
+      "stats": {
+        "str": 0,
+        "rng": 0,
+        "hp": 0,
+        "int": 0,
+        "spd": 0,
+        "cha": 0,
+        "lck": 0
+      },
+      "traitIds": []
+    },
+    {
+      "id": "c_mxubun80drji",
+      "codeNum": 104,
+      "name": "Weeble",
+      "alive": false,
+      "gender": "M",
+      "orient": "het",
+      "temp": "neu",
+      "momId": "c_mxubs9q64l4v",
+      "dadId": "c_mxu3bcmm34iw",
+      "loveId": "",
+      "enemyId": "",
+      "stats": {
+        "str": 0,
+        "rng": 0,
+        "hp": 0,
+        "int": 0,
+        "spd": 0,
+        "cha": 0,
+        "lck": 0
+      },
+      "traitIds": []
+    },
+    {
+      "id": "c_mxubws0ahzt3",
+      "codeNum": 105,
+      "name": "Olesha",
+      "alive": false,
+      "gender": "?",
+      "orient": "het",
+      "temp": "neu",
+      "momId": "c_mxu72ilhp5it",
+      "dadId": "c_mxt8e271ma68",
+      "loveId": "",
+      "enemyId": "",
+      "stats": {
+        "str": 0,
+        "rng": 0,
+        "hp": 0,
+        "int": 0,
+        "spd": 0,
+        "cha": 0,
+        "lck": 0
+      },
+      "traitIds": []
+    },
+    {
+      "id": "c_mxuby8bbfysl",
+      "codeNum": 106,
+      "name": "Jr",
+      "alive": true,
+      "isKitten": false,
+      "cls": "Без ошейника",
+      "vet": false,
+      "superVet": false,
+      "hasSkill": false,
+      "skillTier": 1,
+      "gender": "M",
+      "orient": "het",
+      "temp": "neu",
+      "momId": "c_mxubws0ahzt3",
+      "dadId": "c_mxt9ynyvraee",
+      "loveId": "c_mxuft4xajrvj",
+      "enemyId": "c_mxub1ha38tha",
+      "stats": {
+        "str": 7,
+        "rng": 7,
+        "hp": 6,
+        "int": 4,
+        "spd": 6,
+        "cha": 7,
+        "lck": 5
+      },
+      "traitIds": []
+    },
+    {
+      "id": "c_mxuc0qcs5rwe",
+      "codeNum": 107,
+      "name": "Humphrey",
+      "alive": true,
+      "isKitten": false,
+      "cls": "Без ошейника",
+      "vet": false,
+      "superVet": false,
+      "hasSkill": true,
+      "skillTier": 2,
+      "gender": "M",
+      "orient": "het",
+      "temp": "agg",
+      "momId": "c_mxu6lvbhix1a",
+      "dadId": "c_mxu9r6p61d00",
+      "loveId": "c_mxua2v4jvacc",
+      "enemyId": "c_mxuaazxr8m1n",
+      "stats": {
+        "str": 6,
+        "rng": 6,
+        "hp": 6,
+        "int": 4,
+        "spd": 6,
+        "cha": 7,
+        "lck": 7
+      },
+      "traitIds": [
+        "c_mxu21eroq4sa",
+        "c_mxsgmaylhm6z"
+      ]
+    },
+    {
+      "id": "c_mxuc39qr2zma",
+      "codeNum": 108,
+      "name": "Chipa",
+      "alive": false,
+      "gender": "M",
+      "orient": "het",
+      "temp": "neu",
+      "momId": "c_mxt8fyxaflda",
+      "dadId": "c_mxu398dkvlzf",
+      "loveId": "",
+      "enemyId": "",
+      "stats": {
+        "str": 0,
+        "rng": 0,
+        "hp": 0,
+        "int": 0,
+        "spd": 0,
+        "cha": 0,
+        "lck": 0
+      },
+      "traitIds": []
+    },
+    {
+      "id": "c_mxucca76nsjx",
+      "codeNum": 109,
+      "name": "Rakin",
+      "alive": true,
+      "isKitten": false,
+      "cls": "Без ошейника",
+      "vet": false,
+      "superVet": false,
+      "hasSkill": true,
+      "skillTier": 2,
+      "gender": "M",
+      "orient": "het",
+      "temp": "agg",
+      "momId": "c_mxu82u0x97o7",
+      "dadId": "c_mxuc39qr2zma",
+      "loveId": "",
+      "enemyId": "c_mxu7kerhpb6z",
+      "stats": {
+        "str": 7,
+        "rng": 5,
+        "hp": 6,
+        "int": 5,
+        "spd": 6,
+        "cha": 7,
+        "lck": 4
+      },
+      "traitIds": [
+        "c_mxuc4uzgqs0r",
+        "c_mxsgg14kkasp",
+        "c_mxuc9o897qbo",
+        "c_mxrygvicx1xf",
+        "c_mxsgk0eowmeb",
+        "c_mxucauv8g317"
+      ]
+    },
+    {
+      "id": "c_mxuci273y1wi",
+      "codeNum": 110,
+      "name": "Rajko",
+      "alive": true,
+      "isKitten": false,
+      "cls": "Без ошейника",
+      "vet": false,
+      "superVet": false,
+      "hasSkill": true,
+      "skillTier": 2,
+      "gender": "M",
+      "orient": "het",
+      "temp": "agg",
+      "momId": "c_mxu66t9b42ze",
+      "dadId": "c_mxsgqnm9mq2d",
+      "loveId": "c_mxuboi2hnmky",
+      "enemyId": "c_mxsgqnm9mq2d",
+      "stats": {
+        "str": 7,
+        "rng": 6,
+        "hp": 6,
+        "int": 5,
+        "spd": 6,
+        "cha": 7,
+        "lck": 4
+      },
+      "traitIds": [
+        "c_mxsgg14kkasp",
+        "c_mxu6d83p7imz",
+        "c_mxu6ber4ui6v",
+        "c_mxuce7ge0pih"
+      ]
+    },
+    {
+      "id": "c_mxucl77ky5tc",
+      "codeNum": 111,
+      "name": "Zuki",
+      "alive": true,
+      "isKitten": false,
+      "cls": "Без ошейника",
+      "vet": false,
+      "superVet": false,
+      "hasSkill": false,
+      "skillTier": 1,
+      "gender": "M",
+      "orient": "het",
+      "temp": "neu",
+      "momId": "c_mxucmpib0k4v",
+      "dadId": "c_mxubecos08xn",
+      "loveId": "",
+      "enemyId": "",
+      "stats": {
+        "str": 7,
+        "rng": 7,
+        "hp": 6,
+        "int": 7,
+        "spd": 4,
+        "cha": 7,
+        "lck": 6
+      },
+      "traitIds": [
+        "d_ibs",
+        "c_mxryf110qnbi",
+        "c_mxsgg14kkasp",
+        "c_mxrygvicx1xf",
+        "c_mxsgk0eowmeb",
+        "c_mxryiap71mwi"
+      ]
+    },
+    {
+      "id": "c_mxucmpib0k4v",
+      "codeNum": 112,
+      "name": "Minerva",
+      "alive": false,
+      "gender": "F",
+      "orient": "het",
+      "temp": "neu",
+      "momId": "c_mxuafeouilgh",
+      "dadId": "c_mxsgqnm9mq2d",
+      "loveId": "",
+      "enemyId": "",
+      "stats": {
+        "str": 0,
+        "rng": 0,
+        "hp": 0,
+        "int": 0,
+        "spd": 0,
+        "cha": 0,
+        "lck": 0
+      },
+      "traitIds": []
+    },
+    {
+      "id": "c_mxucpwvzrj58",
+      "codeNum": 113,
+      "name": "Mikey",
+      "alive": true,
+      "isKitten": false,
+      "cls": "Без ошейника",
+      "vet": false,
+      "superVet": false,
+      "hasSkill": true,
+      "skillTier": 3,
+      "gender": "M",
+      "orient": "het",
+      "temp": "agg",
+      "momId": "",
+      "dadId": "",
+      "loveId": "c_mxua7igzpz1m",
+      "enemyId": "c_mxu9lsvprjkd",
+      "stats": {
+        "str": 4,
+        "rng": 5,
+        "hp": 7,
+        "int": 7,
+        "spd": 5,
+        "cha": 6,
+        "lck": 4
+      },
+      "traitIds": []
+    },
+    {
+      "id": "c_mxucssjqw4sk",
+      "codeNum": 114,
+      "name": "Donker",
+      "alive": true,
+      "isKitten": false,
+      "cls": "Без ошейника",
+      "vet": false,
+      "superVet": false,
+      "hasSkill": false,
+      "skillTier": 1,
+      "gender": "?",
+      "orient": "het",
+      "temp": "kind",
+      "momId": "c_mxu6tm5xf16a",
+      "dadId": "c_mxu6wkjhjmk9",
+      "loveId": "c_mxufnlvp8tmk",
+      "enemyId": "c_mxu66t9b42ze",
+      "stats": {
+        "str": 4,
+        "rng": 3,
+        "hp": 6,
+        "int": 7,
+        "spd": 4,
+        "cha": 7,
+        "lck": 7
+      },
+      "traitIds": [
+        "c_mxu6umel7atk"
+      ]
+    },
+    {
+      "id": "c_mxud0xforvix",
+      "codeNum": 115,
+      "name": "Joel",
+      "alive": true,
+      "isKitten": false,
+      "cls": "Некромант",
+      "vet": true,
+      "superVet": false,
+      "hasSkill": true,
+      "skillTier": 2,
+      "gender": "M",
+      "orient": "het",
+      "temp": "agg",
+      "momId": "c_mxua7igzpz1m",
+      "dadId": "c_mxubecos08xn",
+      "loveId": "",
+      "enemyId": "",
+      "stats": {
+        "str": 6,
+        "rng": 7,
+        "hp": 6,
+        "int": 7,
+        "spd": 6,
+        "cha": 7,
+        "lck": 6
+      },
+      "traitIds": [
+        "c_mxu6umel7atk",
+        "c_mxuczg2gbew0",
+        "c_mxu21eroq4sa",
+        "c_mxrygvicx1xf",
+        "c_mxucxi98qlpg",
+        "c_mxucyg5io92n"
+      ]
+    },
+    {
+      "id": "c_mxud4ay65kxn",
+      "codeNum": 116,
+      "name": "Snow White",
+      "alive": true,
+      "isKitten": false,
+      "cls": "Без ошейника",
+      "vet": false,
+      "superVet": false,
+      "hasSkill": true,
+      "skillTier": 3,
+      "gender": "F",
+      "orient": "het",
+      "temp": "neu",
+      "momId": "c_mxua2v4jvacc",
+      "dadId": "c_mxu6rv9azauf",
+      "loveId": "c_mxt9ynyvraee",
+      "enemyId": "c_mxueqnamf3kv",
+      "stats": {
+        "str": 6,
+        "rng": 7,
+        "hp": 7,
+        "int": 6,
+        "spd": 5,
+        "cha": 7,
+        "lck": 5
+      },
+      "traitIds": [
+        "c_mxub4kn6zwzp",
+        "c_mxsgg14kkasp"
+      ]
+    },
+    {
+      "id": "c_mxudds9nsa33",
+      "codeNum": 117,
+      "name": "Beefcake Kenobi",
+      "alive": true,
+      "isKitten": false,
+      "cls": "Клирик",
+      "vet": true,
+      "superVet": false,
+      "hasSkill": true,
+      "skillTier": 2,
+      "gender": "M",
+      "orient": "het",
+      "temp": "neu",
+      "momId": "c_mxu82u0x97o7",
+      "dadId": "c_mxudf97o7pv4",
+      "loveId": "c_mxuafeouilgh",
+      "enemyId": "",
+      "stats": {
+        "str": 7,
+        "rng": 4,
+        "hp": 6,
+        "int": 7,
+        "spd": 6,
+        "cha": 6,
+        "lck": 7
+      },
+      "traitIds": [
+        "c_mxryf110qnbi",
+        "c_mxu68q7li372",
+        "c_mxu7ff9pvnca",
+        "c_mxud993ihb2w",
+        "c_mxudaa42nd4j"
+      ]
+    },
+    {
+      "id": "c_mxudf97o7pv4",
+      "codeNum": 118,
+      "name": "Bobery",
+      "alive": false,
+      "gender": "M",
+      "orient": "het",
+      "temp": "neu",
+      "momId": "c_mxu7ihzb6ucz",
+      "dadId": "c_mxubecos08xn",
+      "loveId": "",
+      "enemyId": "",
+      "stats": {
+        "str": 0,
+        "rng": 0,
+        "hp": 0,
+        "int": 0,
+        "spd": 0,
+        "cha": 0,
+        "lck": 0
+      },
+      "traitIds": []
+    },
+    {
+      "id": "c_mxueqnamf3kv",
+      "codeNum": 119,
+      "name": "Zuzu",
+      "alive": true,
+      "gender": "F",
+      "orient": "het",
+      "temp": "agg",
+      "momId": "c_mxu6tm5xf16a",
+      "dadId": "c_mxu6wkjhjmk9",
+      "loveId": "c_mxu7u1d14acb",
+      "enemyId": "c_mxud4ay65kxn",
+      "stats": {
+        "str": 4,
+        "rng": 7,
+        "hp": 7,
+        "int": 7,
+        "spd": 4,
+        "cha": 7,
+        "lck": 7
+      },
+      "traitIds": [
+        "c_mxu6umel7atk"
+      ],
+      "superVet": false
+    },
+    {
+      "id": "c_mxueus5fg9fx",
+      "codeNum": 120,
+      "name": "Mirtilla",
+      "alive": true,
+      "isKitten": false,
+      "cls": "Без ошейника",
+      "vet": false,
+      "superVet": false,
+      "hasSkill": true,
+      "skillTier": 2,
+      "gender": "F",
+      "orient": "het",
+      "temp": "kind",
+      "momId": "c_mxu6tm5xf16a",
+      "dadId": "c_mxu6wkjhjmk9",
+      "loveId": "c_mxu6wkjhjmk9",
+      "enemyId": "",
+      "stats": {
+        "str": 4,
+        "rng": 3,
+        "hp": 7,
+        "int": 7,
+        "spd": 4,
+        "cha": 7,
+        "lck": 7
+      },
+      "traitIds": []
+    },
+    {
+      "id": "c_mxuezxqk93xz",
+      "codeNum": 121,
+      "name": "Laszlo",
+      "alive": true,
+      "isKitten": false,
+      "cls": "Клирик",
+      "vet": true,
+      "superVet": false,
+      "hasSkill": true,
+      "skillTier": 2,
+      "gender": "M",
+      "orient": "het",
+      "temp": "agg",
+      "momId": "c_mxubkbte451d",
+      "dadId": "c_mxuafeouilgh",
+      "loveId": "c_mxuf3k7ftovi",
+      "enemyId": "c_mxub6elc6n3h",
+      "stats": {
+        "str": 7,
+        "rng": 6,
+        "hp": 6,
+        "int": 7,
+        "spd": 4,
+        "cha": 6,
+        "lck": 6
+      },
+      "traitIds": [
+        "c_mxrygvicx1xf",
+        "c_mxu6d83p7imz",
+        "c_mxuacm92hzgy",
+        "c_mxsgmaylhm6z"
+      ]
+    },
+    {
+      "id": "c_mxuf3k7ftovi",
+      "codeNum": 122,
+      "name": "Cribble",
+      "alive": true,
+      "isKitten": false,
+      "cls": "Монах",
+      "vet": true,
+      "superVet": false,
+      "hasSkill": true,
+      "skillTier": 2,
+      "gender": "?",
+      "orient": "het",
+      "temp": "kind",
+      "momId": "c_mxubkbte451d",
+      "dadId": "c_mxuafeouilgh",
+      "loveId": "c_mxuezxqk93xz",
+      "enemyId": "",
+      "stats": {
+        "str": 6,
+        "rng": 7,
+        "hp": 6,
+        "int": 7,
+        "spd": 6,
+        "cha": 6,
+        "lck": 6
+      },
+      "traitIds": [
+        "c_mxrygvicx1xf",
+        "c_mxu6d83p7imz",
+        "c_mxuacm92hzgy",
+        "c_mxsgmaylhm6z"
+      ]
+    },
+    {
+      "id": "c_mxufcpzlutes",
+      "codeNum": 123,
+      "name": "Meezie",
+      "alive": true,
+      "isKitten": false,
+      "cls": "Вор",
+      "vet": true,
+      "superVet": false,
+      "hasSkill": true,
+      "skillTier": 1,
+      "gender": "F",
+      "orient": "het",
+      "temp": "kind",
+      "momId": "c_mxucmpib0k4v",
+      "dadId": "c_mxuaomb7x5rl",
+      "loveId": "c_mxu9r6p61d00",
+      "enemyId": "c_mxryaeo75imd",
+      "stats": {
+        "str": 7,
+        "rng": 7,
+        "hp": 6,
+        "int": 4,
+        "spd": 4,
+        "cha": 7,
+        "lck": 6
+      },
+      "traitIds": [
+        "c_mxu6umel7atk",
+        "c_mxsgg14kkasp",
+        "c_mxrygvicx1xf",
+        "c_mxufb4m495wz",
+        "c_mxuf8qomens2",
+        "c_mxsgk0eowmeb",
+        "c_mxsgkuvh3cwx",
+        "c_mxsgmaylhm6z"
+      ]
+    },
+    {
+      "id": "c_mxuffj2wncf2",
+      "codeNum": 124,
+      "name": "Swingy",
+      "alive": true,
+      "isKitten": false,
+      "cls": "Без ошейника",
+      "vet": false,
+      "superVet": false,
+      "hasSkill": true,
+      "skillTier": 3,
+      "gender": "M",
+      "orient": "het",
+      "temp": "neu",
+      "momId": "c_mxufgr57av37",
+      "dadId": "c_mxua2v4jvacc",
+      "loveId": "c_mxueqnamf3kv",
+      "enemyId": "c_mxub1ha38tha",
+      "stats": {
+        "str": 5,
+        "rng": 7,
+        "hp": 7,
+        "int": 5,
+        "spd": 3,
+        "cha": 7,
+        "lck": 7
+      },
+      "traitIds": [
+        "c_mxsgg14kkasp",
+        "c_mxu9zb4a268z",
+        "c_mxsgmaylhm6z"
+      ]
+    },
+    {
+      "id": "c_mxufgr57av37",
+      "codeNum": 125,
+      "name": "Ciri",
+      "alive": false,
+      "gender": "F",
+      "orient": "het",
+      "temp": "neu",
+      "momId": "c_mxt80gfkp20s",
+      "dadId": "c_mxu7kerhpb6z",
+      "loveId": "",
+      "enemyId": "",
+      "stats": {
+        "str": 0,
+        "rng": 0,
+        "hp": 0,
+        "int": 0,
+        "spd": 0,
+        "cha": 0,
+        "lck": 0
+      },
+      "traitIds": []
+    },
+    {
+      "id": "c_mxufksi3smbw",
+      "codeNum": 126,
+      "name": "Riot",
+      "alive": true,
+      "isKitten": false,
+      "cls": "Без ошейника",
+      "vet": false,
+      "superVet": false,
+      "hasSkill": true,
+      "skillTier": 2,
+      "gender": "M",
+      "orient": "het",
+      "temp": "neu",
+      "momId": "c_mxu82u0x97o7",
+      "dadId": "c_mxu6wkjhjmk9",
+      "loveId": "",
+      "enemyId": "",
+      "stats": {
+        "str": 7,
+        "rng": 7,
+        "hp": 6,
+        "int": 6,
+        "spd": 4,
+        "cha": 7,
+        "lck": 3
+      },
+      "traitIds": []
+    },
+    {
+      "id": "c_mxufmx7q1z0a",
+      "codeNum": 127,
+      "name": "Eira",
+      "alive": true,
+      "isKitten": false,
+      "cls": "Без ошейника",
+      "vet": false,
+      "superVet": false,
+      "hasSkill": true,
+      "skillTier": 2,
+      "gender": "F",
+      "orient": "bi",
+      "temp": "kind",
+      "momId": "c_mxufnlvp8tmk",
+      "dadId": "c_mxuave2al490",
+      "loveId": "c_mxuc0qcs5rwe",
+      "enemyId": "",
+      "stats": {
+        "str": 7,
+        "rng": 7,
+        "hp": 6,
+        "int": 5,
+        "spd": 6,
+        "cha": 7,
+        "lck": 3
+      },
+      "traitIds": []
+    },
+    {
+      "id": "c_mxufnlvp8tmk",
+      "codeNum": 128,
+      "name": "Adriana",
+      "alive": false,
+      "gender": "F",
+      "orient": "het",
+      "temp": "neu",
+      "momId": "c_mxryaeo75imd",
+      "dadId": "c_mxubecos08xn",
+      "loveId": "",
+      "enemyId": "",
+      "stats": {
+        "str": 0,
+        "rng": 0,
+        "hp": 0,
+        "int": 0,
+        "spd": 0,
+        "cha": 0,
+        "lck": 0
+      },
+      "traitIds": []
+    },
+    {
+      "id": "c_mxuft4xajrvj",
+      "codeNum": 129,
+      "name": "Moof",
+      "alive": true,
+      "isKitten": false,
+      "cls": "Без ошейника",
+      "vet": false,
+      "superVet": false,
+      "hasSkill": true,
+      "skillTier": 2,
+      "gender": "F",
+      "orient": "het",
+      "temp": "neu",
+      "momId": "c_mxuf3k7ftovi",
+      "dadId": "c_mxuezxqk93xz",
+      "loveId": "c_mxuby8bbfysl",
+      "enemyId": "",
+      "stats": {
+        "str": 7,
+        "rng": 7,
+        "hp": 6,
+        "int": 7,
+        "spd": 6,
+        "cha": 6,
+        "lck": 6
+      },
+      "traitIds": [
+        "c_mxrygvicx1xf",
+        "c_mxu6d83p7imz",
+        "c_mxuacm92hzgy",
+        "c_mxsgmaylhm6z"
+      ]
+    },
+    {
+      "id": "c_mxufw3aw2n2f",
+      "codeNum": 130,
+      "name": "Muri",
+      "alive": true,
+      "isKitten": false,
+      "cls": "Без ошейника",
+      "vet": false,
+      "superVet": false,
+      "hasSkill": true,
+      "skillTier": 2,
+      "gender": "F",
+      "orient": "bi",
+      "temp": "neu",
+      "momId": "c_mxufcpzlutes",
+      "dadId": "c_mxu9r6p61d00",
+      "loveId": "",
+      "enemyId": "",
+      "stats": {
+        "str": 7,
+        "rng": 7,
+        "hp": 6,
+        "int": 7,
+        "spd": 4,
+        "cha": 7,
+        "lck": 7
+      },
+      "traitIds": [
+        "c_mxu6umel7atk",
+        "c_mxsgg14kkasp",
+        "c_mxrygvicx1xf",
+        "c_mxsgkuvh3cwx",
+        "c_mxsgmaylhm6z"
+      ]
+    },
+    {
+      "id": "c_mxug03bnx22c",
+      "codeNum": 131,
+      "name": "Crystale",
+      "alive": true,
+      "gender": "F",
+      "orient": "het",
+      "temp": "kind",
+      "momId": "c_mxufnlvp8tmk",
+      "dadId": "c_mxucssjqw4sk",
+      "loveId": "",
+      "enemyId": "",
+      "stats": {
+        "str": 6,
+        "rng": 7,
+        "hp": 6,
+        "int": 7,
+        "spd": 6,
+        "cha": 7,
+        "lck": 7
+      },
+      "traitIds": [
+        "c_mxu6umel7atk",
+        "c_mxrygvicx1xf",
+        "c_mxryiap71mwi",
+        "c_mxufy3ksas2g"
+      ],
+      "superVet": false
+    },
+    {
+      "id": "c_mxug88opydn1",
+      "codeNum": 132,
+      "name": "Orie",
+      "alive": true,
+      "isKitten": false,
+      "cls": "Мясник",
+      "vet": true,
+      "superVet": false,
+      "hasSkill": true,
+      "skillTier": 1,
+      "gender": "F",
+      "orient": "het",
+      "temp": "neu",
+      "momId": "c_mxuf3k7ftovi",
+      "dadId": "c_mxuezxqk93xz",
+      "loveId": "",
+      "enemyId": "",
+      "stats": {
+        "str": 6,
+        "rng": 7,
+        "hp": 6,
+        "int": 7,
+        "spd": 6,
+        "cha": 6,
+        "lck": 6
+      },
+      "traitIds": [
+        "c_mxrygvicx1xf",
+        "c_mxug2aczh5c6",
+        "c_mxug3dhwebfg",
+        "c_mxu6d83p7imz",
+        "c_mxuacm92hzgy",
+        "c_mxug61t3rkto"
+      ]
+    },
+    {
+      "id": "c_mxugayxksi0z",
+      "codeNum": 133,
+      "name": "Saturn",
+      "alive": true,
+      "gender": "F",
+      "orient": "het",
+      "temp": "neu",
+      "momId": "c_mxuafeouilgh",
+      "dadId": "c_mxudds9nsa33",
+      "loveId": "",
+      "enemyId": "",
+      "stats": {
+        "str": 7,
+        "rng": 4,
+        "hp": 6,
+        "int": 7,
+        "spd": 6,
+        "cha": 7,
+        "lck": 6
+      },
+      "traitIds": [
+        "c_mxryf110qnbi",
+        "c_mxrygvicx1xf",
+        "c_mxu7ff9pvnca"
+      ],
+      "superVet": false
+    },
+    {
+      "id": "c_mxugf8f8hf51",
+      "codeNum": 134,
+      "name": "Myshka",
+      "alive": true,
+      "gender": "F",
+      "orient": "bi",
+      "temp": "agg",
+      "momId": "c_mxucmpib0k4v",
+      "dadId": "c_mxu9ve9r7g91",
+      "loveId": "c_mxu9lsvprjkd",
+      "enemyId": "",
+      "stats": {
+        "str": 7,
+        "rng": 7,
+        "hp": 6,
+        "int": 7,
+        "spd": 4,
+        "cha": 7,
+        "lck": 5
+      },
+      "traitIds": [
+        "c_mxugcf3ej3n3",
+        "c_mxsgg14kkasp",
+        "c_mxrygvicx1xf",
+        "c_mxsgk0eowmeb",
+        "c_mxsgmaylhm6z"
+      ],
+      "superVet": false
+    },
+    {
+      "id": "c_mxugkvy4lsnc",
+      "codeNum": 135,
+      "name": "Wiktor",
+      "alive": true,
+      "gender": "M",
+      "orient": "het",
+      "temp": "neu",
+      "momId": "c_mxueqnamf3kv",
+      "dadId": "c_mxu7u1d14acb",
+      "loveId": "",
+      "enemyId": "c_mxuci273y1wi",
+      "stats": {
+        "str": 4,
+        "rng": 7,
+        "hp": 6,
+        "int": 7,
+        "spd": 4,
+        "cha": 7,
+        "lck": 7
+      },
+      "traitIds": [
+        "c_mxugia77788c",
+        "c_mxu6umel7atk",
+        "c_mxsgg14kkasp",
+        "c_mxu7pj3nvhwc"
+      ],
+      "superVet": false
+    },
+    {
+      "id": "c_mxugn203pyqq",
+      "codeNum": 136,
+      "name": "Lacey",
+      "alive": true,
+      "gender": "F",
+      "orient": "het",
+      "temp": "neu",
+      "momId": "c_mxueus5fg9fx",
+      "dadId": "c_mxu6wkjhjmk9",
+      "loveId": "",
+      "enemyId": "",
+      "stats": {
+        "str": 4,
+        "rng": 7,
+        "hp": 7,
+        "int": 7,
+        "spd": 4,
+        "cha": 7,
+        "lck": 7
+      },
+      "traitIds": [],
+      "superVet": false
+    },
+    {
+      "id": "c_mxugptfb8n0v",
+      "codeNum": 137,
+      "name": "Coat",
+      "alive": true,
+      "gender": "?",
+      "orient": "het",
+      "temp": "agg",
+      "momId": "c_mxuft4xajrvj",
+      "dadId": "c_mxuby8bbfysl",
+      "loveId": "",
+      "enemyId": "",
+      "stats": {
+        "str": 7,
+        "rng": 7,
+        "hp": 6,
+        "int": 7,
+        "spd": 6,
+        "cha": 6,
+        "lck": 6
+      },
+      "traitIds": [
+        "c_mxu21eroq4sa",
+        "c_mxrygvicx1xf",
+        "c_mxu6d83p7imz",
+        "c_mxuacm92hzgy",
+        "c_mxsgmaylhm6z"
+      ],
+      "superVet": false
+    },
+    {
+      "id": "c_mxugtkhfzwcd",
+      "codeNum": 138,
+      "name": "Neve",
+      "alive": true,
+      "gender": "F",
+      "orient": "het",
+      "temp": "kind",
+      "momId": "c_mxueqnamf3kv",
+      "dadId": "c_mxuffj2wncf2",
+      "loveId": "",
+      "enemyId": "",
+      "stats": {
+        "str": 5,
+        "rng": 7,
+        "hp": 7,
+        "int": 7,
+        "spd": 3,
+        "cha": 7,
+        "lck": 7
+      },
+      "traitIds": [
+        "c_mxu9zb4a268z",
+        "c_mxugs3r035do",
+        "c_mxsgmaylhm6z"
+      ],
+      "superVet": false
+    },
+    {
+      "id": "c_mxugwbsa6xrj",
+      "codeNum": 139,
+      "name": "Rikis",
+      "alive": true,
+      "gender": "M",
+      "orient": "gay",
+      "temp": "kind",
+      "momId": "c_mxu6tm5xf16a",
+      "dadId": "c_mxudds9nsa33",
+      "loveId": "",
+      "enemyId": "",
+      "stats": {
+        "str": 7,
+        "rng": 3,
+        "hp": 6,
+        "int": 7,
+        "spd": 6,
+        "cha": 6,
+        "lck": 7
+      },
+      "traitIds": [
+        "c_mxryf110qnbi",
+        "c_mxu7ff9pvnca"
+      ],
+      "superVet": false
+    },
+    {
+      "id": "c_mxugzqy5z29o",
+      "codeNum": 140,
+      "name": "Clawde",
+      "alive": true,
+      "gender": "M",
+      "orient": "het",
+      "temp": "kind",
+      "momId": "c_mxuboi2hnmky",
+      "dadId": "c_mxsgqnm9mq2d",
+      "loveId": "",
+      "enemyId": "",
+      "stats": {
+        "str": 7,
+        "rng": 5,
+        "hp": 6,
+        "int": 5,
+        "spd": 4,
+        "cha": 7,
+        "lck": 5
+      },
+      "traitIds": [
+        "c_mxsgenfp7d6u",
+        "c_mxsgi3637z2n",
+        "c_mxsgk0eowmeb",
+        "c_mxsgmaylhm6z"
+      ],
+      "superVet": false
+    },
+    {
+      "id": "c_mxuh3jhsjhbm",
+      "codeNum": 141,
+      "name": "Harvin",
+      "alive": true,
+      "gender": "M",
+      "orient": "het",
+      "temp": "agg",
+      "momId": "c_mxuboi2hnmky",
+      "dadId": "c_mxsgqnm9mq2d",
+      "loveId": "",
+      "enemyId": "",
+      "stats": {
+        "str": 7,
+        "rng": 7,
+        "hp": 6,
+        "int": 5,
+        "spd": 4,
+        "cha": 7,
+        "lck": 6
+      },
+      "traitIds": [
+        "c_mxsgozr8vx7q",
+        "c_mxsgmaylhm6z",
+        "c_mxsgkuvh3cwx",
+        "c_mxsgk0eowmeb",
+        "c_mxrygvicx1xf",
+        "c_mxsgg14kkasp"
+      ],
+      "superVet": false
+    },
+    {
+      "id": "c_mxuh6b0r569m",
+      "codeNum": 142,
+      "name": "Rooba",
+      "alive": true,
+      "isKitten": true,
+      "cls": "Без ошейника",
+      "vet": false,
+      "superVet": false,
+      "hasSkill": true,
+      "skillTier": 3,
+      "gender": "F",
+      "orient": "het",
+      "temp": "kind",
+      "momId": "c_mxryaeo75imd",
+      "dadId": "c_mxu9r6p61d00",
+      "loveId": "",
+      "enemyId": "",
+      "stats": {
+        "str": 6,
+        "rng": 7,
+        "hp": 6,
+        "int": 7,
+        "spd": 6,
+        "cha": 7,
+        "lck": 7
+      },
+      "traitIds": [
+        "c_mxryf110qnbi",
+        "c_mxryg94mh44m",
+        "c_mxrygvicx1xf",
+        "c_mxryptyxpwqb"
+      ]
+    },
+    {
+      "id": "c_mxuh80dlms76",
+      "codeNum": 143,
+      "name": "Catalina Caldwell",
+      "alive": true,
+      "isKitten": true,
+      "cls": "Без ошейника",
+      "vet": false,
+      "superVet": false,
+      "hasSkill": true,
+      "skillTier": 2,
+      "gender": "F",
+      "orient": "het",
+      "temp": "kind",
+      "momId": "c_mxueus5fg9fx",
+      "dadId": "c_mxu6wkjhjmk9",
+      "loveId": "",
+      "enemyId": "",
+      "stats": {
+        "str": 4,
+        "rng": 7,
+        "hp": 7,
+        "int": 7,
+        "spd": 4,
+        "cha": 7,
+        "lck": 7
+      },
+      "traitIds": []
+    },
+    {
+      "id": "c_mxuhanu5zj54",
+      "codeNum": 144,
+      "name": "Kot",
+      "alive": true,
+      "isKitten": true,
+      "cls": "Без ошейника",
+      "vet": false,
+      "superVet": false,
+      "hasSkill": true,
+      "skillTier": 2,
+      "gender": "?",
+      "orient": "het",
+      "temp": "neu",
+      "momId": "c_mxuft4xajrvj",
+      "dadId": "c_mxuby8bbfysl",
+      "loveId": "",
+      "enemyId": "",
+      "stats": {
+        "str": 7,
+        "rng": 7,
+        "hp": 6,
+        "int": 7,
+        "spd": 6,
+        "cha": 6,
+        "lck": 6
+      },
+      "traitIds": [
+        "c_mxrygvicx1xf",
+        "c_mxu6d83p7imz",
+        "c_mxsgmaylhm6z"
+      ]
+    },
+    {
+      "id": "c_mxuhdemxkrne",
+      "codeNum": 145,
+      "name": "Tasha",
+      "alive": true,
+      "isKitten": true,
+      "gender": "F",
+      "orient": "het",
+      "temp": "kind",
+      "momId": "c_mxuf3k7ftovi",
+      "dadId": "c_mxub6elc6n3h",
+      "loveId": "",
+      "enemyId": "",
+      "stats": {
+        "str": 7,
+        "rng": 7,
+        "hp": 6,
+        "int": 5,
+        "spd": 4,
+        "cha": 6,
+        "lck": 6
+      },
+      "traitIds": [
+        "c_mxsgg14kkasp",
+        "c_mxu9zb4a268z",
+        "c_mxu6d83p7imz",
+        "c_mxuacm92hzgy",
+        "c_mxsgmaylhm6z"
+      ]
+    }
+  ],
+  "traits": [
+    {
+      "id": "c_mxryf110qnbi",
+      "type": "mut",
+      "name": "Лицо на теле",
+      "desc": "+2 удачи, -1 здоровье"
+    },
+    {
+      "id": "c_mxryg94mh44m",
+      "type": "mut",
+      "name": "Кудрявая челка на голове",
+      "desc": "+2 харизмы, -1 дальность"
+    },
+    {
+      "id": "c_mxrygvicx1xf",
+      "type": "mut",
+      "name": "Толстые ноги со складками",
+      "desc": "+2 хп, -1 дальность"
+    },
+    {
+      "id": "c_mxryiap71mwi",
+      "type": "mut",
+      "name": "Губы",
+      "desc": "+2 харизмы, -1 сила"
+    },
+    {
+      "id": "c_mxryptyxpwqb",
+      "type": "mut",
+      "name": "Погнутые крупные руки",
+      "desc": "+2 силы, -1 интеллект"
+    },
+    {
+      "id": "c_mxsgenfp7d6u",
+      "type": "mut",
+      "name": "Кривое пушистое тело",
+      "desc": "+2 скорости, -1 удача"
+    },
+    {
+      "id": "c_mxsgg14kkasp",
+      "type": "mut",
+      "name": "Пухлый нарост на голове",
+      "desc": "+1 щит, юниты при контакте отбрасываются на 1 клетку"
+    },
+    {
+      "id": "c_mxsgi3637z2n",
+      "type": "mut",
+      "name": "Руки с двумя точками",
+      "desc": "+2 удачи, -1 харизма"
+    },
+    {
+      "id": "c_mxsgj4bsh2nh",
+      "type": "mut",
+      "name": "Распухшие закрытые глаза",
+      "desc": "+2 силы, -1 удача"
+    },
+    {
+      "id": "c_mxsgk0eowmeb",
+      "type": "mut",
+      "name": "Бровь из трех точек",
+      "desc": "+2 дальности, -1 удача"
+    },
+    {
+      "id": "c_mxsgkuvh3cwx",
+      "type": "mut",
+      "name": "Тонкое длинное ухо загнутое вниз",
+      "desc": "+2 дальности, -1 интеллект"
+    },
+    {
+      "id": "c_mxsgmaylhm6z",
+      "type": "mut",
+      "name": "Плоский рот с двумя точками вместо носа",
+      "desc": "+2 удачи, -1 скорость"
+    },
+    {
+      "id": "c_mxsgozr8vx7q",
+      "type": "mut",
+      "name": "Шерсть полоса с каймой",
+      "desc": "+2 скорости, -1 сила"
+    },
+    {
+      "id": "c_mxu21eroq4sa",
+      "type": "mut",
+      "name": "Шипастый хвост",
+      "desc": "+1 Шипы"
+    },
+    {
+      "id": "c_mxu23fihdrf7",
+      "type": "mut",
+      "name": "Гладкие брови",
+      "desc": "+2 харизмы, -1 скорость"
+    },
+    {
+      "id": "c_mxu68q7li372",
+      "type": "mut",
+      "name": "Голова-пуговица",
+      "desc": "5% шанс наложить Страх на контактирующих/атакующих"
+    },
+    {
+      "id": "c_mxu69fn4u9ii",
+      "type": "mut",
+      "name": "Загнутые назад ноги-палочки",
+      "desc": "+2 скорости, -1 интеллект"
+    },
+    {
+      "id": "c_mxu6ape4xfrd",
+      "type": "mut",
+      "name": "Загнутые вниз полукруглые уши",
+      "desc": "+2 хп, -1 харизма"
+    },
+    {
+      "id": "c_mxu6ber4ui6v",
+      "type": "mut",
+      "name": "Клыкастый круглый рот",
+      "desc": "Базовая атака накладывает кровотечение"
+    },
+    {
+      "id": "c_mxu6c1re6eaj",
+      "type": "mut",
+      "name": "Шерсть с ветвистыми полосами",
+      "desc": "+2 силы, -1 скорость"
+    },
+    {
+      "id": "c_mxu6d83p7imz",
+      "type": "mut",
+      "name": "Отсутствие бровей",
+      "desc": "+2 силы, -1 здоровье"
+    },
+    {
+      "id": "c_mxu6umel7atk",
+      "type": "mut",
+      "name": "Тело рыбы",
+      "desc": "+5 щита"
+    },
+    {
+      "id": "c_mxu7ff9pvnca",
+      "type": "mut",
+      "name": "Крупные вогнутые назад руки",
+      "desc": "+2 хп, -1 интеллект"
+    },
+    {
+      "id": "c_mxu7ghubr0tu",
+      "type": "mut",
+      "name": "Лицо ._. вместо бровей",
+      "desc": "+2 удачи, -1 дальность"
+    },
+    {
+      "id": "c_mxu7ottt2tu0",
+      "type": "mut",
+      "name": "Тело тыквина (круглый зад - узкая грудь)",
+      "desc": "+2 хп, -1 интеллект"
+    },
+    {
+      "id": "c_mxu7pj3nvhwc",
+      "type": "mut",
+      "name": "Брови прямоугольные очки",
+      "desc": "Спавнит 1-2 доп. предмета в каждой битве"
+    },
+    {
+      "id": "c_mxu7qv3wlnx0",
+      "type": "def",
+      "name": "Дефект шерсти - Вор",
+      "desc": "-2 харизмы. Способности Вора предлагаются при левелапе"
+    },
+    {
+      "id": "c_mxu9inyvrnd7",
+      "type": "mut",
+      "name": "Длинные кудрявые уши",
+      "desc": "+2 харизмы, -1 интеллект"
+    },
+    {
+      "id": "c_mxu9jkt4ecfz",
+      "type": "mut",
+      "name": "Отсутствие глаз",
+      "desc": "+2 силы, -1 хп"
+    },
+    {
+      "id": "c_mxu9zb4a268z",
+      "type": "mut",
+      "name": "Нога с большим когтем",
+      "desc": "Базовая атака накладывает Кровотечение 1, если она ближняя"
+    },
+    {
+      "id": "c_mxua0607jpm1",
+      "type": "mut",
+      "name": "Большая голова с множественными припухлостями",
+      "desc": "+2 хп, -1 удача"
+    },
+    {
+      "id": "c_mxuacm92hzgy",
+      "type": "mut",
+      "name": "Длинные погнутые уши-антенны",
+      "desc": "+2 скорости, -1 сила"
+    },
+    {
+      "id": "c_mxualk2d0ixs",
+      "type": "mut",
+      "name": "Мутация головы (харизма)",
+      "desc": "+2 харизмы, -1 здоровье"
+    },
+    {
+      "id": "c_mxuazj9crtgs",
+      "type": "mut",
+      "name": "Тонкие вогнутые вперед ноги",
+      "desc": "+2 дальность, -1 скорость"
+    },
+    {
+      "id": "c_mxub4kn6zwzp",
+      "type": "mut",
+      "name": "Жирное тело с наглым лицом",
+      "desc": "+2 удачи, -1 сила"
+    },
+    {
+      "id": "c_mxublsz97ga4",
+      "type": "mut",
+      "name": "Рот крысы",
+      "desc": "Базовая атака накладывает Яд"
+    },
+    {
+      "id": "c_mxuc4uzgqs0r",
+      "type": "mut",
+      "name": "Сильно распухшее наростами тело с лицом и глазами",
+      "desc": "+2 удачи, -1 харизма"
+    },
+    {
+      "id": "c_mxuc9o897qbo",
+      "type": "mut",
+      "name": "Хвост с лицом человека",
+      "desc": "Старт с 2 сальто"
+    },
+    {
+      "id": "c_mxucauv8g317",
+      "type": "mut",
+      "name": "Пятнистая шерсть - бежевый и лиловый",
+      "desc": "+2 хп, -1 дальность"
+    },
+    {
+      "id": "c_mxuce7ge0pih",
+      "type": "mut",
+      "name": "Шерсть темная полоса с рыжей каймой",
+      "desc": "+2 скорости, -1 сила"
+    },
+    {
+      "id": "c_mxucxi98qlpg",
+      "type": "mut",
+      "name": "Закрытый левый глаз",
+      "desc": "+2 скорости, -1 дальность"
+    },
+    {
+      "id": "c_mxucyg5io92n",
+      "type": "mut",
+      "name": "Шерсть с прицелообразными темными и светлыми серыми полосами",
+      "desc": "+2 интеллект, -1 дальность"
+    },
+    {
+      "id": "c_mxuczg2gbew0",
+      "type": "mut",
+      "name": "Голова как у Эй, Арнольд!",
+      "desc": "+2 дальность, -1 харизма"
+    },
+    {
+      "id": "c_mxud993ihb2w",
+      "type": "mut",
+      "name": "Молния вместо левого глаза",
+      "desc": "15% шанс контратаки Цепной Молнией при получении удара"
+    },
+    {
+      "id": "c_mxudaa42nd4j",
+      "type": "mut",
+      "name": "Бровь из четырех точек",
+      "desc": "+2 харизмы, -1 удача"
+    },
+    {
+      "id": "c_mxuf8qomens2",
+      "type": "mut",
+      "name": "Толстая бровь под цвет тела",
+      "desc": "+2 хп, -1 сила"
+    },
+    {
+      "id": "c_mxufb4m495wz",
+      "type": "mut",
+      "name": "Ноги пухлые копытца на палочках",
+      "desc": "+2 интеллект, -1 хп"
+    },
+    {
+      "id": "c_mxufy3ksas2g",
+      "type": "mut",
+      "name": "Руки птичьи лапки",
+      "desc": "Базовая атака накладывает Связь Душ"
+    },
+    {
+      "id": "c_mxug2aczh5c6",
+      "type": "mut",
+      "name": "Рука пирата (деревянная)",
+      "desc": "-1 скорость. 50% шанс заспавнить предмет рядом в конце хода."
+    },
+    {
+      "id": "c_mxug3dhwebfg",
+      "type": "mut",
+      "name": "Глаза точки в прямоугольных очках",
+      "desc": "+1 интеллект"
+    },
+    {
+      "id": "c_mxug61t3rkto",
+      "type": "mut",
+      "name": "Рот - выпирающие передние зубы",
+      "desc": "+2 силы, -1 интеллект"
+    },
+    {
+      "id": "c_mxugcf3ej3n3",
+      "type": "mut",
+      "name": "Изогнутое тело - крупная грудь, узкий таз",
+      "desc": "+2 интеллекта, -1 сила"
+    },
+    {
+      "id": "c_mxugia77788c",
+      "type": "def",
+      "name": "Дефект хвоста - Охотник",
+      "desc": "-2 удачи. Способности Охотника предлагаются при левелапе."
+    },
+    {
+      "id": "c_mxugs3r035do",
+      "type": "mut",
+      "name": "Закрытые глаза",
+      "desc": "+2 дальности, -1 удача"
+    },
+    {
+      "id": "d_acid_reflux",
+      "type": "dis",
+      "name": "Кислотный рефлюкс",
+      "desc": "Базовая атака становится навесной по области, но наносит 2 урона вам."
+    },
+    {
+      "id": "d_asr_fight",
+      "type": "dis",
+      "name": "Острая реакция: Бей",
+      "desc": "-2 Скорость. +6 Сила, когда у вас 5 или меньше ХП."
+    },
+    {
+      "id": "d_asr_flight",
+      "type": "dis",
+      "name": "Острая реакция: Беги",
+      "desc": "-2 Сила. +6 Скорость, когда у вас 5 или меньше ХП."
+    },
+    {
+      "id": "d_addict",
+      "type": "dis",
+      "name": "Зависимость",
+      "desc": "Старт боя со Всеми статами -2. +3 ко всем статам при поедании пилюли. 50% шанс найти пилюлю в конце боя."
+    },
+    {
+      "id": "d_adhd",
+      "type": "dis",
+      "name": "СДВГ",
+      "desc": "+2 Скорость, +1 Интеллект. У вас 5 секунд на ход, иначе кот действует сам."
+    },
+    {
+      "id": "d_albinism",
+      "type": "dis",
+      "name": "Альбинизм",
+      "desc": "Получаемый урон от огня накладывает +3 Горения. Базовая атака имеет 25% шанс наложить Страх."
+    },
+    {
+      "id": "d_anemia",
+      "type": "dis",
+      "name": "Анемия",
+      "desc": "При получении урона 10% шанс получить Кровотечение 1. +2 Заряда за каждый урон от кровотечения."
+    },
+    {
+      "id": "d_anxiety",
+      "type": "dis",
+      "name": "Тревожность",
+      "desc": "+10% шанс уклонения. При получении урона вы убегаете от источника."
+    },
+    {
+      "id": "d_autism",
+      "type": "dis",
+      "name": "Аутизм",
+      "desc": "+2 Интеллект, -2 Харизма. Врождённые способности стоят на 2 маны меньше, остальные заклинания на 1 дороже."
+    },
+    {
+      "id": "d_bad_gas",
+      "type": "dis",
+      "name": "Метеоризм",
+      "desc": "В 1-й раунд ходите последним. В начале этого хода делаете Мега-пук, накладывающий Яд 2."
+    },
+    {
+      "id": "d_bipolar",
+      "type": "dis",
+      "name": "Биполярное расстройство",
+      "desc": "В начале боя случайно получаете либо +5 Интеллект, +5 Харизма и +5 Скорость, либо Все статы -2."
+    },
+    {
+      "id": "d_bird_flu",
+      "type": "dis",
+      "name": "Птичий грипп",
+      "desc": "Старт боя в форме Пересмешника. 20% шанс выздороветь в конце боя. Заразно."
+    },
+    {
+      "id": "d_black_fetin",
+      "type": "dis",
+      "name": "Чёрный фетин (Вулкан)",
+      "desc": "10% шанс передачи управления ИИ каждый ход. При нокауте союзника восстанавливает всю вашу ману."
+    },
+    {
+      "id": "d_glorg",
+      "type": "dis",
+      "name": "Благословение Глорга",
+      "desc": "-2 ХП. Вы можете снимать проклятые предметы."
+    },
+    {
+      "id": "d_blood_frenzy",
+      "type": "dis",
+      "name": "Кровавое безумие",
+      "desc": "При убийстве любого юнита получаете дополнительный ход с Безумием."
+    },
+    {
+      "id": "d_boils",
+      "type": "dis",
+      "name": "Фурункулы",
+      "desc": "-2 Харизма, +1 Стойкость. При получении удара создаёте лужу слизи. Нельзя носить броню для лица."
+    },
+    {
+      "id": "d_borrowed",
+      "type": "dis",
+      "name": "Время взаймы",
+      "desc": "+50% шанс уклонения. Обречённость 3."
+    },
+    {
+      "id": "d_brain_dmg",
+      "type": "dis",
+      "name": "Травма мозга",
+      "desc": "Нельзя использовать действия предметов. +2 Стойкость."
+    },
+    {
+      "id": "d_brain_dead",
+      "type": "dis",
+      "name": "Смерть мозга",
+      "desc": "-10 Интеллект, -5 Харизма. Получаете вдвое больше статов при повышении уровня. +1 реролл при левел-апе."
+    },
+    {
+      "id": "d_brave",
+      "type": "dis",
+      "name": "Храбрость",
+      "desc": "Ходите раньше. Иммунитет к Страху и Безумию. Атаки по вам никогда не промахиваются."
+    },
+    {
+      "id": "d_broken_limb",
+      "type": "dis",
+      "name": "Сломанная конечность",
+      "desc": "-2 Скорость. Нельзя экипировать брелоки и расходники. +2 Шипы."
+    },
+    {
+      "id": "d_cancer",
+      "type": "dis",
+      "name": "Рак",
+      "desc": "В конце каждого боя навсегда теряете 3 случайных стата и получаете случайную мутацию."
+    },
+    {
+      "id": "d_charred",
+      "type": "dis",
+      "name": "Обугленный",
+      "desc": "+4 Броня. Ушиб 1. Вас нельзя поджечь."
+    },
+    {
+      "id": "d_chungus",
+      "type": "dis",
+      "name": "Чангус (Ожирение)",
+      "desc": "+4 ХП."
+    },
+    {
+      "id": "d_covid",
+      "type": "dis",
+      "name": "Ковид",
+      "desc": "Старт боя со Всеми статами вниз, Ядом 1 и Слабостью 1. Базовая атака накладывает Яд 1 и Слабость 1. 15% шанс выздороветь в конце раунда. Заразно."
+    },
+    {
+      "id": "d_crohns",
+      "type": "dis",
+      "name": "Болезнь Крона",
+      "desc": "В конце хода 20% шанс обгадить всё вокруг."
+    },
+    {
+      "id": "d_dark_one",
+      "type": "dis",
+      "name": "Тёмный",
+      "desc": "В конце хода наносит 1 урон всем юнитам и лечится на нанесённый урон. При нокауте союзника получает Все статы вверх."
+    },
+    {
+      "id": "d_declawed",
+      "type": "dis",
+      "name": "Без когтей",
+      "desc": "+2 Харизма, -3 Сила. Нельзя экипировать оружие."
+    },
+    {
+      "id": "d_deep_cut",
+      "type": "dis",
+      "name": "Глубокий порез",
+      "desc": "-2 ХП. Кровотечение 1. Нельзя носить брелоки и расходники. Бонусная способность: Bloodzerk."
+    },
+    {
+      "id": "d_deja_vu",
+      "type": "dis",
+      "name": "Дежавю",
+      "desc": "10% шанс отмены действий. Исчезает, когда кот возвращается в дом."
+    },
+    {
+      "id": "d_depression",
+      "type": "dis",
+      "name": "Депрессия",
+      "desc": "-1 ко всем 7 статам. Соседние юниты получают Все статы -2."
+    },
+    {
+      "id": "d_diabetes",
+      "type": "dis",
+      "name": "Диабет",
+      "desc": "Если не ели в свой ход — Все статы вниз и Замешательство 1. Поедание еды снимает все дебаффы и даёт +1 Интеллект."
+    },
+    {
+      "id": "d_distemper",
+      "type": "dis",
+      "name": "Чумка",
+      "desc": "В конце каждого боя навсегда +10% шанс крита, +25% крит. урон и +5% шанс промаха. Нельзя носить броню для лица."
+    },
+    {
+      "id": "d_downs",
+      "type": "dis",
+      "name": "Синдром Дауна",
+      "desc": "+3 ХП, +7 Харизма, -8 Интеллект."
+    },
+    {
+      "id": "d_dwarfism",
+      "type": "dis",
+      "name": "Карликовость",
+      "desc": "+2 Дальность, +2 Скорость, +2 Удача, -2 Сила, -2 ХП. +10% шанс уклонения."
+    },
+    {
+      "id": "d_dysentery",
+      "type": "dis",
+      "name": "Дизентерия",
+      "desc": "50% шанс оставить горящую кучу прямо позади себя в конце хода."
+    },
+    {
+      "id": "d_dyskinesia",
+      "type": "dis",
+      "name": "Дискинезия",
+      "desc": "Заканчивая движение, отталкиваете всех соседних юнитов на 1 клетку."
+    },
+    {
+      "id": "d_dyslexia",
+      "type": "dis",
+      "name": "Дислексия",
+      "desc": "В бою цифры 3 и 5 в стоимости маны и уроне заклинаний меняются местами (6 и 9 тоже)."
+    },
+    {
+      "id": "d_eating_dis",
+      "type": "dis",
+      "name": "Расстройство пищевого поведения",
+      "desc": "Удваивает эффект расходников, но вы в замешательстве от того, как их есть."
+    },
+    {
+      "id": "d_ebola",
+      "type": "dis",
+      "name": "Эбола",
+      "desc": "Старт боя с Кровотечением 3. Базовая атака накладывает Кровотечение 2. 5% шанс выздороветь в конце раунда. Заразно."
+    },
+    {
+      "id": "d_elephant",
+      "type": "dis",
+      "name": "Слоновость",
+      "desc": "В конце боя навсегда -1 Скорость и +2 стартовой Брони. После 8 боёв получает Топот."
+    },
+    {
+      "id": "d_empath",
+      "type": "dis",
+      "name": "Эмпат",
+      "desc": "Получаете 1 урон, когда наносите урон. Ваше лечение исцеляет на 1 больше."
+    },
+    {
+      "id": "d_eternal_youth",
+      "type": "dis",
+      "name": "Вечная молодость (Котёнок)",
+      "desc": "Вечный бессмертный ребёнок (НЕ стареет и НЕ размножается). Даёт комнате: +1 Комфорт, +1 Стимуляция, +1 Привлекательность."
+    },
+    {
+      "id": "d_fatty_liver",
+      "type": "dis",
+      "name": "Жировая дистрофия печени",
+      "desc": "+8 ХП. Каждый раз при потере ХП вы навсегда теряете 1 макс. ХП."
+    },
+    {
+      "id": "d_fiv",
+      "type": "dis",
+      "name": "Кошачий ВИЧ (FIV)",
+      "desc": "Базовая атака и контакт накладывают Яд 3 и Слабость 1. В конце боя навсегда -1 ХП и -1 Скорость."
+    },
+    {
+      "id": "d_fidgety",
+      "type": "dis",
+      "name": "Непоседливость",
+      "desc": "В конце хода автоматически бесплатно атакуете оружием случайного юнита в радиусе."
+    },
+    {
+      "id": "d_flaming_fists",
+      "type": "dis",
+      "name": "Пылающие кулаки",
+      "desc": "Базовые атаки накладывают Горение 1. Старт боя с Горением 1."
+    },
+    {
+      "id": "d_fossilized",
+      "type": "dis",
+      "name": "Окаменелость",
+      "desc": "+2 Стойкость. Скользите как камень при каждом получении удара."
+    },
+    {
+      "id": "d_gambling",
+      "type": "dis",
+      "name": "Игромания",
+      "desc": "+33% шанс промаха. 100% шанс критического удара."
+    },
+    {
+      "id": "d_gargantuan",
+      "type": "dis",
+      "name": "Гаргантюа",
+      "desc": "+10 Сила, +5 ХП, -10 Скорость. Вы полностью неподвижны."
+    },
+    {
+      "id": "d_gastritis",
+      "type": "dis",
+      "name": "Гастрит",
+      "desc": "В конце хода пукаете и отравляете всех соседних юнитов."
+    },
+    {
+      "id": "d_gigachad",
+      "type": "dis",
+      "name": "Гигачад",
+      "desc": "+8 Харизма, -5 Интеллект."
+    },
+    {
+      "id": "d_gigantism",
+      "type": "dis",
+      "name": "Гигантизм",
+      "desc": "+2 Сила, +2 ХП, -2 Дальность, -2 Скорость, -2 Удача. Топот."
+    },
+    {
+      "id": "d_head_trauma",
+      "type": "dis",
+      "name": "Черепно-мозговая травма",
+      "desc": "-3 Интеллект. Нельзя носить шлем. Заклинания без ошейника стоят на 2 маны меньше."
+    },
+    {
+      "id": "d_hypersomnia",
+      "type": "dis",
+      "name": "Гиперсомния",
+      "desc": "Начинаете каждый бой спящим и с полным здоровьем."
+    },
+    {
+      "id": "d_hypomania",
+      "type": "dis",
+      "name": "Гипомания",
+      "desc": "Начинаете бой с 3 бонусными ходами, но больше никогда не ходите."
+    },
+    {
+      "id": "d_immortal",
+      "type": "dis",
+      "name": "Бессмертный",
+      "desc": "Весь получаемый урон снижается до 1. При получении урона получаете случайную травму."
+    },
+    {
+      "id": "d_impostor",
+      "type": "dis",
+      "name": "Синдром самозванца",
+      "desc": "Вы весьма подозрительны..."
+    },
+    {
+      "id": "d_incontinence",
+      "type": "dis",
+      "name": "Недержание",
+      "desc": "При получении урона вы писаетесь."
+    },
+    {
+      "id": "d_infestation",
+      "type": "dis",
+      "name": "Заражение паразитами",
+      "desc": "В начале хода 50% шанс призвать фамильяра-Личинку и 15% шанс призвать вражескую Блоху."
+    },
+    {
+      "id": "d_insomnia",
+      "type": "dis",
+      "name": "Бессонница",
+      "desc": "Вы не можете уснуть. Можете двигаться лишний раз каждый ход. С 3-го раунда наступает Истощение."
+    },
+    {
+      "id": "d_prolapse",
+      "type": "dis",
+      "name": "Выпадение кишки",
+      "desc": "Вы получаете двойной урон со спины."
+    },
+    {
+      "id": "d_ibs",
+      "type": "dis",
+      "name": "Синдром раздражённого кишечника",
+      "desc": "При получении урона вы какаете."
+    },
+    {
+      "id": "d_kamikaze",
+      "type": "dis",
+      "name": "Камикадзе",
+      "desc": "Вы взрываетесь при нокауте."
+    },
+    {
+      "id": "d_kidney_stone",
+      "type": "dis",
+      "name": "Камни в почках",
+      "desc": "В конце хода получаете 1 урон и рожаете почечный камень."
+    },
+    {
+      "id": "d_leprosy",
+      "type": "dis",
+      "name": "Проказа",
+      "desc": "Ушиб 2. При получении удара создаёте еду."
+    },
+    {
+      "id": "d_lycanthropy",
+      "type": "dis",
+      "name": "Ликантропия",
+      "desc": "33% шанс войти в форму Волка в начале хода."
+    },
+    {
+      "id": "d_munchausen",
+      "type": "dis",
+      "name": "Делегированный синдром Мюнхгаузена",
+      "desc": "Если у вас есть 2-е расстройство, все остальные коты в отряде получают его в начале боя."
+    },
+    {
+      "id": "d_narcolepsy",
+      "type": "dis",
+      "name": "Нарколепсия",
+      "desc": "В конце хода засыпаете, лечите 10 ХП и получаете 7 маны."
+    },
+    {
+      "id": "d_necrophage",
+      "type": "dis",
+      "name": "Некрофаг",
+      "desc": "В начале хода, если рядом есть труп, бежите к нему и съедаете: Все статы вверх и лечение 4 ХП."
+    },
+    {
+      "id": "d_necrosis",
+      "type": "dis",
+      "name": "Некроз",
+      "desc": "+2 Сила, +2 ХП. При получении урона получаете -1 ХП, -1 Сила и создаёте отравленную еду."
+    },
+    {
+      "id": "d_nudist",
+      "type": "dis",
+      "name": "Нудист",
+      "desc": "+5 Скорость. +50% шанс уклонения. Нельзя носить броню."
+    },
+    {
+      "id": "d_ocd",
+      "type": "dis",
+      "name": "ОКР",
+      "desc": "Бонусная способность: Умывание. Если не использовали её в свой ход, получаете 2 урона."
+    },
+    {
+      "id": "d_orange_fetin",
+      "type": "dis",
+      "name": "Оранжевый фетин (Вулкан)",
+      "desc": "10% шанс передачи управления ИИ каждый ход. При убийстве врага получаете 3 маны и лечите 2 ХП."
+    },
+    {
+      "id": "d_osteogen",
+      "type": "dis",
+      "name": "Несовершенный остеогенез",
+      "desc": "+2 Ушиб, +2 Кровавые шипы, +2 Шипы. При нокауте получаете дополнительную травму."
+    },
+    {
+      "id": "d_pacifist",
+      "type": "dis",
+      "name": "Пацифист",
+      "desc": "Вы не можете убивать юнитов. Если закончили ход без базовой атаки — получаете 7 маны."
+    },
+    {
+      "id": "d_paranoia",
+      "type": "dis",
+      "name": "Паранойя",
+      "desc": "Когда юнит заканчивает движение прямо за вашей спиной, атакуете его и получаете Страх."
+    },
+    {
+      "id": "d_paraplegic",
+      "type": "dis",
+      "name": "Параплегия",
+      "desc": "+2 Интеллект. Дальность движения, рывков и прыжков ограничена 1 клеткой. Враги не атакуют вас в приоритете."
+    },
+    {
+      "id": "d_phony",
+      "type": "dis",
+      "name": "Притворщик",
+      "desc": "+2 Харизма. Начинаете бой с полной маной. Мана не регенерирует."
+    },
+    {
+      "id": "d_pica",
+      "type": "dis",
+      "name": "Извращённый аппетит (Пика)",
+      "desc": "Подбирая монету или хлам, вы лечитесь вместо их обычного эффекта."
+    },
+    {
+      "id": "d_ptsd",
+      "type": "dis",
+      "name": "ПТСР",
+      "desc": "При получении урона получаете Страх и +2 к Урону."
+    },
+    {
+      "id": "d_pox",
+      "type": "dis",
+      "name": "Оспа",
+      "desc": "10% шанс пропустить ход, чтобы почесаться. Базовая атака с 50% шансом накладывает Яд 1. 5% шанс выздороветь в конце раунда. Заразно."
+    },
+    {
+      "id": "d_prim_dwarf",
+      "type": "dis",
+      "name": "Примордиальный карлик",
+      "desc": "+12 Удача, -2 Сила, -2 Дальность, -2 ХП, -2 Интеллект, -2 Скорость, -2 Харизма."
+    },
+    {
+      "id": "d_psychosis",
+      "type": "dis",
+      "name": "Психоз",
+      "desc": "+1 ко всем 7 статам. Получаете Безумие до конца боя после завершения 1-го хода."
+    },
+    {
+      "id": "d_punctured_eye",
+      "type": "dis",
+      "name": "Проткнутый глаз",
+      "desc": "+10% шанс промаха. Нельзя носить броню для лица. Даёт брелок Глазное яблоко."
+    },
+    {
+      "id": "d_purple_fetin",
+      "type": "dis",
+      "name": "Фиолетовый фетин (Вулкан)",
+      "desc": "10% шанс передачи управления ИИ каждый ход. Вы можете перебрасывать выбор при повышении уровня 3 раза."
+    },
+    {
+      "id": "d_rabies",
+      "type": "dis",
+      "name": "Бешенство",
+      "desc": "Базовая атака ближняя. Нельзя носить броню для лица. После боя +2 Сила и -1 Интеллект. Если Интеллект 0 или ниже — Безумие."
+    },
+    {
+      "id": "d_savant",
+      "type": "dis",
+      "name": "Синдром саванта",
+      "desc": "+12 Интеллект, -2 Сила, -2 Дальность, -2 ХП, -2 Скорость, -2 Харизма, -2 Удача."
+    },
+    {
+      "id": "d_scaly_scabs",
+      "type": "dis",
+      "name": "Чешуйчатые струпья",
+      "desc": "+8 Броня, -2 ХП."
+    },
+    {
+      "id": "d_scatological",
+      "type": "dis",
+      "name": "Копрофагия",
+      "desc": "Лечите 5 ХП при уроне какашке. В начале хода, если рядом есть какашка, автоматически подходите и съедаете её."
+    },
+    {
+      "id": "d_schizo",
+      "type": "dis",
+      "name": "Шизофрения",
+      "desc": "В конце хода создаёт галлюцинацию с Безумием, которая атакует всех, кроме вас, и исчезает после хода."
+    },
+    {
+      "id": "d_schrodinger",
+      "type": "dis",
+      "name": "Синдром Шрёдингера",
+      "desc": "50% шанс начать бой мёртвым, либо живым с полным ХП, Все статы +2 и доп. ходом в начале боя."
+    },
+    {
+      "id": "d_scleroderma",
+      "type": "dis",
+      "name": "Склеродермия",
+      "desc": "В начале боя теряете всё ХП кроме 1, но получаете столько же Брони."
+    },
+    {
+      "id": "d_sens_face",
+      "type": "dis",
+      "name": "Сенсорная перегрузка (Лицо)",
+      "desc": "Заблокированы все слоты, кроме лица. Эффекты предмета для лица утраиваются!"
+    },
+    {
+      "id": "d_sens_head",
+      "type": "dis",
+      "name": "Сенсорная перегрузка (Голова)",
+      "desc": "Заблокированы все слоты, кроме головы. Эффекты шлема утраиваются!"
+    },
+    {
+      "id": "d_sens_neck",
+      "type": "dis",
+      "name": "Сенсорная перегрузка (Шея)",
+      "desc": "Заблокированы все слоты, кроме шеи. Эффекты ошейника утраиваются!"
+    },
+    {
+      "id": "d_sens_trinket",
+      "type": "dis",
+      "name": "Сенсорная перегрузка (Брелок)",
+      "desc": "Заблокированы все слоты, кроме брелока. Эффекты брелока утраиваются!"
+    },
+    {
+      "id": "d_sens_weapon",
+      "type": "dis",
+      "name": "Сенсорная перегрузка (Оружие)",
+      "desc": "Заблокированы все слоты, кроме оружия. Эффекты оружия утраиваются!"
+    },
+    {
+      "id": "d_sev_deja_vu",
+      "type": "dis",
+      "name": "Тяжёлое дежавю",
+      "desc": "Теперь вами управляет Стивен. Исчезает при возвращении кота в дом."
+    },
+    {
+      "id": "d_sev_thumb",
+      "type": "dis",
+      "name": "Оторванный палец",
+      "desc": "Нельзя экипировать оружие. В начале боя создаёт еду."
+    },
+    {
+      "id": "d_shunned",
+      "type": "dis",
+      "name": "Изгой",
+      "desc": "Ходите последним. Ваше лечение исцеляет на 2 меньше. +15% шанс уклонения."
+    },
+    {
+      "id": "d_singleton",
+      "type": "dis",
+      "name": "Одиночка (Синглтон)",
+      "desc": "Макс. ХП и мана снижены до 1. Получаемый урон снижен до 1. Заклинания стоят 1 ману."
+    },
+    {
+      "id": "d_sleep_par",
+      "type": "dis",
+      "name": "Сонный паралич",
+      "desc": "Когда засыпаете, появляется Демон сонного паралича с Безумием! Вы не проснётесь, пока он не убит. Учит заклинание Отдых."
+    },
+    {
+      "id": "d_sociopathy",
+      "type": "dis",
+      "name": "Социопатия",
+      "desc": "+5 Интеллект, +5 Харизма. В первый ход у вас Безумие."
+    },
+    {
+      "id": "d_soulless",
+      "type": "dis",
+      "name": "Бездушный",
+      "desc": "Иммунитет к баффам и дебаффам. После смерти не оставляете трупа."
+    },
+    {
+      "id": "d_spina_bifida",
+      "type": "dis",
+      "name": "Расщепление позвоночника",
+      "desc": "+5 Дальность, -5 Скорость."
+    },
+    {
+      "id": "d_spont_comb",
+      "type": "dis",
+      "name": "Самовозгорание",
+      "desc": "При получении урона от способности 15% шанс наложить Горение 5 на себя и соседних юнитов."
+    },
+    {
+      "id": "d_stinky",
+      "type": "dis",
+      "name": "Вонючка",
+      "desc": "Соседние юниты отходят от вас в начале своих ходов."
+    },
+    {
+      "id": "d_stockholm",
+      "type": "dis",
+      "name": "Стокгольмский синдром",
+      "desc": "При получении урона вы двигаетесь в сторону источника урона."
+    },
+    {
+      "id": "d_tachysensia",
+      "type": "dis",
+      "name": "Тахисенсия",
+      "desc": "+8 Скорость, -3 Сила, -3 Дальность."
+    },
+    {
+      "id": "d_tainted_genes",
+      "type": "dis",
+      "name": "Испорченные гены",
+      "desc": "В конце каждого боя получаете случайную мутацию. При нокауте ваш труп уничтожается."
+    },
+    {
+      "id": "d_common_cold",
+      "type": "dis",
+      "name": "Простуда",
+      "desc": "Старт боя со Всеми статами вниз. 30% шанс выздороветь в конце раунда. Заразно."
+    },
+    {
+      "id": "d_the_flu",
+      "type": "dis",
+      "name": "Грипп",
+      "desc": "Старт боя с Замедлением 5 и Слабостью 5. Базовая атака накладывает Замедление 1 и Слабость 1. 20% шанс выздороветь в конце раунда. Заразно."
+    },
+    {
+      "id": "d_the_hunger",
+      "type": "dis",
+      "name": "Голод",
+      "desc": "Базовая атака имеет вампиризм. Если не нанесли урон в свой ход — получаете Безумие 1."
+    },
+    {
+      "id": "d_the_shining",
+      "type": "dis",
+      "name": "Сияние",
+      "desc": "Ваши атаки не промахиваются. +15% шанс уклонения и +15% шанс получить Страх в начале хода."
+    },
+    {
+      "id": "d_zoomies",
+      "type": "dis",
+      "name": "Тыгыдык",
+      "desc": "Ваше действие перемещения становится рывком с атакой."
+    },
+    {
+      "id": "d_touched",
+      "type": "dis",
+      "name": "Тронутый",
+      "desc": "+3 ко всем 7 статам. Вы больше не можете лечить ХП."
+    },
+    {
+      "id": "d_tourettes",
+      "type": "dis",
+      "name": "Синдром Туретта",
+      "desc": "В начале хода 33% шанс бесплатно применить одно из ваших заклинаний на случайную цель."
+    },
+    {
+      "id": "d_toxoplasm",
+      "type": "dis",
+      "name": "Токсоплазмоз",
+      "desc": "-1 ХП, -1 Интеллект. Старт боя с фамильяром-Крысой. Базовая атака очаровывает вражеских крыс."
+    },
+    {
+      "id": "d_traumatophob",
+      "type": "dis",
+      "name": "Травматофобия",
+      "desc": "При получении урона отходите на 1 клетку от источника."
+    },
+    {
+      "id": "d_triskaideka",
+      "type": "dis",
+      "name": "Трискайдекафобия",
+      "desc": "Ваши заклинания стоят 0 маны. 13-е заклинание за вылазку убивает вас и уничтожает труп."
+    },
+    {
+      "id": "d_vegan",
+      "type": "dis",
+      "name": "Веган",
+      "desc": "Вы не едите мясо."
+    },
+    {
+      "id": "d_violent_out",
+      "type": "dis",
+      "name": "Вспышки ярости",
+      "desc": "В конце хода делаете рывок вперёд на 2 клетки, атакуете с отталкиванием и получаете 1 урон."
+    },
+    {
+      "id": "d_williams",
+      "type": "dis",
+      "name": "Синдром Вильямса",
+      "desc": "+10 Харизма, -5 Интеллект. Ваши атаки могут очаровать цель."
+    },
+    {
+      "id": "d_wobbly_cat",
+      "type": "dis",
+      "name": "Синдром шатающегося кота",
+      "desc": "-3 Дальность. 25% шанс заблокировать атаку и отлететь назад на 10 клеток."
+    },
+    {
+      "id": "d_wrenched_neck",
+      "type": "dis",
+      "name": "Вывих шеи",
+      "desc": "-1 Дальность, -1 ХП. Нельзя носить шейный доспех. Эффект головного доспеха удваивается."
+    }
+  ],
+  "attic": {
+    "comfort": -9,
+    "catIds": [
+      "c_mxuh6b0r569m",
+      "c_mxuh80dlms76",
+      "c_mxuhanu5zj54",
+      "c_mxuhdemxkrne",
+      "c_mxuafeouilgh",
+      "c_mxuaomb7x5rl",
+      "c_mxuf3k7ftovi",
+      "c_mxugptfb8n0v"
+    ]
+  },
+  "collars": {
+    "Охотник": [
+      1,
+      0
+    ],
+    "Вор": [
+      1,
+      0
+    ],
+    "Друид": [
+      1,
+      0
+    ],
+    "Экстрасенс": [
+      1,
+      0
+    ],
+    "Клирик": [
+      1,
+      0
+    ],
+    "Воин": [
+      1,
+      0
+    ],
+    "Маг": [
+      1,
+      0
+    ],
+    "Мясник": [
+      1,
+      0
+    ],
+    "Танк": [
+      1,
+      0
+    ],
+    "Некромант": [
+      1,
+      0
+    ],
+    "Инженер": [
+      1,
+      0
+    ],
+    "Монах": [
+      1,
+      0
+    ],
+    "Шут": [
+      1,
+      0
+    ]
+  }
+}
