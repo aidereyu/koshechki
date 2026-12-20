@@ -202,7 +202,7 @@
       if (typeof c.alive !== 'boolean') c.alive = true;
       if (!c.codeNum) c.codeNum = nextFreeCode(data.cats);
     });
-    if (!data.attic) data.attic = { comfort: 0, catIds: new Array() }; if (!data.collars) data.collars = {}; CLASSES.forEach(cl => { if (cl !== 'Без ошейника' && (!Array.isArray(data.collars[cl]) || typeof data.collars[cl].at(0) !== 'number')) data.collars[cl] = new Array(1, 0); }); if (typeof data.attic.comfort !== 'number') data.attic.comfort = 0; data.rooms.forEach(r => { if (typeof r.comfort !== 'number') r.comfort = 4; }); return data;
+    if (!data.attic) data.attic = { comfort: 0, catIds: new Array() }; if (!data.collars) data.collars = {}; if (!Array.isArray(data.activeExpedition)) data.activeExpedition = new Array(); CLASSES.forEach(cl => { if (cl !== 'Без ошейника' && (!Array.isArray(data.collars[cl]) || typeof data.collars[cl].at(0) !== 'number')) data.collars[cl] = new Array(1, 0); }); if (typeof data.attic.comfort !== 'number') data.attic.comfort = 0; data.rooms.forEach(r => { if (typeof r.comfort !== 'number') r.comfort = 4; }); return data;
   }
 
   function save(manual) {
@@ -1341,7 +1341,7 @@ const fBox = el('div', { cls: 'box', css: 'padding:8px;margin-bottom:8px' });
   );
 
   function ensureSquadState() {
-    if (!state.collars) state.collars = {};
+    if (!state.collars) state.collars = {}; if (!Array.isArray(state.activeExpedition)) state.activeExpedition = new Array();
     CLASSES.forEach(cl => {
       if (cl !== 'Без ошейника' && (!Array.isArray(state.collars[cl]) || typeof state.collars[cl].at(0) !== 'number')) {
         state.collars[cl] = new Array(1, 0);
@@ -1427,7 +1427,7 @@ flex:  new Array('Вор', 'Монах', 'Воин', 'Шут', 'Без ошей�
 function isCatExpeditionReady(c) {
     if (!c || c.alive === false || c.alive === '0') return false;
     if (c.isKitten || (Array.isArray(c.traitIds) && c.traitIds.includes('d_eternal_youth'))) return false;
-    if (c.vet || c.superVet || (c.cls && c.cls !== 'Без ошейника')) return false;
+    if (c.vet || c.superVet || (c.cls && c.cls !== 'Без ошейника')) return false; if (Array.isArray(state.activeExpedition) && state.activeExpedition.some(x => x.catId === c.id)) return false;
     return true;
   }
 
@@ -1788,16 +1788,159 @@ squadResult = null; squadNote = 'Защитники дома получили с
 leftPane.appendChild(el('button', {
 type: 'button', cls: 'btn-s sec',
 css: 'width:100%;margin-top:8px;padding:7px;font-size:12px;border-color:#e5c07b;color:#e5c07b',
-txt: '🎖️ Отправить в поход (назначить ошейники и статус «Ветеран»)',
+txt: '⚔️ Отправить в приключение (перенести в поле активного похода)',
 onclick: () => {
-if (!confirm('Назначить этим 4 котам выбранные ошейники и пометить их как Ветеранов?')) return;
-squadResult.forEach(slot => { const c = catById(slot.cat.id); if (c) { c.cls = slot.cls; c.vet = true; } }); CLASSES.forEach(cl => { if (cl !== 'Без ошейника' && state.collars[cl]) state.collars[cl].splice(1, 1, 0); }); pinnedSlots = {};
-squadResult = null; squadNote = 'Коты отправлены в поход и получили статус «Ветеран»!'; save(); render();
+if (state.activeExpedition.length > 0 && !confirm('В приключении уже есть активный отряд! Заменить его?')) return; state.activeExpedition = squadResult.map(slot => { const c = catById(slot.cat.id); if (c) c.cls = slot.cls; return { catId: slot.cat.id, cls: slot.cls, alive: true, gainedTraitIds: new Array() }; }); CLASSES.forEach(cl => { if (cl !== 'Без ошейника' && state.collars[cl]) state.collars[cl].splice(1, 1, 0); }); pinnedSlots = {}; squadResult = null; squadNote = 'Отряд отправлен в приключение! Отметьте итоги похода ниже.'; save(); render();
 }
 }));
 }
 }
-if (activeMarkClass && state.marks[activeMarkClass]) {
+if (Array.isArray(state.activeExpedition) && state.activeExpedition.length > 0) {
+      const expBox = el('div', { cls: 'box', css: 'margin-top:12px;padding:10px;border-color:#e5c07b;background:rgba(229,192,123,0.06)' });
+      expBox.appendChild(el('div', { css: 'display:flex;justify-content:space-between;align-items:center;margin-bottom:8px' }, new Array(
+        el('div', { css: 'font-weight:700;font-size:13px;color:#e5c07b', txt: '⚔️ Коты в приключении (' + state.activeExpedition.length + ')' }),
+        el('button', { type: 'button', cls: 'c-del', txt: '✕ Отмена', title: 'Отменить приключение без применения изменений', onclick: () => { if (confirm('Отменить активное приключение без записи результатов?')) { state.activeExpedition = new Array(); save(); render(); } } })
+      )));
+
+      const expCards = el('div', { css: 'display:flex;flex-direction:column;gap:8px;margin-bottom:8px' });
+      state.activeExpedition.forEach((entry, eIdx) => {
+        const c = catById(entry.catId);
+        if (!c) return;
+        if (!Array.isArray(entry.gainedTraitIds)) entry.gainedTraitIds = new Array();
+        const gIco = c.gender === 'F' ? '♀' : c.gender === '?' ? '?' : '♂';
+        const gCol = c.gender === 'F' ? '#f48fb1' : c.gender === '?' ? '#c678dd' : '#66c0f4';
+
+        const statusBtn = el('button', {
+          type: 'button', cls: 'btn-s sec',
+          css: 'width:auto;padding:2px 8px;font-size:11px;font-weight:700;' + (entry.alive ? 'border-color:#8ce89c;color:#8ce89c' : 'border-color:#ff6b6b;background:rgba(255,85,85,0.25);color:#ff9c9c'),
+          txt: entry.alive ? '💚 Жив' : '💀 Погиб',
+          onclick: () => { entry.alive = !entry.alive; save(); renderSquadTab(body); }
+        });
+
+        const pickerSlot = el('div', { css: 'display:none;margin-top:6px;padding:6px;background:var(--side);border:1px solid var(--brd);border-radius:4px' });
+        let openPickerType = '';
+
+        function toggleTraitPicker(tp) {
+          if (pickerSlot.style.display === 'block' && openPickerType === tp) {
+            pickerSlot.style.display = 'none'; openPickerType = ''; return;
+          }
+          openPickerType = tp;
+          pickerSlot.innerHTML = '';
+          const typeTitle = tp === 'mut' ? '🧬 Добавить мутацию' : tp === 'def' ? '⚠️ Добавить дефект' : '🦠 Добавить расстройство';
+          pickerSlot.appendChild(el('div', { css: 'font-size:11px;font-weight:700;color:var(--acc);margin-bottom:4px', txt: typeTitle }));
+
+          const searchIn = el('input', { cls: 'inp', placeholder: '🔍 Поиск по названию...', css: 'margin-bottom:4px;font-size:11px;padding:4px 6px' });
+          const chipsWrap = el('div', { cls: 'chips', css: 'max-height:110px;overflow-y:auto;margin:0' });
+
+          function drawList() {
+            chipsWrap.innerHTML = '';
+            const q = searchIn.value.trim().toLowerCase();
+            state.traits.filter(t => t.type === tp && (!q || t.name.toLowerCase().includes(q))).sort((a, b) => a.name.localeCompare(b.name, 'ru')).forEach(t => {
+              const already = (c.traitIds && c.traitIds.includes(t.id)) || entry.gainedTraitIds.includes(t.id);
+              chipsWrap.appendChild(el('span', {
+                cls: 'chip' + (tp === 'dis' ? ' dis' : '') + (already ? ' on' : ''),
+                txt: t.name + (already ? ' ✓' : ''),
+                title: t.desc,
+                onclick: () => {
+                  if (!entry.gainedTraitIds.includes(t.id) && !(c.traitIds && c.traitIds.includes(t.id))) {
+                    entry.gainedTraitIds.push(t.id);
+                    save(); renderSquadTab(body);
+                  }
+                }
+              }));
+            });
+          }
+          searchIn.oninput = drawList;
+          drawList();
+          pickerSlot.append(searchIn, chipsWrap);
+
+          if (tp === 'mut' || tp === 'def') {
+            const quickRow = el('div', { css: 'display:flex;gap:4px;margin-top:5px;padding-top:5px;border-top:1px solid var(--brd)' });
+            const newNameInp = el('input', { cls: 'inp', placeholder: tp === 'mut' ? 'Новая мутация...' : 'Новый дефект...', css: 'font-size:11px;padding:3px 6px' });
+            const addNewBtn = el('button', {
+              type: 'button', cls: 'btn-s', css: 'width:auto;padding:3px 8px;font-size:10px;white-space:nowrap',
+              txt: '+ Создать',
+              onclick: () => {
+                const nm = newNameInp.value.trim();
+                if (!nm) return;
+                const nt = { id: uid(), type: tp, name: nm, desc: 'Получено в приключении' };
+                state.traits.push(nt);
+                entry.gainedTraitIds.push(nt.id);
+                save(); renderSquadTab(body);
+              }
+            });
+            quickRow.append(newNameInp, addNewBtn);
+            pickerSlot.appendChild(quickRow);
+          }
+          pickerSlot.style.display = 'block';
+          setTimeout(() => searchIn.focus(), 10);
+        }
+
+        const addBtnsRow = el('div', { css: 'display:flex;gap:4px;flex-wrap:wrap;margin-top:5px' }, new Array(
+          el('button', { type: 'button', cls: 'btn-s sec', css: 'width:auto;padding:2px 7px;font-size:10px', txt: '+ 🧬 Мутация', onclick: () => toggleTraitPicker('mut') }),
+          el('button', { type: 'button', cls: 'btn-s sec', css: 'width:auto;padding:2px 7px;font-size:10px', txt: '+ ⚠️ Дефект', onclick: () => toggleTraitPicker('def') }),
+          el('button', { type: 'button', cls: 'btn-s sec', css: 'width:auto;padding:2px 7px;font-size:10px', txt: '+ 🦠 Расстройство', onclick: () => toggleTraitPicker('dis') })
+        ));
+
+        const gainedChips = entry.gainedTraitIds.length ? el('div', { cls: 'chips', css: 'margin-top:5px;margin-bottom:0' }, entry.gainedTraitIds.map(tid => {
+          const tr = state.traits.find(x => x.id === tid);
+          if (!tr) return null;
+          const ico = tr.type === 'mut' ? '🧬 ' : tr.type === 'def' ? '⚠️ ' : '🦠 ';
+          return el('span', {
+            cls: 'chip' + (tr.type === 'dis' ? ' dis' : '') + ' on',
+            txt: ico + tr.name + ' ×',
+            title: 'Убрать из итогов приключения',
+            onclick: () => { entry.gainedTraitIds = entry.gainedTraitIds.filter(id => id !== tid); save(); renderSquadTab(body); }
+          });
+        })) : null;
+
+        expCards.appendChild(el('div', { cls: 'pair-card', css: 'margin:0;' + (!entry.alive ? 'border-color:var(--red);background:rgba(184,59,59,0.16)' : '') }, new Array(
+          el('div', { css: 'display:flex;justify-content:space-between;align-items:center;gap:6px' }, new Array(
+            el('div', { css: 'display:flex;align-items:center;gap:6px' }, new Array(
+              el('span', { css: 'color:' + gCol + ';font-weight:700;cursor:pointer', txt: gIco + ' ' + catLabel(c), onclick: () => { editCatId = c.id; rTab = 'cats'; renderRight(); scrollToRightForm(); } }),
+              el('span', { cls: 'tag', css: 'color:#e5c07b;border-color:#e5c07b', txt: '🎖️ ' + entry.cls })
+            )),
+            statusBtn
+          )),
+          addBtnsRow,
+          gainedChips,
+          pickerSlot
+        )));
+      });
+      expBox.appendChild(expCards);
+
+      expBox.appendChild(el('button', {
+        type: 'button', cls: 'btn-s',
+        css: 'width:100%;padding:8px;font-size:12px;font-weight:700',
+        txt: '🏁 Завершить приключение (применить статусы, черты и Ветерана)',
+        onclick: () => {
+          if (!confirm('Завершить приключение и применить все изменения к котам?')) return;
+          state.activeExpedition.forEach(entry => {
+            const c = catById(entry.catId);
+            if (!c) return;
+            if (!Array.isArray(c.traitIds)) c.traitIds = new Array();
+            (entry.gainedTraitIds || new Array()).forEach(tid => {
+              if (!c.traitIds.includes(tid)) c.traitIds.push(tid);
+            });
+            c.cls = entry.cls;
+            if (entry.alive) {
+              c.alive = true;
+              c.vet = true;
+            } else {
+              c.alive = false;
+              state.rooms.forEach(rm => { rm.catIds = (rm.catIds || new Array()).filter(id => id !== c.id); });
+              if (state.attic) state.attic.catIds = (state.attic.catIds || new Array()).filter(id => id !== c.id);
+            }
+          });
+          state.activeExpedition = new Array();
+          squadNote = 'Приключение завершено! Выжившие получили статус «Ветеран», черты и гибель зафиксированы.';
+          save(); render();
+        }
+      }));
+      leftPane.appendChild(expBox);
+    }
+
+    if (activeMarkClass && state.marks[activeMarkClass]) {
 const mBox = el('div', { cls: 'box', css: 'margin:0;padding:10px;border-color:var(--acc);background:rgba(102,192,244,0.06)' });
 mBox.appendChild(el('div', { css: 'display:flex;justify-content:space-between;align-items:center;margin-bottom:6px' }, new Array(
 el('div', { css: 'font-weight:700;font-size:12px;color:var(--acc)', txt: '🏆 Метки: ' + activeMarkClass }),
@@ -2319,6 +2462,8 @@ render();
 </script>
 </body>
 </html>
+
+
 
 
 
