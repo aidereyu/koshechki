@@ -2030,49 +2030,225 @@ goalBox.appendChild(prefChips);
 rightPane.appendChild(goalBox);
 layout.append(leftPane, rightPane);
 body.appendChild(layout);
-}function renderTraitsTab(body) {
-let tType = 'mut';
-const typeSel = makeSelect(new Array({ v: 'mut', l: '🧬 Мутация (положительная)' }, { v: 'def', l: '⚠️ Врождённый дефект (отрицательный)' }, { v: 'dis', l: '🦠 Расстройство / Болезнь' }), tType, v => tType = v);
-const tName = el('input', { cls: 'inp', placeholder: 'Например: Рога / Лишний глаз' });
-const tDesc = el('input', { cls: 'inp', placeholder: 'Краткое описание эффекта...', css: 'margin-bottom:8px' });
-const addBtn = el('button', {
-cls: 'btn-s', txt: 'Добавить в реестр',
+}const MUT_TRIGGERS = new Array(
+    { v: 'self_start', l: 'На себя (старт боя / пассивно)' },
+    { v: 'turn_start', l: 'В начале раунда / хода' },
+    { v: 'basic_atk',  l: 'Базовая атака' },
+    { v: 'on_contact', l: 'При контакте / получении удара' },
+    { v: 'on_kill',    l: 'При убийстве врага' },
+    { v: 'turn_end',   l: 'В конце хода' }
+  );
+
+  const MUT_STATUSES = new Array(
+    'Сальто назад (Backflip)', 'Шипы (Thorns)', 'Кровавые шипы (Bleed Thorns)',
+    'Щит (Shield)', 'Броня / Укрепление (Brace)', 'Святой щит (Holy Shield)',
+    'Яд (Poison)', 'Кровотечение (Bleed)', 'Горение (Burn)', 'Пиявки (Leeches)',
+    'Страх (Fear)', 'Оглушение (Stun)', 'Заморозка (Freeze)', 'Окаменение (Petrify)',
+    'Замешательство (Confusion)', 'Безумие (Madness)', 'Очарование (Charmed)', 'Слепота (Blind)',
+    'Ушиб (Bruise)', 'Метка (Marked)', 'Маг. уязвимость (Magic Weakness)', 'Слабость (Weakness)',
+    'Вампиризм (Lifesteal)', 'Регенерация ХП (Health Regen)', 'Заряд маны (Charge)',
+    'Шанс крита (Crit Chance Up)', 'Шанс уклонения (Dodge Chance)', 'Скрытность (Stealth)',
+    'Бонусная атака (Bonus Attack)', 'Бонусное движение (Bonus Move)', 'Доп. ход (Energized)',
+    'Контратака (Counter Attack)', 'Отражение (Reflect)', 'Топот (Trample)',
+    'Все статы вверх (All Stats Up)', 'Все статы вниз (All Stats Down)'
+  );
+
+  function normalizeEffVal(raw) {
+    const s = String(raw || '').trim().replace(',', '.');
+    const m = s.match(/^([+-]?\d+(?:\.\d+)?)\s*(%)?$/);
+    if (!m) return { display: s, num: 0, isPct: false };
+    const num = Number(m.at(1));
+    const isPct = Boolean(m.at(2));
+    return { display: num + (isPct ? '%' : ''), num: num, isPct: isPct };
+  }
+
+  function buildTraitAutoDesc(statMods, effects, manualDesc) {
+    const parts = new Array();
+    if (statMods) {
+      STATS.forEach(s => {
+        const v = Number(statMods[s.k] || 0);
+        if (v !== 0) parts.push((v > 0 ? '+' + v : String(v)) + ' ' + s.l);
+      });
+    }
+    if (Array.isArray(effects)) {
+      effects.forEach(ef => {
+        if (!ef || !ef.status) return;
+        const tr = MUT_TRIGGERS.find(x => x.v === ef.trigger);
+        const stShort = String(ef.status).replace(/\s*\([^)]*\)/, '');
+        const valStr = ef.valDisplay ? ' ' + ef.valDisplay : '';
+        parts.push((tr ? tr.l + ': ' : '') + stShort + valStr);
+      });
+    }
+    const autoTxt = parts.join(' • ');
+    const mTxt = String(manualDesc || '').trim();
+    if (mTxt && autoTxt) return autoTxt + ' (' + mTxt + ')';
+    return autoTxt || mTxt || 'Без описания';
+  }
+
+  function createTraitStructEditor(initMods, initEffects) {
+    const mods = Object.assign({ str: 0, rng: 0, hp: 0, int: 0, spd: 0, cha: 0, lck: 0 }, initMods || {});
+    const effects = Array.isArray(initEffects) ? initEffects.map(e => Object.assign({}, e)) : new Array();
+
+    const wrap = el('div', { css: 'background:rgba(0,0,0,0.22);border:1px solid var(--brd);border-radius:5px;padding:6px;margin-bottom:6px' });
+    wrap.appendChild(el('div', { css: 'font-size:10px;color:var(--acc);font-weight:700;margin-bottom:4px', txt: '📊 Модификаторы характеристик (если есть):' }));
+
+    const stRow = el('div', { css: 'display:grid;grid-template-columns:repeat(7,1fr);gap:3px;margin-bottom:6px' });
+    STATS.forEach(s => {
+      const inp = el('input', {
+        type: 'number', min: '-20', max: '20', value: String(mods[s.k] || 0),
+        css: 'width:100%;padding:2px;text-align:center;font-size:11px;background:var(--bg);color:var(--txt);border:1px solid var(--brd);border-radius:3px',
+        oninput: e => { mods[s.k] = Number(e.target.value || 0); }
+      });
+      stRow.appendChild(el('div', { css: 'text-align:center' }, new Array(
+        el('div', { css: 'font-size:9px;color:var(--mut)', txt: s.l.slice(0, 3) }),
+        inp
+      )));
+    });
+    wrap.appendChild(stRow);
+
+    const effHeader = el('div', { css: 'display:flex;justify-content:space-between;align-items:center;margin-bottom:4px' }, new Array(
+      el('span', { css: 'font-size:10px;color:var(--acc);font-weight:700', txt: '⚡ Боевые статусные эффекты:' }),
+      el('button', {
+        type: 'button', cls: 'btn-s sec', css: 'width:auto;padding:2px 6px;font-size:10px',
+        txt: '+ Добавить эффект',
+        onclick: () => {
+          effects.push({ trigger: 'self_start', status: MUT_STATUSES.at(0), valRaw: '1', valDisplay: '1', num: 1, isPct: false });
+          drawRows();
+        }
+      })
+    ));
+    wrap.appendChild(effHeader);
+
+    const rowsBox = el('div', { css: 'display:flex;flex-direction:column;gap:4px' });
+    function drawRows() {
+      rowsBox.innerHTML = '';
+      if (!effects.length) {
+        rowsBox.appendChild(el('div', { css: 'font-size:10px;color:var(--mut)', txt: 'Особых эффектов не добавлено (только статы или текст).' }));
+        return;
+      }
+      effects.forEach((ef, idx) => {
+        const trSel = makeSelect(MUT_TRIGGERS, ef.trigger || 'self_start', v => { ef.trigger = v; });
+        trSel.style.fontSize = '10px'; trSel.style.padding = '3px';
+        const stSel = makeSelect(MUT_STATUSES.map(st => ({ v: st, l: st })), ef.status || MUT_STATUSES.at(0), v => { ef.status = v; });
+        stSel.style.fontSize = '10px'; stSel.style.padding = '3px';
+        const valInp = el('input', {
+          cls: 'inp', value: ef.valDisplay || ef.valRaw || '', placeholder: '2 или 5%',
+          css: 'padding:3px 5px;font-size:11px;text-align:center',
+          oninput: e => {
+            ef.valRaw = e.target.value;
+            const norm = normalizeEffVal(e.target.value);
+            ef.valDisplay = norm.display; ef.num = norm.num; ef.isPct = norm.isPct;
+          },
+          onblur: e => {
+            const norm = normalizeEffVal(e.target.value);
+            ef.valDisplay = norm.display; ef.num = norm.num; ef.isPct = norm.isPct;
+            e.target.value = norm.display;
+          }
+        });
+        const delBtn = el('button', {
+          type: 'button', cls: 'c-del', txt: '×', title: 'Убрать эффект',
+          onclick: () => { effects.splice(idx, 1); drawRows(); }
+        });
+        rowsBox.appendChild(el('div', { css: 'display:grid;grid-template-columns:1.15fr 1.35fr 0.65fr auto;gap:3px;align-items:center' }, new Array(trSel, stSel, valInp, delBtn)));
+      });
+    }
+    drawRows();
+    wrap.appendChild(rowsBox);
+
+    return {
+      el: wrap,
+      getData: () => ({
+        statMods: Object.assign({}, mods),
+        effects: effects.map(e => {
+          const norm = normalizeEffVal(e.valRaw || e.valDisplay);
+          return { trigger: e.trigger, status: e.status, valDisplay: norm.display, num: norm.num, isPct: norm.isPct };
+        })
+      })
+    };
+  }
+
+  function evalCatTraitCombatBonus(c, clsName) {
+    let bonus = 0;
+    const isFront = ROLE_GROUPS.front.includes(clsName);
+    const isDmg = ['Воин', 'Вор', 'Охотник', 'Монах', 'Мясник', 'Маг'].includes(clsName);
+    (c.traitIds || new Array()).forEach(tid => {
+      const t = state.traits.find(x => x.id === tid);
+      if (!t || !Array.isArray(t.effects)) return;
+      t.effects.forEach(ef => {
+        const st = String(ef.status || '');
+        const weight = ef.isPct ? Math.min(12, (ef.num || 0) * 0.22) : Math.min(12, (ef.num || 1) * 2.4);
+        if (st.includes('Backflip') || st.includes('Energized') || st.includes('Bonus Attack') || st.includes('Bonus Move') || st.includes('All Stats Up')) {
+          bonus += weight * 1.35;
+        } else if (st.includes('Thorns') || st.includes('Shield') || st.includes('Brace') || st.includes('Reflect') || st.includes('Dodge')) {
+          bonus += weight * (isFront ? 1.4 : 0.75);
+        } else if (st.includes('Poison') || st.includes('Bleed') || st.includes('Burn') || st.includes('Bruise') || st.includes('Marked') || st.includes('Crit')) {
+          bonus += weight * (isDmg ? 1.35 : 0.8);
+        } else if (st.includes('Fear') || st.includes('Stun') || st.includes('Freeze') || st.includes('Petrify')) {
+          bonus += weight * (ef.trigger === 'on_contact' && isFront ? 1.3 : 1.0);
+        } else if (st.includes('All Stats Down') || st.includes('Madness') || st.includes('Confusion')) {
+          bonus -= weight * 1.2;
+        } else {
+          bonus += weight * 0.85;
+        }
+      });
+    });
+    return bonus;
+  }
+
+  let editTraitId = null;
+function renderTraitsTab(body) {
+body.innerHTML = '';
+const editingT = editTraitId ? state.traits.find(x => x.id === editTraitId) : null;
+let tType = editingT ? editingT.type : 'mut';
+const fType = makeSelect(new Array({ v: 'mut', l: '🧬 Мутация' }, { v: 'def', l: '⚠️ Врождённый дефект' }, { v: 'dis', l: '🦠 Болезнь / расстройство' }), tType, v => { tType = v; });
+const fName = el('input', { cls: 'inp', value: editingT ? editingT.name : '', placeholder: 'Название...' });
+const structEd = createTraitStructEditor(editingT ? editingT.statMods : null, editingT ? editingT.effects : null);
+const fDesc = el('input', { cls: 'inp', value: editingT ? editingT.desc : '', placeholder: 'Текстовая заметка (если пусто — заполнится автоматически из конструктора)...' });
+const saveBtn = el('button', {
+type: 'button', cls: 'btn-s',
+css: editingT ? 'background:#d19a66;color:#101822' : '',
+txt: editingT ? 'Сохранить изменения' : 'Добавить в справочник',
 onclick: () => {
-const name = tName.value.trim();
-if (!name) return alert('Введи название!');
-state.traits.push({ id: uid(), type: tType, name: name, desc: tDesc.value.trim() || 'Без описания' });
-save(); renderRight();
+const name = fName.value.trim(); if (!name) return alert('Введи название!');
+const stData = structEd.getData();
+const rawNote = editingT && editingT.desc === fDesc.value.trim() ? '' : fDesc.value.trim();
+const desc = buildTraitAutoDesc(stData.statMods, stData.effects, rawNote || fDesc.value.trim());
+if (editingT) {
+editingT.type = tType; editingT.name = name; editingT.desc = desc;
+editingT.statMods = stData.statMods; editingT.effects = stData.effects;
+editTraitId = null;
+} else {
+state.traits.push({ id: uid(), type: tType, name: name, desc: desc, statMods: stData.statMods, effects: stData.effects });
+}
+save(); renderTraitsTab(body);
 }
 });
-body.appendChild(el('div', { cls: 'box', css: (typeof editing !== 'undefined' && editing) ? 'border:1.5px solid #e5c07b;background:rgba(229,192,123,0.08);box-shadow:0 0 14px rgba(229,192,123,0.16)' : '' }, new Array(
-el('div', { css: 'font-weight:700;margin-bottom:6px', txt: 'Добавить мутацию или расстройство' }),
-el('div', { cls: 'grid2' }, new Array(
-el('div', null, new Array(el('label', { cls: 'lbl', txt: 'Тип' }), typeSel)),
-el('div', null, new Array(el('label', { cls: 'lbl', txt: 'Название' }), tName))
+const cancelBtn = editingT ? el('button', { type: 'button', cls: 'btn-s sec', txt: 'Отмена', onclick: () => { editTraitId = null; renderTraitsTab(body); } }) : null;
+body.appendChild(el('div', { cls: 'box', css: editingT ? 'border-color:#e5c07b' : '' }, new Array(
+el('div', { css: 'font-weight:700;color:' + (editingT ? '#e5c07b' : 'var(--acc)') + ';margin-bottom:6px', txt: editingT ? '✏️ Редактирование: ' + editingT.name : 'Добавить новую мутацию / дефект / болезнь' }),
+el('div', { cls: 'grid2', css: 'margin-bottom:6px' }, new Array(el('div', null, new Array(el('label', { cls: 'lbl', txt: 'Категория' }), fType)), el('div', null, new Array(el('label', { cls: 'lbl', txt: 'Название' }), fName)))),
+structEd.el,
+el('div', { css: 'margin-bottom:6px' }, new Array(el('label', { cls: 'lbl', txt: 'Описание / доп. текст' }), fDesc)),
+el('div', { css: 'display:flex;gap:6px' }, new Array(saveBtn, cancelBtn))
+)));
+const listEl = el('div', { cls: 'c-list' });
+state.traits.slice().sort((a, b) => a.name.localeCompare(b.name, 'ru')).forEach(t => {
+const icon = t.type === 'mut' ? '🧬' : t.type === 'def' ? '⚠️' : '🦠';
+const hasStruct = (t.statMods && Object.values(t.statMods).some(v => Number(v) !== 0)) || (Array.isArray(t.effects) && t.effects.length > 0);
+const editBtn = el('button', { type: 'button', cls: 'c-del', txt: '✏️', title: 'Настроить статы / эффекты', onclick: () => { editTraitId = t.id; renderTraitsTab(body); } });
+const del = el('button', { type: 'button', cls: 'c-del', txt: '×', onclick: () => { if (confirm('Удалить «' + t.name + '»?')) { state.traits = state.traits.filter(x => x.id !== t.id); state.cats.forEach(c => c.traitIds = (c.traitIds || new Array()).filter(id => id !== t.id)); if (editTraitId === t.id) editTraitId = null; save(); renderTraitsTab(body); } } });
+listEl.appendChild(el('div', { cls: 'c-row', css: 'align-items:flex-start' }, new Array(
+el('div', { css: 'flex:1' }, new Array(
+el('div', { css: 'font-weight:700;font-size:12px;display:flex;align-items:center;gap:5px' }, new Array(
+el('span', { txt: icon + ' ' + t.name }),
+hasStruct ? el('span', { cls: 'tag', css: 'color:#8ce89c;border-color:#8ce89c;font-size:9px', txt: '⚙️ Учитывается в подборе' }) : null
 )),
-el('label', { cls: 'lbl', txt: 'Что даёт (показывается при наведении в профиле кота)' }),
-tDesc,
-addBtn
-)));
-const list = el('div', { cls: 'c-list' });
-state.traits.forEach(t => {
-const count = state.cats.filter(c => (c.traitIds || new Array()).includes(t.id)).length;
-const del = el('button', {
-cls: 'c-del', txt: '×',
-onclick: () => {
-state.traits = state.traits.filter(x => x.id !== t.id);
-save(); renderRight();
-}
-});
-list.appendChild(el('div', { cls: 'c-row' }, new Array(
-el('span', { cls: 'tag' + (t.type === 'dis' ? ' warn' : ''), txt: t.type === 'dis' ? 'Болезнь' : t.type === 'def' ? 'Дефект' : 'Мутация' }),
-el('span', { css: 'font-weight:600', txt: t.name, title: t.desc }),
-el('span', { cls: 'sub', css: 'flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap', txt: '— ' + t.desc }),
-el('span', { cls: 'tag', txt: 'У котов: ' + count }),
-del
+el('div', { cls: 'sub', css: 'margin-top:2px', txt: t.desc })
+)),
+editBtn, del
 )));
 });
-body.appendChild(list);
+body.appendChild(listEl);
 }
 function render() {
 renderSidebar();
@@ -2159,6 +2335,8 @@ const jumpBtn = el('button', {
 </script>
 </body>
 </html>
+
+
 
 
 
