@@ -26,9 +26,9 @@
   .r-del { width: 20px; height: 20px; background: transparent; border: none; color: var(--mut); cursor: pointer; font-size: 14px; border-radius: 4px; }
   .r-del:hover { background: rgba(184,59,59,0.25); color: #ff7b7b; }
   .btn-add-r { width: 44px; height: 32px; background: var(--card); border: 1px dashed var(--brd); border-radius: 7px; color: var(--acc); font-size: 18px; font-weight: 700; cursor: pointer; margin-right: 24px; }
-  .workspace { flex: 1; display: flex; flex-wrap: wrap; gap: 16px; padding: 14px 16px; align-items: flex-start; }
+  .workspace { flex: 1; min-width: 0; display: flex; flex-wrap: wrap; gap: 16px; padding: 14px 16px; align-items: flex-start; overflow-x: hidden; }
   .col-left { flex: 1 1 0; min-width: 340px; }
-  .col-right { flex: 1 1 0; min-width: 400px; background: var(--side); border: 1px solid var(--brd); border-radius: 8px; padding: 12px; }
+  .col-right { flex: 1 1 0; min-width: 0; max-width: 100%; overflow: hidden; background: var(--side); border: 1px solid var(--brd); border-radius: 8px; padding: 12px; }
   .hdr { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; gap: 8px; }
   .title { font-size: 18px; font-weight: 700; color: var(--acc); }
   .sub { font-size: 11px; color: var(--mut); }
@@ -1048,7 +1048,7 @@ const fBox = el('div', { cls: 'box', css: 'padding:8px;margin-bottom:8px' });
     const sel = makeCatPicker(state.cats.map(c => ({ v: c.id, l: catLabel(c) + (!c.alive ? ' 💀' : '') })), treeCatId, v => { treeCatId = v; renderTreeTab(body); });
     const zoomLbl = el('span', { css: 'font-size:11px;font-weight:700;min-width:38px;text-align:center', txt: Math.round(treeZoom * 100) + '%' });
     const setZoom = z => {
-      treeZoom = Math.max(0.35, Math.min(1.5, Math.round(z * 100) / 100));
+      treeZoom = Math.max(0.18, Math.min(1.6, Math.round(z * 100) / 100));
       zoomLbl.textContent = Math.round(treeZoom * 100) + '%';
       inner.style.transform = 'scale(' + treeZoom + ')';
       sizer.style.width = Math.round(canvasW * treeZoom) + 'px';
@@ -1059,7 +1059,8 @@ const fBox = el('div', { cls: 'box', css: 'padding:8px;margin-bottom:8px' });
       el('button', { type: 'button', cls: 'btn-s sec', css: 'width:26px;padding:3px 0', txt: '−', onclick: () => setZoom(treeZoom - 0.15) }),
       zoomLbl,
       el('button', { type: 'button', cls: 'btn-s sec', css: 'width:26px;padding:3px 0', txt: '+', onclick: () => setZoom(treeZoom + 0.15) }),
-      el('button', { type: 'button', cls: 'btn-s sec', css: 'width:auto;padding:3px 8px', txt: 'Сброс', onclick: () => setZoom(1) })
+      el('button', { type: 'button', cls: 'btn-s sec', css: 'width:auto;padding:3px 8px', txt: '100%', onclick: () => setZoom(1) }),
+      el('button', { type: 'button', cls: 'btn-s sec', css: 'width:auto;padding:3px 8px', txt: 'Вместить всё', title: 'Подогнать масштаб под размер окна', onclick: () => { const fitZ = Math.min((wrap.clientWidth - 24) / canvasW, (wrap.clientHeight - 24) / canvasH); setZoom(Math.max(0.2, Math.min(1.2, fitZ))); } })
     ));
     body.appendChild(el('div', { cls: 'box' }, new Array(
       el('div', { cls: 'grid2', css: 'margin-bottom:2px' }, new Array(
@@ -1090,7 +1091,7 @@ const fBox = el('div', { cls: 'box', css: 'padding:8px;margin-bottom:8px' });
     let maxCols = 1; sortedGens.forEach(g => { if (levels.get(g).length > maxCols) maxCols = levels.get(g).length; });
     const canvasW = Math.max(580, pad * 2 + maxCols * nodeW + (maxCols - 1) * gapX);
     const canvasH = Math.max(300, pad * 2 + sortedGens.length * nodeH + Math.max(0, sortedGens.length - 1) * gapY);
-    const wrap = el('div', { cls: 'tree-wrap', css: 'cursor:grab;max-height:600px' });
+    const outerBox = el('div', { css: 'position:relative;width:100%' }); const wrap = el('div', { cls: 'tree-wrap', css: 'cursor:grab;height:calc(100vh - 165px);min-height:360px;max-height:none;width:100%' });
     const sizer = el('div', { css: 'position:relative;width:' + Math.round(canvasW * treeZoom) + 'px;height:' + Math.round(canvasH * treeZoom) + 'px' });
     const inner = el('div', { css: 'position:absolute;left:0;top:0;width:' + canvasW + 'px;height:' + canvasH + 'px;transform-origin:0 0;transform:scale(' + treeZoom + ')' });
     const svg = document.createElementNS(REAL_SVG_NS, 'svg');
@@ -1134,7 +1135,42 @@ const fBox = el('div', { cls: 'box', css: 'padding:8px;margin-bottom:8px' });
     wrap.onmousedown = e => { if (e.target.closest('.tree-node')) return; isPan = true; wrap.style.cursor = 'grabbing'; sx = e.clientX; sy = e.clientY; sl = wrap.scrollLeft; st = wrap.scrollTop; };
     window.addEventListener('mousemove', e => { if (!isPan) return; wrap.scrollLeft = sl - (e.clientX - sx); wrap.scrollTop = st - (e.clientY - sy); });
     window.addEventListener('mouseup', () => { if (isPan) { isPan = false; wrap.style.cursor = 'grab'; } });
-    sizer.appendChild(inner); wrap.appendChild(sizer); body.appendChild(wrap);
+    sizer.appendChild(inner);
+    wrap.appendChild(sizer);
+    let isFullTree = false;
+    const fsBtn = el('button', {
+      type: 'button',
+      txt: '⛶',
+      title: 'Развернуть древо на весь экран / Свернуть (Esc)',
+      css: 'position:absolute;left:10px;top:10px;width:34px;height:34px;border-radius:6px;background:rgba(20,24,31,0.88);border:1.5px solid #56b6c2;color:#56b6c2;font-size:18px;font-weight:700;cursor:pointer;z-index:25;display:flex;align-items:center;justify-content:center;box-shadow:0 3px 10px rgba(0,0,0,0.6)'
+    });
+    function toggleFullTree(forceState) {
+      isFullTree = typeof forceState === 'boolean' ? forceState : !isFullTree;
+      if (isFullTree) {
+        outerBox.style.cssText = 'position:fixed;inset:0;z-index:2000;background:var(--bg);padding:8px';
+        wrap.style.height = 'calc(100vh - 16px)';
+        fsBtn.textContent = '🗗';
+        fsBtn.style.left = '18px'; fsBtn.style.top = '18px';
+      } else {
+        outerBox.style.cssText = 'position:relative;width:100%';
+        wrap.style.height = 'calc(100vh - 165px)';
+        fsBtn.textContent = '⛶';
+        fsBtn.style.left = '10px'; fsBtn.style.top = '10px';
+      }
+    }
+    fsBtn.onclick = e => { e.stopPropagation(); toggleFullTree(); };
+    const onEscTree = e => { if (e.key === 'Escape' && isFullTree) toggleFullTree(false); };
+    document.addEventListener('keydown', onEscTree);
+    outerBox.append(fsBtn, wrap);
+    body.appendChild(outerBox);
+
+    // Авто-центрирование камеры на выбранном коте
+    requestAnimationFrame(() => { const fPos = posMap.get(focusCat.id);
+      if (fPos) {
+        wrap.scrollLeft = Math.max(0, Math.round(fPos.cx * treeZoom - wrap.clientWidth / 2));
+        wrap.scrollTop = Math.max(0, Math.round((fPos.top + nodeH / 2) * treeZoom - wrap.clientHeight / 2));
+      }
+ });
   }
   let autoModeLabel = ''; let autoReserveComf = 0;
   let autoAtticPlan = null;
@@ -2471,6 +2507,9 @@ render();
 </script>
 </body>
 </html>
+
+
+
 
 
 
