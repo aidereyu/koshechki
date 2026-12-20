@@ -1603,7 +1603,7 @@ function isCatExpeditionReady(c) {
     STATS.forEach(s => {
       stat7Counts[s.k] = alivePool.filter(c => Number((c.stats && c.stats[s.k]) || 0) >= 7).length;
     });
-    const rareStatKeys = new Set(STATS.filter(s => stat7Counts[s.k] > 0 && stat7Counts[s.k] <= 4).map(s => s.k));
+    const rareLimit = Math.max(1, Math.floor(alivePool.length * 0.12)); const rareStatKeys = new Set(STATS.filter(s => stat7Counts[s.k] > 0 && stat7Counts[s.k] <= rareLimit).map(s => s.k));
 
     const protectedIds = new Set();
     const nonRare = new Array();
@@ -2159,6 +2159,7 @@ const jumpBtn = el('button', {
 </script>
 </body>
 </html>
+
 
 
 
