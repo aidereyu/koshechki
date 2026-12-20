@@ -1857,17 +1857,24 @@ if (Array.isArray(state.activeExpedition) && state.activeExpedition.length > 0) 
           if (tp === 'mut' || tp === 'def') {
             const quickRow = el('div', { css: 'display:flex;gap:4px;margin-top:5px;padding-top:5px;border-top:1px solid var(--brd)' });
             const newNameInp = el('input', { cls: 'inp', placeholder: tp === 'mut' ? 'Новая мутация...' : 'Новый дефект...', css: 'font-size:11px;padding:3px 6px' });
+            const doQuickCreate = () => {
+              const nm = (newNameInp.value.trim() || searchIn.value.trim());
+              if (!nm) { newNameInp.focus(); return; }
+              let targetT = state.traits.find(x => x.type === tp && x.name.toLowerCase() === nm.toLowerCase());
+              if (!targetT) {
+                targetT = { id: uid(), type: tp, name: nm, desc: 'Получено в приключении' };
+                state.traits.push(targetT);
+              }
+              if (!entry.gainedTraitIds.includes(targetT.id) && !(c.traitIds && c.traitIds.includes(targetT.id))) {
+                entry.gainedTraitIds.push(targetT.id);
+              }
+              save(); renderSquadTab(body);
+            };
+            newNameInp.onkeydown = e => { if (e.key === 'Enter') { e.preventDefault(); doQuickCreate(); } };
             const addNewBtn = el('button', {
               type: 'button', cls: 'btn-s', css: 'width:auto;padding:3px 8px;font-size:10px;white-space:nowrap',
               txt: '+ Создать',
-              onclick: () => {
-                const nm = newNameInp.value.trim();
-                if (!nm) return;
-                const nt = { id: uid(), type: tp, name: nm, desc: 'Получено в приключении' };
-                state.traits.push(nt);
-                entry.gainedTraitIds.push(nt.id);
-                save(); renderSquadTab(body);
-              }
+              onclick: e => { e.stopPropagation(); doQuickCreate(); }
             });
             quickRow.append(newNameInp, addNewBtn);
             pickerSlot.appendChild(quickRow);
@@ -2462,6 +2469,7 @@ render();
 </script>
 </body>
 </html>
+
 
 
 
