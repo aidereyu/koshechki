@@ -2273,7 +2273,13 @@ body.appendChild(layout);
   );
 
   function normalizeEffVal(raw) {
-    const s = String(raw || '').trim().replace(',', '.');
+    const s = String(raw || '').trim().replace(',', '.').replace(/[–—]/g, '-');
+    const rm = s.match(/^(\d+(?:\.\d+)?)\s*-\s*(\d+(?:\.\d+)?)\s*(%)?$/);
+    if (rm) {
+      const a = Number(rm.at(1)), b = Number(rm.at(2)), isPct = Boolean(rm.at(3));
+      const avg = Math.round(((a + b) / 2) * 100) / 100;
+      return { display: a + '-' + b + (isPct ? '%' : ''), num: avg, isPct: isPct };
+    }
     const m = s.match(/^([+-]?\d+(?:\.\d+)?)\s*(%)?$/);
     if (!m) return { display: s, num: 0, isPct: false };
     const num = Number(m.at(1));
@@ -2621,6 +2627,7 @@ render();
 </script>
 </body>
 </html>
+
 
 
 
