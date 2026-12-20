@@ -1412,6 +1412,35 @@ const fBox = el('div', { cls: 'box', css: 'padding:8px;margin-bottom:8px' });
     { k: 'infinity', act: 4, name: 'Бесконечность',     sub: 'Особый • Символ бесконечности', bg: '#2d3138', svg: '<path d="M7.5 8.5c-2.5 0-4.2 1.6-4.2 3.5s1.7 3.5 4.2 3.5c2.2 0 3.6-1.8 4.5-3.5.9-1.7 2.3-3.5 4.5-3.5 2.5 0 4.2 1.6 4.2 3.5s-1.7 3.5-4.2 3.5c-2.2 0-3.6-1.8-4.5-3.5-.9-1.7-2.3-3.5-4.5-3.5z" fill="none" stroke="#fff" stroke-width="4.2"/><path d="M7.5 8.5c-2.5 0-4.2 1.6-4.2 3.5s1.7 3.5 4.2 3.5c2.2 0 3.6-1.8 4.5-3.5.9-1.7 2.3-3.5 4.5-3.5 2.5 0 4.2 1.6 4.2 3.5s-1.7 3.5-4.2 3.5c-2.2 0-3.6-1.8-4.5-3.5-.9-1.7-2.3-3.5-4.5-3.5z" fill="none" stroke="#111" stroke-width="2.2"/>' }
   );
 
+  const COLLAR_SVGS = {
+    'Охотник':      '<polygon points="12,2 21,12 12,22 3,12" fill="#3a633c" stroke="#111" stroke-width="2"/><path d="M8 16L16 8M13 8h3v3M9 11c3 0 4 1 4 4" fill="none" stroke="#111" stroke-width="1.6" stroke-linecap="round"/>',
+    'Вор':          '<path d="M6 7a2.5 2.5 0 1 1 2.5-2.5h7A2.5 2.5 0 1 1 18 7v10a2.5 2.5 0 1 1-2.5 2.5h-7A2.5 2.5 0 1 1 6 17V7z" fill="#f7f49c" stroke="#111" stroke-width="1.8"/><text x="12" y="15.5" text-anchor="middle" font-size="11" font-weight="900" fill="#111">¢</text>',
+    'Друид':        '<path d="M12 2C7 5 5 10 6 16c1 3 4 5 6 6 2-1 5-3 6-6 1-6-1-11-6-14z" fill="#6b4432" stroke="#111" stroke-width="2"/><path d="M12 5v15M12 10l-3-2M12 14l3-2" stroke="#111" stroke-width="1.5" stroke-linecap="round"/>',
+    'Экстрасенс':   '<path d="M8 10V5a1.5 1.5 0 0 1 3 0v3h2V4a1.5 1.5 0 0 1 3 0v4h1.5a1.5 1.5 0 0 1 1.5 1.5v5.5a6 6 0 0 1-12 0V11a1.5 1.5 0 0 1 1-1z" fill="#6e548a" stroke="#111" stroke-width="1.8"/><circle cx="12.5" cy="14.5" r="2.8" fill="#fff" stroke="#111" stroke-width="1.3"/><circle cx="12.5" cy="14.5" r="1" fill="#111"/>',
+    'Клирик':       '<path d="M12 21l-1.5-1.4C5.2 14.8 2 11.9 2 8.3 2 5.4 4.3 3 7.2 3c1.7 0 3.3.8 4.8 2.2C13.5 3.8 15.1 3 16.8 3 19.7 3 22 5.4 22 8.3c0 3.6-3.2 6.5-8.5 11.3L12 21z" fill="#f2f4f7" stroke="#111" stroke-width="2"/><path d="M12 16.5l-.8-.8C8.5 13.2 7 11.8 7 10a2.6 2.6 0 0 1 2.6-2.6c.9 0 1.8.4 2.4 1.2.6-.8 1.5-1.2 2.4-1.2A2.6 2.6 0 0 1 17 10c0 1.8-1.5 3.2-4.2 5.7l-.8.8z" fill="#111"/>',
+    'Воин':         '<polygon points="8,3 16,3 21,8 21,16 16,21 8,21 3,16 3,8" fill="#b86c72" stroke="#111" stroke-width="2"/><circle cx="12" cy="14" r="3" fill="#111"/><circle cx="8.5" cy="10" r="1.3" fill="#111"/><circle cx="11" cy="8.5" r="1.3" fill="#111"/><circle cx="13.5" cy="8.5" r="1.3" fill="#111"/><circle cx="15.5" cy="10" r="1.3" fill="#111"/>',
+    'Маг':          '<polygon points="12,2 14.9,8.5 22,9.2 16.6,14 18.2,21 12,17.3 5.8,21 7.4,14 2,9.2 9.1,8.5" fill="#7c7ea8" stroke="#111" stroke-width="1.8"/><circle cx="12" cy="12.5" r="2.6" fill="#fff" stroke="#111" stroke-width="1.2"/><circle cx="12" cy="12.5" r="0.9" fill="#111"/>',
+    'Мясник':       '<path d="M4 5h12v10H9l-3 5-2-1 2-4H4V5z" fill="#a83232" stroke="#111" stroke-width="1.8" stroke-linejoin="round"/><circle cx="11" cy="10" r="2.8" fill="#fff" stroke="#111" stroke-width="1.2"/><circle cx="11" cy="10" r="1" fill="#111"/>',
+    'Танк':         '<rect x="5" y="3" width="14" height="18" rx="3" fill="#9c8a5c" stroke="#111" stroke-width="2"/><path d="M12 7l4 1.8v3.5c0 2.6-1.7 4.8-4 5.7-2.3-.9-4-3.1-4-5.7V8.8L12 7z" fill="#111" stroke="#fff" stroke-width="1"/>',
+    'Некромант':    '<polygon points="8,2 16,2 19,8 16,22 8,22 5,8" fill="#1a1c20" stroke="#000" stroke-width="2"/><circle cx="12" cy="10" r="3.5" fill="#fff"/><circle cx="10.8" cy="9.5" r="1" fill="#111"/><circle cx="13.2" cy="9.5" r="1" fill="#111"/><rect x="10.5" y="13" width="3" height="2" fill="#fff"/>',
+    'Инженер':      '<path d="M4 7h15l-2 4h3v4h-3l2 4H5l2-4H4v-4h3L4 7z" fill="#70d6c2" stroke="#111" stroke-width="1.8" stroke-linejoin="round"/><path d="M9 10l6 6M15 10l-6 6" stroke="#111" stroke-width="1.7" stroke-linecap="round"/>',
+    'Монах':        '<path d="M12 3c-3.5 0-6 4-7 13h14c-1-9-3.5-13-7-13z" fill="#8f949c" stroke="#111" stroke-width="2"/><circle cx="12" cy="11.5" r="3.6" fill="#fff" stroke="#111" stroke-width="1.2"/><path d="M12 7.9a3.6 3.6 0 0 1 0 7.2 1.8 1.8 0 0 1 0-3.6 1.8 1.8 0 0 0 0-3.6z" fill="#111"/>',
+    'Шут':          '<path d="M3 16L5 7l4 4 3-6 3 6 4-4 2 9H3z" fill="#8ec99c" stroke="#111" stroke-width="1.8" stroke-linejoin="round"/><rect x="9.5" y="12" width="5" height="5" rx="1" fill="#111"/><circle cx="11" cy="13.5" r="0.7" fill="#fff"/><circle cx="13" cy="15.5" r="0.7" fill="#fff"/>',
+    'Без ошейника': '<circle cx="12" cy="12" r="8.5" fill="#9aa0a8" stroke="#111" stroke-width="2"/><circle cx="12" cy="12" r="5" fill="none" stroke="#111" stroke-width="2"/><line x1="8.5" y1="15.5" x2="15.5" y2="8.5" stroke="#111" stroke-width="2.2"/>'
+  };
+
+  function makeCollarIcon(clsName, sizePx) {
+    const sz = sizePx || 18;
+    const svg = document.createElementNS(REAL_SVG_NS, 'svg');
+    svg.setAttribute('viewBox', '0 0 24 24');
+    svg.setAttribute('width', String(sz));
+    svg.setAttribute('height', String(sz));
+    svg.style.flexShrink = '0';
+    svg.style.filter = 'drop-shadow(0 1px 2px rgba(0,0,0,0.5))';
+    svg.innerHTML = COLLAR_SVGS[clsName] || COLLAR_SVGS['Без ошейника'];
+    return svg;
+  }
+
   function ensureSquadState() {
     if (!state.collars) state.collars = {}; if (!Array.isArray(state.activeExpedition)) state.activeExpedition = new Array();
     CLASSES.forEach(cl => {
@@ -1826,18 +1855,28 @@ const c = slot.cat;
 const gIco = c.gender === 'F' ? '♀' : c.gender === '?' ? '?' : '♂';
 const gCol = c.gender === 'F' ? '#f48fb1' : c.gender === '?' ? '#c678dd' : '#66c0f4';
 const meta = CLASS_META[slot.cls] || { role: '' };
+const traitModSum = { str: 0, rng: 0, hp: 0, int: 0, spd: 0, cha: 0, lck: 0 };
+(c.traitIds || new Array()).forEach(tid => {
+  const tr = state.traits.find(x => x.id === tid);
+  if (tr && tr.type === 'dis') { const di = parseDisorderImpact(tr, slot.cls); STATS.forEach(st => { traitModSum[st.k] += Number(di.mods[st.k] || 0); }); }
+  if (tr && tr.statMods) STATS.forEach(st => { traitModSum[st.k] += Number(tr.statMods[st.k] || 0); });
+});
 const pills = STATS.map(s => {
-const v = Number((c.stats && c.stats[s.k]) || 0);
-return el('span', { cls: 'ms-pill', css: 'color:' + statColor(v, gMax[s.k]), title: s.l + ': ' + v }, new Array(
-makeIconSafe(s, null),
-el('span', { css: 'font-size:10px;color:var(--mut);font-weight:500', txt: s.l.slice(0, 3) + ':' }),
-String(v)
-));
+  const baseV = Number((c.stats && c.stats[s.k]) || 0);
+  const delta = Number((meta.mod && meta.mod[s.k]) || 0) + (traitModSum[s.k] || 0);
+  const finalV = Math.max(0, baseV + delta);
+  const deltaTag = delta !== 0 ? el('span', { css: 'font-size:9px;font-weight:800;margin-left:1px;color:' + (delta > 0 ? '#8ce89c' : '#ff7b7b'), txt: (delta > 0 ? '(+' + delta + ')' : '(' + delta + ')') }) : null;
+  return el('span', { cls: 'ms-pill', css: 'color:' + statColor(finalV, gMax[s.k]), title: s.l + ': база ' + baseV + (delta !== 0 ? (delta > 0 ? ' +' + delta : ' ' + delta) + ' = ' + finalV : '') }, new Array(
+    makeIconSafe(s, null),
+    el('span', { css: 'font-size:10px;color:var(--mut);font-weight:500', txt: s.l.slice(0, 3) + ':' }),
+    String(finalV),
+    deltaTag
+  ));
 });
 resList.appendChild(el('div', { cls: 'pair-card', css: 'margin:0' }, new Array(
 el('div', { cls: 'pair-top', css: 'margin-bottom:6px;gap:6px' }, new Array(
 el('span', { css: 'color:' + gCol + ';cursor:pointer;font-weight:700', txt: gIco + ' ' + catLabel(c), title: 'Открыть карточку кота', onclick: () => { editCatId = c.id; rTab = 'cats'; renderRight(); setTimeout(() => { const rb = document.querySelector('.r-body'); if (rb && rb.firstElementChild) rb.firstElementChild.scrollIntoView({ behavior: 'smooth', block: 'start' }); }, 20); } }),
-el('div', { css: 'display:flex;align-items:center;gap:4px' }, new Array(el('span', { css: 'color:#e5c07b;font-weight:700;font-size:12px;white-space:nowrap', txt: 'роль: ' + slot.cls + ' (' + meta.role + ')' }), el('button', { type: 'button', cls: 'btn-s sec', css: 'width:auto;padding:1px 6px;font-size:11px;' + (pinnedSlots[idx] && pinnedSlots[idx].catId === c.id ? 'border-color:#8ce89c;background:rgba(140,232,156,0.22);color:#8ce89c' : ''), txt: (pinnedSlots[idx] && pinnedSlots[idx].catId === c.id) ? '🔒' : '🔓', title: 'Зафиксировать/открепить кота в этой роли', onclick: () => { if (pinnedSlots[idx] && pinnedSlots[idx].catId === c.id) delete pinnedSlots[idx]; else pinnedSlots[idx] = { catId: c.id, cls: slot.cls }; renderSquadTab(body); } }), el('button', { type: 'button', cls: 'c-del', txt: '×', title: 'Исключить кота и сразу найти замену', onclick: () => { delete pinnedSlots[idx]; bannedSquadCatIds.add(c.id); runSquadBuilder(); renderSquadTab(body); } })))
+el('div', { css: 'display:flex;align-items:center;gap:4px' }, new Array(makeCollarIcon(slot.cls, 18), el('span', { css: 'color:#e5c07b;font-weight:700;font-size:12px;white-space:nowrap', txt: slot.cls }), el('span', { cls: 'tag', css: 'font-size:10px;color:#bfe6ff;border-color:rgba(102,192,244,0.4);background:rgba(102,192,244,0.12)', txt: meta.role }), el('button', { type: 'button', cls: 'btn-s sec', css: 'width:auto;padding:1px 6px;font-size:11px;' + (pinnedSlots[idx] && pinnedSlots[idx].catId === c.id ? 'border-color:#8ce89c;background:rgba(140,232,156,0.22);color:#8ce89c' : ''), txt: (pinnedSlots[idx] && pinnedSlots[idx].catId === c.id) ? '🔒' : '🔓', title: 'Зафиксировать/открепить кота в этой роли', onclick: () => { if (pinnedSlots[idx] && pinnedSlots[idx].catId === c.id) delete pinnedSlots[idx]; else pinnedSlots[idx] = { catId: c.id, cls: slot.cls }; renderSquadTab(body); } }), el('button', { type: 'button', cls: 'c-del', txt: '×', title: 'Исключить кота и сразу найти замену', onclick: () => { delete pinnedSlots[idx]; bannedSquadCatIds.add(c.id); runSquadBuilder(); renderSquadTab(body); } })))
 )),
 el('div', { cls: 'mini-stats', css: 'border:1px solid var(--brd);border-radius:4px;padding:4px;background:var(--side)' }, pills)
 )));
@@ -2100,7 +2139,7 @@ css: 'font-size:12px;font-weight:600;cursor:pointer;display:flex;align-items:cen
 title: 'Открыть карточку достижений класса «' + cl + '»',
 onclick: () => { activeMarkClass = isActCl ? null : cl; renderSquadTab(body); }
 }, new Array(
-el('span', { txt: cl, css: 'text-decoration:underline;text-decoration-style:dotted;text-underline-offset:3px' }),
+makeCollarIcon(cl, 18), el('span', { txt: cl, css: 'text-decoration:underline;text-decoration-style:dotted;text-underline-offset:3px' }),
 el('span', { css: 'font-size:10px;color:' + (doneCnt === 9 ? '#8ce89c' : 'var(--mut)'), txt: '(' + doneCnt + '/9)' })
 ));
 if (cl === 'Без ошейника') {
@@ -2540,6 +2579,8 @@ render();
 </script>
 </body>
 </html>
+
+
 
 
 
