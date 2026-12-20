@@ -841,7 +841,7 @@ let vMom = form.momId || '', vDad = form.dadId || '', vLov = form.loveId || '', 
 const fAlive = makeSelect(new Array({ v: '1', l: '💚 Жив' }, { v: '0', l: '💀 Мёртв' }), vAlive, v => { vAlive = v; form.alive = (v === '1'); });
 const fGen = makeSelect(new Array({ v: 'M', l: '♂ Мужской' }, { v: 'F', l: '♀ Женский' }, { v: '?', l: '? Оба пола (универсал)' }), vGen, v => { vGen = v; form.gender = v; });
 const fOri = makeSelect(new Array({ v: 'het', l: 'Гетеро (по умолчанию)' }, { v: 'gay', l: 'Гей / Лесби' }, { v: 'bi', l: 'Бисексуал' }), vOri, v => { vOri = v; form.orient = v; });
-const fTmp = makeSelect(new Array({ v: 'kind', l: 'Добрый' }, { v: 'neu', l: 'Нейтральный' }, { v: 'agg', l: 'Агрессивный' }), vTmp, v => { vTmp = v; form.temp = v; }); const kitSq = el('span', { css: 'display:inline-flex;align-items:center;justify-content:center;width:16px;height:16px;border-radius:3px;border:1.5px solid #56b6c2;font-size:12px;font-weight:900;color:#101822;background:' + (vKitten ? '#56b6c2' : 'transparent'), txt: vKitten ? '✓' : '' }); const kitBox = el('div', { css: 'display:flex;align-items:center;gap:6px;margin-top:6px;cursor:pointer;user-select:none;font-size:12px;color:#56b6c2;font-weight:600', onclick: () => { vKitten = vKitten ? false : true; form.isKitten = vKitten; kitSq.style.background = vKitten ? '#56b6c2' : 'transparent'; kitSq.textContent = vKitten ? '✓' : ''; } }, new Array(kitSq, el('span', { txt: '🍼 Котёнок (не размножается, не бьют)' }))); let vCls = form.cls || 'Без ошейника', vVet = (vCls !== 'Без ошейника') ? true : Boolean(form.vet), vSuperVet = vVet ? Boolean(form.superVet) : false, vHasSkill = Boolean(form.hasSkill), vSkillTier = Number(form.skillTier || 1); const fCls = makeSelect(CLASSES.map(cl => ({ v: cl, l: cl === 'Без ошейника' ? '⭕ Без ошейника' : '🎖️ ' + cl })), vCls, v => {
+const fTmp = makeSelect(new Array({ v: 'kind', l: 'Добрый' }, { v: 'neu', l: 'Нейтральный' }, { v: 'agg', l: 'Агрессивный' }), vTmp, v => { vTmp = v; form.temp = v; }); const kitSq = el('span', { css: 'display:inline-flex;align-items:center;justify-content:center;width:16px;height:16px;border-radius:3px;border:1.5px solid #56b6c2;font-size:12px;font-weight:900;color:#101822;background:' + (vKitten ? '#56b6c2' : 'transparent'), txt: vKitten ? '✓' : '' }); const kitBox = el('div', { css: 'display:flex;align-items:center;gap:6px;margin-top:6px;cursor:pointer;user-select:none;font-size:12px;color:#56b6c2;font-weight:600', onclick: () => { vKitten = !vKitten; form.isKitten = vKitten; kitSq.style.background = vKitten ? '#56b6c2' : 'transparent'; kitSq.textContent = vKitten ? '✓' : ''; syncVetUI(); } }, new Array(kitSq, el('span', { txt: '🍼 Котёнок (не размножается, не бьют)' }))); let vCls = form.cls || 'Без ошейника', vVet = (vCls !== 'Без ошейника') ? true : Boolean(form.vet), vSuperVet = vVet ? Boolean(form.superVet) : false, vHasSkill = Boolean(form.hasSkill), vSkillTier = Number(form.skillTier || 1); const fCls = makeSelect(CLASSES.map(cl => ({ v: cl, l: cl === 'Без ошейника' ? '⭕ Без ошейника' : '🎖️ ' + cl })), vCls, v => {
       vCls = v; form.cls = v;
       if (vCls !== 'Без ошейника') { vVet = true; form.vet = true; }
       syncVetUI();
@@ -857,6 +857,16 @@ const fTmp = makeSelect(new Array({ v: 'kind', l: 'Добрый' }, { v: 'neu', 
       vSuperVet = (v === '1'); form.superVet = vSuperVet;
     });
     function syncVetUI() {
+      if (vKitten) {
+        vCls = 'Без ошейника'; form.cls = 'Без ошейника';
+        vVet = false; form.vet = false;
+        vSuperVet = false; form.superVet = false;
+        fCls.value = 'Без ошейника'; fCls.disabled = true; fCls.style.opacity = '0.55';
+        vetSel.value = '0'; vetSel.disabled = true; vetSel.style.opacity = '0.55';
+        superVetSel.value = '0'; superVetSel.disabled = true; superVetSel.style.opacity = '0.55';
+        return;
+      }
+      fCls.disabled = false; fCls.style.opacity = '1';
       if (vCls !== 'Без ошейника') {
         vVet = true; form.vet = true;
         vetSel.value = '1'; vetSel.disabled = true; vetSel.style.opacity = '0.65';
@@ -943,7 +953,7 @@ STATS.forEach(s => stats[s.k] = Math.max(0, Number(statInMap[s.k].value || 0)));
 const obj = {
 id: editing ? editing.id : uid(),
 codeNum: editing ? editing.codeNum : nextFreeCode(),
-name, alive: vAlive === '1', isKitten: vKitten, cls: vCls, vet: vVet, superVet: vSuperVet, hasSkill: vHasSkill, skillTier: vSkillTier, gender: vGen, orient: vOri, temp: vTmp,
+name, alive: vAlive === '1', isKitten: vKitten, cls: vKitten ? 'Без ошейника' : vCls, vet: vKitten ? false : vVet, superVet: vKitten ? false : vSuperVet, hasSkill: vHasSkill, skillTier: vSkillTier, gender: vGen, orient: vOri, temp: vTmp,
 momId: vMom, dadId: vDad, loveId: vLov, enemyId: vEnm,
 stats, traitIds: Array.from(selTraits)
 };
@@ -2577,6 +2587,7 @@ render();
 </script>
 </body>
 </html>
+
 
 
 
