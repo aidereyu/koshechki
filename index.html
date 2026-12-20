@@ -1201,22 +1201,52 @@ const fBox = el('div', { cls: 'box', css: 'padding:8px;margin-bottom:8px' });
       const caps = state.rooms.map(r => { const availComf = (Number(r.comfort) || 0) - Math.max(0, Number(autoReserveComf) || 0); return availComf < 0 ? 0 : 4 + availComf; });
       const totalCap = caps.reduce((a, b) => a + b, 0);
 
+      const totalAdults = Math.max(1, adults.length);
+      const mutTypeIds = new Set(state.traits.filter(t => t.type === 'mut').map(t => t.id));
+      const stat7Share = {};
+      STATS.forEach(s => {
+        const cnt = adults.filter(c => Number((c.stats && c.stats[s.k]) || 0) >= 7).length;
+        stat7Share[s.k] = cnt / totalAdults;
+      });
+      const mutShare = new Map();
+      mutTypeIds.forEach(mid => {
+        const cnt = adults.filter(c => Array.isArray(c.traitIds) && c.traitIds.includes(mid)).length;
+        mutShare.set(mid, cnt / totalAdults);
+      });
+
       const pairCache = new Map();
       for (let i = 0; i < adults.length; i++) {
         for (let j = i + 1; j < adults.length; j++) {
-          const a = adults[i], b = adults[j];
+          const a = adults.at(i), b = adults.at(j);
           const key = a.id < b.id ? a.id + '|' + b.id : b.id + '|' + a.id;
           const breed = canBreed(a, b);
           const enemy = (!a.isKitten && !b.isKitten && (a.enemyId === b.id || b.enemyId === a.id));
           const love = (a.loveId === b.id || b.loveId === a.id);
           const aggConflict = ((a.temp === 'agg' || b.temp === 'agg') && !breed);
-          let coi = 0, statSum = 0, skillSum = 0;
+          let coi = 0, statSum = 0, skillSum = 0, rare7Bonus = 0, rareMutBonus = 0;
           if (breed) {
             coi = calcInbreeding(a.id, b.id).coi;
             STATS.forEach(s => {
-              statSum += Math.max(Number((a.stats && a.stats[s.k]) || 0), Number((b.stats && b.stats[s.k]) || 0)); }); const wA = a.hasSkill ? (4 - Number(a.skillTier || 1)) : 0; const wB = b.hasSkill ? (4 - Number(b.skillTier || 1)) : 0; skillSum = wA + wB;
+              const bestVal = Math.max(Number((a.stats && a.stats[s.k]) || 0), Number((b.stats && b.stats[s.k]) || 0));
+              statSum += bestVal;
+              if (bestVal >= 7 && stat7Share[s.k] <= 0.12) {
+                rare7Bonus += Math.round(95 * (1 - stat7Share[s.k] / 0.15));
+              }
+            });
+            const pairMuts = new Set();
+            (a.traitIds || new Array()).forEach(id => { if (mutTypeIds.has(id)) pairMuts.add(id); });
+            (b.traitIds || new Array()).forEach(id => { if (mutTypeIds.has(id)) pairMuts.add(id); });
+            pairMuts.forEach(mid => {
+              const sh = mutShare.get(mid) || 0;
+              if (sh <= 0.15) {
+                rareMutBonus += Math.round(65 * (1 - sh / 0.18));
+              }
+            });
+            const wA = a.hasSkill ? (4 - Number(a.skillTier || 1)) : 0;
+            const wB = b.hasSkill ? (4 - Number(b.skillTier || 1)) : 0;
+            skillSum = wA + wB;
           }
-          pairCache.set(key, { breed, enemy, love, aggConflict, coi, statSum, skillSum });
+          pairCache.set(key, { breed, enemy, love, aggConflict, coi, statSum, skillSum, rare7Bonus, rareMutBonus });
         }
       }
       const getPair = (a, b) => pairCache.get(a.id < b.id ? a.id + '|' + b.id : b.id + '|' + a.id);
@@ -1246,7 +1276,7 @@ const fBox = el('div', { cls: 'box', css: 'padding:8px;margin-bottom:8px' });
                 hasMate[i] = true;
                 hasMate[j] = true;
                 sc += p.coi === 0 ? (strictBreed ? 1200 : 2500) : -p.coi * (strictBreed ? 120 : 200);
-                sc += p.statSum * (strictBreed ? 3 : 12); sc += (p.skillSum || 0) * (strictBreed ? 1 : 3);
+                sc += (p.rare7Bonus || 0) * (strictBreed ? 0.35 : 1); sc += (p.rareMutBonus || 0) * (strictBreed ? 0.35 : 1); sc += p.statSum * (strictBreed ? 3 : 12); sc += (p.skillSum || 0) * (strictBreed ? 1 : 3);
               }
               if (p.enemy) sc -= strictBreed ? 20000 : 50000;
               if (p.aggConflict) sc -= 180;
@@ -2129,6 +2159,7 @@ const jumpBtn = el('button', {
 </script>
 </body>
 </html>
+
 
 
 
