@@ -676,7 +676,7 @@ return toRemove;
       const rowTint = (!isAttic && c.alive && !c.isKitten && relMissTxt) ? ((!c.loveId && !c.enemyId) ? 'background:rgba(224,108,117,0.14);border-color:rgba(224,108,117,0.45)' : !c.loveId ? 'background:rgba(209,154,102,0.14);border-color:rgba(209,154,102,0.45)' : 'background:rgba(229,192,123,0.11);border-color:rgba(229,192,123,0.38)') : ''; listEl.appendChild(el('div', { cls: 'c-row' + (!c.alive ? ' dead' : ''), css: rowTint }, new Array(
         el('span', { cls: 'c-num', txt: (idx + 1) + '.' }),
         el('span', { cls: 'c-code', txt: fmtCode(c) }),
-        el('span', { cls: 'c-name', css: 'color:' + gCol, txt: gIcon + ' ' + c.name, onclick: () => { editCatId = c.id; rTab = 'cats'; renderRight(); const cr = document.querySelector('.col-right'); if (cr) cr.scrollTo({ top: 0, behavior: 'smooth' }); window.scrollTo({ top: 0, behavior: 'smooth' }); } }),
+        el('span', { cls: 'c-name', css: 'color:' + gCol, txt: gIcon + ' ' + c.name, onclick: () => { editCatId = c.id; rTab = 'cats'; renderRight(); setTimeout(() => { const rb = document.querySelector('.r-body'); if (rb && rb.firstElementChild) rb.firstElementChild.scrollIntoView({ behavior: 'smooth', block: 'start' }); }, 20); const cr = document.querySelector('.col-right'); if (cr) cr.scrollTo({ top: 0, behavior: 'smooth' }); scrollToRightForm(); } }),
         (c.traitIds && c.traitIds.some(id => id.includes('fetin'))) ? el('span', { cls: 'tag', css: 'background:rgba(255,180,0,0.22);color:#ffd166;border:1px solid #ffd166', txt: '🌋 Фетин' }) : null,
         c.isKitten ? el('span', { cls: 'tag', css: 'background:rgba(86,182,194,0.2);color:#56b6c2;border:1px solid #56b6c2', txt: '🍼 Котёнок' }) : null, (c.cls && c.cls !== 'Без ошейника') ? el('span', { cls: 'tag', css: 'background:rgba(229,192,123,0.18);color:#e5c07b;border:1px solid #e5c07b', txt: '🎖️ ' + c.cls }) : null, c.hasSkill ? el('span', { cls: 'tag', css: 'background:rgba(229,192,123,0.16);color:#e5c07b;border:1px solid #e5c07b', txt: '⭐ Навык [' + (c.skillTier || 1) + ']' }) : null, c.superVet ? el('span', { cls: 'tag', css: 'background:rgba(224,108,117,0.2);color:#e06c75;border:1px solid #e06c75', txt: '🛡️ Супер-ветеран' }) : (c.vet && (!c.cls || c.cls === 'Без ошейника') ? el('span', { cls: 'tag', css: 'color:#8ce89c;border:1px solid #8ce89c', txt: '🏅 Ветеран' }) : null),
         !c.alive ? el('span', { cls: 'tag dead-t', txt: '💀 Мёртв' }) : null,
@@ -835,7 +835,7 @@ enemyAlerts ? el('span', { css: 'color:#ff7b7b', txt: '⚔️ Врагов: ' + 
 loveCount ? el('span', { css: 'color:#ff85c0', txt: '❤️ Влюблённых: ' + loveCount }) : null
 )));
 }
-function renderCatsTab(body) {
+function scrollToRightForm() { setTimeout(() => { const rb = document.querySelector('.r-body'); const target = (rb && rb.firstElementChild) || document.querySelector('.col-right'); if (target) target.scrollIntoView({ behavior: 'smooth', block: 'start' }); }, 30); } function renderCatsTab(body) {
 const editing = editCatId ? catById(editCatId) : null;
 const nextCodePreview = editing ? fmtCode(editing) : '#' + String(nextFreeCode()).padStart(4, '0');
 const form = editing || draftCat || { id: '', name: '', alive: true, gender: 'M', orient: 'het', temp: 'neu', loveId: '', enemyId: '', momId: '', dadId: '', stats: {}, traitIds: new Array() }; if (!editing) draftCat = form;
@@ -1093,7 +1093,7 @@ const fBox = el('div', { cls: 'box', css: 'padding:8px;margin-bottom:8px' });
   window.addEventListener('resize', updateJumpBtn, { passive: true });
   document.body.appendChild(jumpBtn);
   setTimeout(updateJumpBtn, 100);
-  render(); } } }); const isFetin = Array.isArray(c.traitIds) && c.traitIds.some(id => String(id).includes("fetin")); const topLine = el("div", { css: "display:flex;align-items:center;gap:6px;width:100%" }, new Array(el("span", { cls: "c-code", txt: fmtCode(c) }), el("span", { cls: "c-name", css: "color:" + gCol + ";white-space:nowrap;overflow:hidden;text-overflow:ellipsis", txt: gIco + " " + c.name, onclick: () => { editCatId = c.id; renderRight(); const cr = document.querySelector('.col-right'); if (cr) cr.scrollTo({ top: 0, behavior: 'smooth' }); window.scrollTo({ top: 0, behavior: 'smooth' }); } }), isFetin ? el("span", { cls: "tag", css: "background:rgba(255,180,0,0.22);color:#ffd166;border:1px solid #ffd166", txt: "🌋 Фетин" }) : null, (function(){ const coi = (c.momId && c.dadId) ? calcInbreeding(c.momId, c.dadId).coi : 0; return el("span", { cls: "tag", css: "color:" + (coi === 0 ? "var(--mut)" : coi <= 6.25 ? "#e5c07b" : "#ff7b7b") + ";font-weight:700", txt: "🧬 " + coi + "%" }); })(), c.isKitten ? el('span', { cls: 'tag', css: 'background:rgba(86,182,194,0.2);color:#56b6c2;border:1px solid #56b6c2', txt: '🍼 Котёнок' }) : null, (c.cls && c.cls !== 'Без ошейника') ? el('span', { cls: 'tag', css: 'background:rgba(229,192,123,0.18);color:#e5c07b;border:1px solid #e5c07b', txt: '🎖️ ' + c.cls }) : null, c.hasSkill ? el('span', { cls: 'tag', css: 'background:rgba(229,192,123,0.16);color:#e5c07b;border:1px solid #e5c07b', txt: '⭐ Навык [' + (c.skillTier || 1) + ']' }) : null, c.superVet ? el('span', { cls: 'tag', css: 'background:rgba(224,108,117,0.2);color:#e06c75;border:1px solid #e06c75', txt: '🛡️ Супер-ветеран' }) : (c.vet && (!c.cls || c.cls === 'Без ошейника') ? el('span', { cls: 'tag', css: 'color:#8ce89c;border:1px solid #8ce89c', txt: '🏅 Ветеран' }) : null), isDead ? el("span", { cls: "tag dead-t", txt: "💀" }) : null, stBadge, treeMini, del)); const tagsLine = tags.length ? el("div", { css: "display:flex;flex-wrap:wrap;gap:4px;width:100%;padding-left:46px" }, tags) : null; listEl.appendChild(el("div", { cls: "c-row" + (isDead ? " dead" : ""), css: "flex-direction:column;align-items:stretch;gap:5px" }, new Array(topLine, tagsLine))); }); } drawRegList(); } let treeZoom = 1;
+  render(); } } }); const isFetin = Array.isArray(c.traitIds) && c.traitIds.some(id => String(id).includes("fetin")); const topLine = el("div", { css: "display:flex;align-items:center;gap:6px;width:100%" }, new Array(el("span", { cls: "c-code", txt: fmtCode(c) }), el("span", { cls: "c-name", css: "color:" + gCol + ";white-space:nowrap;overflow:hidden;text-overflow:ellipsis", txt: gIco + " " + c.name, onclick: () => { editCatId = c.id; renderRight(); const cr = document.querySelector('.col-right'); if (cr) cr.scrollTo({ top: 0, behavior: 'smooth' }); scrollToRightForm(); } }), isFetin ? el("span", { cls: "tag", css: "background:rgba(255,180,0,0.22);color:#ffd166;border:1px solid #ffd166", txt: "🌋 Фетин" }) : null, (function(){ const coi = (c.momId && c.dadId) ? calcInbreeding(c.momId, c.dadId).coi : 0; return el("span", { cls: "tag", css: "color:" + (coi === 0 ? "var(--mut)" : coi <= 6.25 ? "#e5c07b" : "#ff7b7b") + ";font-weight:700", txt: "🧬 " + coi + "%" }); })(), c.isKitten ? el('span', { cls: 'tag', css: 'background:rgba(86,182,194,0.2);color:#56b6c2;border:1px solid #56b6c2', txt: '🍼 Котёнок' }) : null, (c.cls && c.cls !== 'Без ошейника') ? el('span', { cls: 'tag', css: 'background:rgba(229,192,123,0.18);color:#e5c07b;border:1px solid #e5c07b', txt: '🎖️ ' + c.cls }) : null, c.hasSkill ? el('span', { cls: 'tag', css: 'background:rgba(229,192,123,0.16);color:#e5c07b;border:1px solid #e5c07b', txt: '⭐ Навык [' + (c.skillTier || 1) + ']' }) : null, c.superVet ? el('span', { cls: 'tag', css: 'background:rgba(224,108,117,0.2);color:#e06c75;border:1px solid #e06c75', txt: '🛡️ Супер-ветеран' }) : (c.vet && (!c.cls || c.cls === 'Без ошейника') ? el('span', { cls: 'tag', css: 'color:#8ce89c;border:1px solid #8ce89c', txt: '🏅 Ветеран' }) : null), isDead ? el("span", { cls: "tag dead-t", txt: "💀" }) : null, stBadge, treeMini, del)); const tagsLine = tags.length ? el("div", { css: "display:flex;flex-wrap:wrap;gap:4px;width:100%;padding-left:46px" }, tags) : null; listEl.appendChild(el("div", { cls: "c-row" + (isDead ? " dead" : ""), css: "flex-direction:column;align-items:stretch;gap:5px" }, new Array(topLine, tagsLine))); }); } drawRegList(); } let treeZoom = 1;
   function renderTreeTab(body) {
     body.innerHTML = '';
     if (!state.cats.length) { body.appendChild(el('div', { cls: 'sub', txt: 'В реестре пока нет котов.' })); return; }
@@ -1826,7 +1826,7 @@ String(v)
 });
 resList.appendChild(el('div', { cls: 'pair-card', css: 'margin:0' }, new Array(
 el('div', { cls: 'pair-top', css: 'margin-bottom:6px;gap:6px' }, new Array(
-el('span', { css: 'color:' + gCol + ';cursor:pointer;font-weight:700', txt: gIco + ' ' + catLabel(c), title: 'Открыть карточку кота', onclick: () => { editCatId = c.id; rTab = 'cats'; renderRight(); } }),
+el('span', { css: 'color:' + gCol + ';cursor:pointer;font-weight:700', txt: gIco + ' ' + catLabel(c), title: 'Открыть карточку кота', onclick: () => { editCatId = c.id; rTab = 'cats'; renderRight(); setTimeout(() => { const rb = document.querySelector('.r-body'); if (rb && rb.firstElementChild) rb.firstElementChild.scrollIntoView({ behavior: 'smooth', block: 'start' }); }, 20); } }),
 el('span', { css: 'color:#e5c07b;font-weight:700;font-size:12px;white-space:nowrap', txt: 'роль: ' + slot.cls + ' (' + meta.role + ')' })
 )),
 el('div', { cls: 'mini-stats', css: 'border:1px solid var(--brd);border-radius:4px;padding:4px;background:var(--side)' }, pills)
@@ -2306,11 +2306,8 @@ body.appendChild(layout);
         const filled = hasTraitFilledFields(t);
         const isUnfilledMut = (t.type === 'mut' || t.type === 'def') && !filled;
         const openEditFn = () => {
-          editTraitId = t.id;
-          renderTraitsTab(body);
-          const cr = document.querySelector('.col-right');
-          if (cr) cr.scrollTo({ top: 0, behavior: 'smooth' });
-          window.scrollTo({ top: 0, behavior: 'smooth' });
+          editTraitId = t.id; renderTraitsTab(body); scrollToRightForm(); scrollToRightForm();
+          const rBody = document.querySelector('.r-body'); if (rBody && rBody.firstElementChild) rBody.firstElementChild.scrollIntoView({ behavior: 'smooth', block: 'start' });
         };
         const del = el('button', {
           type: 'button', cls: 'c-del', txt: '×', title: 'Удалить',
@@ -2446,6 +2443,10 @@ const jumpBtn = el('button', {
 </script>
 </body>
 </html>
+
+
+
+
 
 
 
