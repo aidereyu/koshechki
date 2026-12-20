@@ -2196,60 +2196,134 @@ body.appendChild(layout);
   }
 
   let editTraitId = null;
-function renderTraitsTab(body) {
-body.innerHTML = '';
-const editingT = editTraitId ? state.traits.find(x => x.id === editTraitId) : null;
-let tType = editingT ? editingT.type : 'mut';
-const fType = makeSelect(new Array({ v: 'mut', l: '🧬 Мутация' }, { v: 'def', l: '⚠️ Врождённый дефект' }, { v: 'dis', l: '🦠 Болезнь / расстройство' }), tType, v => { tType = v; });
-const fName = el('input', { cls: 'inp', value: editingT ? editingT.name : '', placeholder: 'Название...' });
-const structEd = createTraitStructEditor(editingT ? editingT.statMods : null, editingT ? editingT.effects : null);
-const fDesc = el('input', { cls: 'inp', value: editingT ? editingT.desc : '', placeholder: 'Текстовая заметка (если пусто — заполнится автоматически из конструктора)...' });
-const saveBtn = el('button', {
-type: 'button', cls: 'btn-s',
-css: editingT ? 'background:#d19a66;color:#101822' : '',
-txt: editingT ? 'Сохранить изменения' : 'Добавить в справочник',
-onclick: () => {
-const name = fName.value.trim(); if (!name) return alert('Введи название!');
-const stData = structEd.getData();
-const rawNote = editingT && editingT.desc === fDesc.value.trim() ? '' : fDesc.value.trim();
-const desc = buildTraitAutoDesc(stData.statMods, stData.effects, rawNote || fDesc.value.trim());
-if (editingT) {
-editingT.type = tType; editingT.name = name; editingT.desc = desc;
-editingT.statMods = stData.statMods; editingT.effects = stData.effects;
-editTraitId = null;
-} else {
-state.traits.push({ id: uid(), type: tType, name: name, desc: desc, statMods: stData.statMods, effects: stData.effects });
-}
-save(); renderTraitsTab(body);
-}
-});
-const cancelBtn = editingT ? el('button', { type: 'button', cls: 'btn-s sec', txt: 'Отмена', onclick: () => { editTraitId = null; renderTraitsTab(body); } }) : null;
-body.appendChild(el('div', { cls: 'box', css: editingT ? 'border-color:#e5c07b' : '' }, new Array(
-el('div', { css: 'font-weight:700;color:' + (editingT ? '#e5c07b' : 'var(--acc)') + ';margin-bottom:6px', txt: editingT ? '✏️ Редактирование: ' + editingT.name : 'Добавить новую мутацию / дефект / болезнь' }),
-el('div', { cls: 'grid2', css: 'margin-bottom:6px' }, new Array(el('div', null, new Array(el('label', { cls: 'lbl', txt: 'Категория' }), fType)), el('div', null, new Array(el('label', { cls: 'lbl', txt: 'Название' }), fName)))),
-structEd.el,
-el('div', { css: 'margin-bottom:6px' }, new Array(el('label', { cls: 'lbl', txt: 'Описание / доп. текст' }), fDesc)),
-el('div', { css: 'display:flex;gap:6px' }, new Array(saveBtn, cancelBtn))
-)));
-const listEl = el('div', { cls: 'c-list' });
-state.traits.slice().sort((a, b) => a.name.localeCompare(b.name, 'ru')).forEach(t => {
-const icon = t.type === 'mut' ? '🧬' : t.type === 'def' ? '⚠️' : '🦠';
-const hasStruct = (t.statMods && Object.values(t.statMods).some(v => Number(v) !== 0)) || (Array.isArray(t.effects) && t.effects.length > 0);
-const editBtn = el('button', { type: 'button', cls: 'c-del', txt: '✏️', title: 'Настроить статы / эффекты', onclick: () => { editTraitId = t.id; renderTraitsTab(body); } });
-const del = el('button', { type: 'button', cls: 'c-del', txt: '×', onclick: () => { if (confirm('Удалить «' + t.name + '»?')) { state.traits = state.traits.filter(x => x.id !== t.id); state.cats.forEach(c => c.traitIds = (c.traitIds || new Array()).filter(id => id !== t.id)); if (editTraitId === t.id) editTraitId = null; save(); renderTraitsTab(body); } } });
-listEl.appendChild(el('div', { cls: 'c-row', css: 'align-items:flex-start' }, new Array(
-el('div', { css: 'flex:1' }, new Array(
-el('div', { css: 'font-weight:700;font-size:12px;display:flex;align-items:center;gap:5px' }, new Array(
-el('span', { txt: icon + ' ' + t.name }),
-hasStruct ? el('span', { cls: 'tag', css: 'color:#8ce89c;border-color:#8ce89c;font-size:9px', txt: '⚙️ Учитывается в подборе' }) : null
-)),
-el('div', { cls: 'sub', css: 'margin-top:2px', txt: t.desc })
-)),
-editBtn, del
-)));
-});
-body.appendChild(listEl);
-}
+  let traitSearchQ = '';
+  let traitFilterMode = 'all';
+
+  function hasTraitFilledFields(t) {
+    const hasMods = t.statMods && Object.values(t.statMods).some(v => Number(v) !== 0);
+    const hasEffs = Array.isArray(t.effects) && t.effects.length > 0;
+    return Boolean(hasMods || hasEffs);
+  }
+
+  function renderTraitsTab(body) {
+    body.innerHTML = '';
+    const editingT = editTraitId ? state.traits.find(x => x.id === editTraitId) : null;
+    let tType = editingT ? editingT.type : 'mut';
+    const fType = makeSelect(new Array({ v: 'mut', l: '🧬 Мутация' }, { v: 'def', l: '⚠️ Врождённый дефект' }, { v: 'dis', l: '🦠 Болезнь / расстройство' }), tType, v => { tType = v; });
+    const fName = el('input', { cls: 'inp', value: editingT ? editingT.name : '', placeholder: 'Название...' });
+    const structEd = createTraitStructEditor(editingT ? editingT.statMods : null, editingT ? editingT.effects : null);
+    const fDesc = el('input', { cls: 'inp', value: editingT ? editingT.desc : '', placeholder: 'Текстовая заметка (если пусто — заполнится автоматически из конструктора)...' });
+
+    const saveBtn = el('button', {
+      type: 'button', cls: 'btn-s',
+      css: editingT ? 'background:#d19a66;color:#101822' : '',
+      txt: editingT ? 'Сохранить изменения' : 'Добавить в справочник',
+      onclick: () => {
+        const name = fName.value.trim(); if (!name) return alert('Введи название!');
+        const stData = structEd.getData();
+        const rawNote = editingT && editingT.desc === fDesc.value.trim() ? '' : fDesc.value.trim();
+        const desc = buildTraitAutoDesc(stData.statMods, stData.effects, rawNote || fDesc.value.trim());
+        if (editingT) {
+          editingT.type = tType; editingT.name = name; editingT.desc = desc;
+          editingT.statMods = stData.statMods; editingT.effects = stData.effects;
+          editTraitId = null;
+        } else {
+          state.traits.push({ id: uid(), type: tType, name: name, desc: desc, statMods: stData.statMods, effects: stData.effects });
+        }
+        save(); renderTraitsTab(body);
+      }
+    });
+    const cancelBtn = editingT ? el('button', { type: 'button', cls: 'btn-s sec', txt: 'Отмена', onclick: () => { editTraitId = null; renderTraitsTab(body); } }) : null;
+
+    body.appendChild(el('div', { cls: 'box', css: editingT ? 'border-color:#e5c07b' : '' }, new Array(
+      el('div', { css: 'font-weight:700;color:' + (editingT ? '#e5c07b' : 'var(--acc)') + ';margin-bottom:6px', txt: editingT ? '✏️ Редактирование: ' + editingT.name : 'Добавить новую мутацию / дефект / болезнь' }),
+      el('div', { cls: 'grid2', css: 'margin-bottom:6px' }, new Array(el('div', null, new Array(el('label', { cls: 'lbl', txt: 'Категория' }), fType)), el('div', null, new Array(el('label', { cls: 'lbl', txt: 'Название' }), fName)))),
+      structEd.el,
+      el('div', { css: 'margin-bottom:6px' }, new Array(el('label', { cls: 'lbl', txt: 'Описание / доп. текст' }), fDesc)),
+      el('div', { css: 'display:flex;gap:6px' }, new Array(saveBtn, cancelBtn))
+    )));
+
+    const listEl = el('div', { cls: 'c-list' });
+    const countLbl = el('span', { cls: 'sub', css: 'font-size:11px;white-space:nowrap' });
+
+    function drawFilteredTraits() {
+      listEl.innerHTML = '';
+      const q = traitSearchQ.trim().toLowerCase();
+      const filtered = state.traits.slice().sort((a, b) => a.name.localeCompare(b.name, 'ru')).filter(t => {
+        if (traitFilterMode === 'mut' && t.type !== 'mut') return false;
+        if (traitFilterMode === 'def' && t.type !== 'def') return false;
+        if (traitFilterMode === 'dis' && t.type !== 'dis') return false;
+        if (traitFilterMode === 'unfilled' && (t.type !== 'mut' || hasTraitFilledFields(t))) return false;
+        if (q && !t.name.toLowerCase().includes(q) && !(t.desc || '').toLowerCase().includes(q)) return false;
+        return true;
+      });
+      countLbl.textContent = 'Показано: ' + filtered.length;
+
+      if (!filtered.length) {
+        listEl.appendChild(el('div', { cls: 'sub', css: 'padding:12px;text-align:center', txt: 'По заданному фильтру ничего не найдено' }));
+        return;
+      }
+
+      filtered.forEach(t => {
+        const icon = t.type === 'mut' ? '🧬' : t.type === 'def' ? '⚠️' : '🦠';
+        const filled = hasTraitFilledFields(t);
+        const isUnfilledMut = t.type === 'mut' && !filled;
+        const openEditFn = () => {
+          editTraitId = t.id;
+          renderTraitsTab(body);
+          const cr = document.querySelector('.col-right');
+          if (cr) cr.scrollTo({ top: 0, behavior: 'smooth' });
+          window.scrollTo({ top: 0, behavior: 'smooth' });
+        };
+        const del = el('button', {
+          type: 'button', cls: 'c-del', txt: '×', title: 'Удалить',
+          onclick: e => {
+            e.stopPropagation();
+            if (confirm('Удалить «' + t.name + '»?')) {
+              state.traits = state.traits.filter(x => x.id !== t.id);
+              state.cats.forEach(c => c.traitIds = (c.traitIds || new Array()).filter(id => id !== t.id));
+              if (editTraitId === t.id) editTraitId = null;
+              save(); drawFilteredTraits();
+            }
+          }
+        });
+        listEl.appendChild(el('div', {
+          cls: 'c-row',
+          css: 'align-items:flex-start;cursor:pointer;' + (isUnfilledMut ? 'border-color:rgba(255,85,85,0.45);background:rgba(255,85,85,0.08)' : ''),
+          onclick: openEditFn
+        }, new Array(
+          el('div', { css: 'flex:1' }, new Array(
+            el('div', { css: 'font-weight:700;font-size:12px;display:flex;align-items:center;flex-wrap:wrap;gap:5px' }, new Array(
+              el('span', { txt: icon + ' ' + t.name }),
+              filled ? el('span', { cls: 'tag', css: 'color:#8ce89c;border-color:#8ce89c;font-size:9px', txt: '⚙️ Поля заполнены' }) : null,
+              isUnfilledMut ? el('span', { css: 'padding:1px 6px;border-radius:4px;font-size:10px;font-weight:700;background:rgba(255,75,75,0.28);color:#ff8585;border:1.5px solid #ff5555', txt: '❗ Не заполнены поля' }) : null
+            )),
+            el('div', { cls: 'sub', css: 'margin-top:2px', txt: t.desc })
+          )),
+          del
+        )));
+      });
+    }
+
+    const searchInp = el('input', {
+      cls: 'inp', value: traitSearchQ, placeholder: '🔍 Поиск по названию или описанию...',
+      oninput: e => { traitSearchQ = e.target.value; drawFilteredTraits(); }
+    });
+    const filterSel = makeSelect(new Array(
+      { v: 'all',      l: 'Все категории' },
+      { v: 'mut',      l: '🧬 Только мутации' },
+      { v: 'def',      l: '⚠️ Только дефекты' },
+      { v: 'dis',      l: '🦠 Только болезни' },
+      { v: 'unfilled', l: '❗ Мутации без заполненных полей' }
+    ), traitFilterMode, v => { traitFilterMode = v; drawFilteredTraits(); });
+
+    body.appendChild(el('div', { cls: 'box', css: 'padding:8px;margin-bottom:8px' }, new Array(
+      el('div', { css: 'display:grid;grid-template-columns:1.2fr 1fr auto;gap:6px;align-items:center' }, new Array(searchInp, filterSel, countLbl))
+    )));
+
+    drawFilteredTraits();
+    body.appendChild(listEl);
+  }
 function render() {
 renderSidebar();
 renderLeft();
@@ -2335,6 +2409,7 @@ const jumpBtn = el('button', {
 </script>
 </body>
 </html>
+
 
 
 
