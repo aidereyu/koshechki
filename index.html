@@ -550,6 +550,59 @@ return toRemove;
       tbody.appendChild(el('tr', null, new Array(el('td', null, el('div', { cls: 'st-wrap' }, new Array(makeIconSafe(s, 'ico'), el('span', { txt: s.l })))), el('td', null, new Array(el('span', { cls: 'badge-max', txt: String(maxV), css: 'color:' + col }), el('span', { cls: 'cnt-max', txt: cntTxt }))))));
     });
     area.appendChild(el('table', { cls: 'st-tbl' }, tbody));
+    const aliveInRoom = roomCats.filter(c => c && c.alive);
+    const coiVals = new Array();
+    const enemyLines = new Array();
+    const loveLines = new Array();
+    for (let i = 0; i < aliveInRoom.length; i++) {
+      for (let j = i + 1; j < aliveInRoom.length; j++) {
+        const a = aliveInRoom.at(i), b = aliveInRoom.at(j);
+        if (canBreed(a, b)) {
+          coiVals.push(calcInbreeding(a.id, b.id).coi);
+        }
+        if (!a.isKitten && !b.isKitten) {
+          const aHatesB = a.enemyId === b.id;
+          const bHatesA = b.enemyId === a.id;
+          if (aHatesB && bHatesA) enemyLines.push('Взаимная вражда: ' + catLabel(a) + ' ⇄ ' + catLabel(b));
+          else if (aHatesB) enemyLines.push(catLabel(a) + ' ненавидит ' + catLabel(b));
+          else if (bHatesA) enemyLines.push(catLabel(b) + ' ненавидит ' + catLabel(a));
+        }
+        const aLovesB = a.loveId === b.id;
+        const bLovesA = b.loveId === a.id;
+        if (aLovesB && bLovesA) loveLines.push('Взаимная любовь: ' + catLabel(a) + ' ⇄ ' + catLabel(b));
+        else if (aLovesB) loveLines.push(catLabel(a) + ' любит ' + catLabel(b));
+        else if (bLovesA) loveLines.push(catLabel(b) + ' любит ' + catLabel(a));
+      }
+    }
+    const rAvgCoi = coiVals.length ? Math.round((coiVals.reduce((x, y) => x + y, 0) / coiVals.length) * 10) / 10 : 0;
+    const rMaxCoi = coiVals.length ? Math.max.apply(null, coiVals) : 0;
+    const avgCol = !coiVals.length ? 'var(--mut)' : rAvgCoi === 0 ? '#8ce89c' : rAvgCoi <= 6.25 ? '#e5c07b' : '#ff7b7b';
+    const maxCol = !coiVals.length ? 'var(--mut)' : rMaxCoi === 0 ? '#8ce89c' : rMaxCoi <= 6.25 ? '#e5c07b' : '#ff7b7b';
+    const sumItems = new Array(
+      el('div', { css: 'display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:6px;margin-bottom:5px' }, new Array(
+        el('span', { css: 'font-size:12px;font-weight:700;color:var(--acc)', txt: '🧬 Сводка комнаты' }),
+        coiVals.length
+          ? el('span', { css: 'font-size:11px', txt: '' }, new Array(
+              'Ср. инбридинг: ', el('strong', { css: 'color:' + avgCol, txt: rAvgCoi + '%' }),
+              '  •  Макс: ', el('strong', { css: 'color:' + maxCol, txt: rMaxCoi + '%' }),
+              '  •  Пар: ', el('strong', { txt: String(coiVals.length) })
+            ))
+          : el('span', { cls: 'sub', txt: 'Нет совместимых пар для размножения' })
+      ))
+    );
+    if (enemyLines.length) {
+      sumItems.push(el('div', { css: 'border-top:1px solid rgba(184,59,59,0.45);padding-top:5px;margin-top:4px;display:flex;flex-direction:column;gap:2px' }, enemyLines.map(line =>
+        el('div', { css: 'font-size:11px;color:#ff8a8a;font-weight:600', txt: '⚔️ ' + line })
+      )));
+    } else {
+      sumItems.push(el('div', { css: 'font-size:11px;color:#8ce89c', txt: '✅ Конфликтов (врагов) в комнате нет' }));
+    }
+    if (loveLines.length) {
+      sumItems.push(el('div', { css: 'border-top:1px solid var(--brd);padding-top:5px;margin-top:5px;display:flex;flex-direction:column;gap:2px' }, loveLines.map(line =>
+        el('div', { css: 'font-size:11px;color:#f48fb1;font-weight:600', txt: '❤️ ' + line })
+      )));
+    }
+    area.appendChild(el('div', { cls: 'box', css: 'padding:8px 10px;margin-bottom:12px;' + (enemyLines.length ? 'border-color:var(--red);background:rgba(184,59,59,0.12)' : '') }, sumItems));
     area.appendChild(el('div', { cls: 'hdr', css: 'margin-bottom:6px' }, new Array(el('div', { css: 'font-weight:600', txt: isAttic ? 'Жители Чердака (из реестра)' : 'Жители комнаты (из реестра)' }), el('div', { cls: 'sub', txt: 'Tab / Enter — заселить' }))));
     const ghost = el('span', { cls: 'ac-ghost' });
     const inp = el('input', { cls: 'ac-inp', id: 'acInp', placeholder: 'Введите имя живого кота из базы...', autocomplete: 'off' });
@@ -2047,6 +2100,7 @@ const jumpBtn = el('button', {
 </script>
 </body>
 </html>
+
 
 
 
