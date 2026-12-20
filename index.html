@@ -2167,13 +2167,50 @@ body.appendChild(layout);
     };
   }
 
-  function parseDisorderImpact(t) { const mods = { str: 0, rng: 0, hp: 0, int: 0, spd: 0, cha: 0, lck: 0 }; let pen = 0; const d = String((t && t.desc) || ''); const am = d.match(/([+-]\d+)\s+ко\s+всем/i); if (am) { const v = Number(am.at(1)); STATS.forEach(s => { mods[s.k] += v; }); } else if (/Всеми\s+статами\s+вниз/i.test(d)) { STATS.forEach(s => { mods[s.k] -= 1; }); } STATS.forEach(s => { const rx = new RegExp('([+-]\\d+)\\s+' + s.l.slice(0, 4), 'gi'); let m; while ((m = rx.exec(d)) !== null) mods[s.k] += Number(m.at(1)); }); if (/неподвижны|не\s+можете\s+убивать|не\s+можете\s+лечить|до\s+1|Обречённость|теряете\s+3/i.test(d)) pen -= 18; if (/ИИ|Безумие|Стивен|пропустить\s+ход|убивает\s+вас/i.test(d)) pen -= 10; if (/Заразно|Все\s+статы\s*-2/i.test(d)) pen -= 6; return { mods, pen }; } function evalCatTraitCombatBonus(c, clsName) {
+  function parseDisorderImpact(t, clsName) {
+    const mods = { str: 0, rng: 0, hp: 0, int: 0, spd: 0, cha: 0, lck: 0 };
+    let pen = 0;
+    const d = String((t && t.desc) || '');
+    const id = String((t && t.id) || '');
+    const am = d.match(/([+-]\d+)\s+ко\s+всем/i);
+    if (am) { const v = Number(am.at(1)); STATS.forEach(s => { mods[s.k] += v; }); }
+    else if (/Всеми\s+статами\s+вниз/i.test(d)) { STATS.forEach(s => { mods[s.k] -= 1; }); }
+    STATS.forEach(s => {
+      const rx = new RegExp('([+-]\\d+)\\s+' + s.l.slice(0, 4), 'gi');
+      let m; while ((m = rx.exec(d)) !== null) mods[s.k] += Number(m.at(1));
+    });
+
+    if (id === 'd_pacifist' || /не\s+можете\s+убивать/i.test(d)) {
+      if (['Друид', 'Клирик', 'Экстрасенс'].includes(clsName)) pen += 10;
+      else if (['Некромант', 'Инженер'].includes(clsName)) pen -= 2;
+      else pen -= 22;
+    } else if (id === 'd_nudist' || /Нельзя\s+носить\s+броню/i.test(d)) {
+      if (clsName === 'Монах') pen += 14;
+      else if (['Вор', 'Охотник', 'Маг', 'Экстрасенс', 'Друид'].includes(clsName)) pen += 6;
+      else pen -= 6;
+    } else if (id === 'd_declawed' || id === 'd_sev_thumb' || /Нельзя\s+экипировать\s+оружие/i.test(d)) {
+      if (['Монах', 'Мясник', 'Маг', 'Экстрасенс', 'Друид', 'Клирик'].includes(clsName)) pen += 0;
+      else pen -= 8;
+    } else if (id === 'd_broken_limb' || id === 'd_deep_cut') {
+      pen += (clsName === 'Монах') ? 0 : -5;
+    } else if (id === 'd_scleroderma') {
+      pen += (clsName === 'Танк') ? 8 : -4;
+    } else if (id === 'd_blood_frenzy') {
+      pen += ['Воин', 'Вор', 'Мясник', 'Охотник'].includes(clsName) ? 8 : -3;
+    } else {
+      if (/неподвижны|не\s+можете\s+лечить|до\s+1|Обречённость|теряете\s+3/i.test(d)) pen -= 18;
+      if (/ИИ|Безумие|Стивен|пропустить\s+ход|убивает\s+вас/i.test(d)) pen -= 10;
+      if (/Заразно|Все\s+статы\s*-2/i.test(d)) pen -= 6;
+    }
+    return { mods, pen };
+  }
+  function evalCatTraitCombatBonus(c, clsName) {
     let bonus = 0;
     const isFront = ROLE_GROUPS.front.includes(clsName);
     const isDmg = ['Воин', 'Вор', 'Охотник', 'Монах', 'Мясник', 'Маг'].includes(clsName);
     (c.traitIds || new Array()).forEach(tid => {
       const t = state.traits.find(x => x.id === tid);
-      if (!t) return; if (t.type === 'dis') bonus += parseDisorderImpact(t).pen; if (t.grantClass && t.grantClass !== 'none') bonus += (clsName === 'Без ошейника' ? 14 : 4.5); if (!Array.isArray(t.effects)) return;
+      if (!t) return; if (t.type === 'dis') bonus += parseDisorderImpact(t, clsName).pen; if (t.grantClass && t.grantClass !== 'none') bonus += (clsName === 'Без ошейника' ? 14 : 4.5); if (!Array.isArray(t.effects)) return;
       t.effects.forEach(ef => {
         const st = String(ef.status || '');
         const weight = ef.isPct ? Math.min(12, (ef.num || 0) * 0.22) : Math.min(12, (ef.num || 1) * 2.4);
@@ -2409,6 +2446,8 @@ const jumpBtn = el('button', {
 </script>
 </body>
 </html>
+
+
 
 
 
