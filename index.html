@@ -104,7 +104,7 @@
     <button class="btn-add-r" id="addRoomBtn" title="Добавить комнату">+</button>
   </aside>
   <div class="workspace">
-    <main class="col-left" id="leftArea"></main>
+    <main class="col-left" id="leftArea" style="display:none"></main>
     <section class="col-right" id="rightArea"></section>
   </div>
   <div class="tree-tip" id="treeTip"></div>
@@ -156,7 +156,7 @@
 
   const KEY = 'mewgenics_tracker_v4';
   let state = load();
-  let rTab = 'check';
+  let rTab = 'room';
   let editCatId = null; let draftCat = null;
   let treeCatId = null;
   let regF = { q: '', st: 'all', gen: 'all', ori: 'all', tmp: 'all', tr: 'all', sk: 'all', minV: 0, sort: 'id' };
@@ -397,17 +397,17 @@ return toRemove;
       css: 'font-size:15px;margin-bottom:4px;border-color:#56b6c2',
       txt: '🏠',
       title: 'Чердак (неудаляемый)',
-      onclick: () => { state.activeRoom = -1; save(); render(); }
+      onclick: () => { state.activeRoom = -1; rTab = 'room'; save(); render(); }
     });
     list.appendChild(el('div', { cls: 'r-item' }, new Array(atticTab, el('button', { cls: 'r-del', css: 'visibility:hidden', txt: '×' }))));
     state.rooms.forEach((_, i) => {
-      const tab = el('button', { cls: 'r-tab' + (i === state.activeRoom ? ' act' : ''), txt: String(i + 1), onclick: () => { state.activeRoom = i; save(); render(); } });
-      const del = el('button', { cls: 'r-del', txt: '×', onclick: () => { if (state.rooms.length <= 1) return alert('Нельзя удалить последнюю комнату.'); if (confirm('Удалить Комнату ' + (i + 1) + '?')) { state.rooms.splice(i, 1); if (state.activeRoom >= state.rooms.length) state.activeRoom = state.rooms.length - 1; save(); render(); } } });
+      const tab = el('button', { cls: 'r-tab' + (i === state.activeRoom ? ' act' : ''), txt: String(i + 1), onclick: () => { state.activeRoom = i; rTab = 'room'; save(); render(); } });
+      const del = el('button', { cls: 'r-del', txt: '×', onclick: () => { if (state.rooms.length <= 1) return alert('Нельзя удалить последнюю комнату.'); if (confirm('Удалить Комнату ' + (i + 1) + '?')) { state.rooms.splice(i, 1); if (state.activeRoom >= state.rooms.length) state.activeRoom = state.rooms.length - 1; rTab = 'room'; save(); render(); } } });
       list.appendChild(el('div', { cls: 'r-item' }, new Array(tab, del)));
     });
   }
-  function renderLeft() { const eliteInfo = getBreedingEliteMap(); const isEliteFilterActive = Array.from(document.querySelectorAll('.r-body select')).some(s => s.value === 'elite');
-    const area = document.getElementById('leftArea'); area.innerHTML = '';
+  function renderLeft(targetBody) { const eliteInfo = getBreedingEliteMap(); const isEliteFilterActive = Array.from(document.querySelectorAll('.r-body select')).some(s => s.value === 'elite');
+    const area = targetBody || document.getElementById('leftArea'); if (!area) return; area.innerHTML = '';
     const isAttic = state.activeRoom === -1;
     const room = isAttic ? state.attic : state.rooms[state.activeRoom];
     room.catIds = (room.catIds || new Array()).filter(id => !!catById(id));
@@ -544,7 +544,7 @@ return toRemove;
       const isConf = delConfirm.id === 'rc_' + c.id;
       const delBtn = el('button', { cls: 'c-del' + (isConf ? ' conf' : ''), txt: isConf ? 'Убрать?' : '×', onclick: () => {
         if (isConf) { room.catIds = room.catIds.filter(id => id !== c.id); delConfirm.id = null; save(); render(); }
-        else { clearTimeout(delConfirm.t); delConfirm.id = 'rc_' + c.id; renderLeft(); delConfirm.t = setTimeout(() => { delConfirm.id = null; renderLeft(); }, 2500); }
+        else { clearTimeout(delConfirm.t); delConfirm.id = 'rc_' + c.id; if (rTab === 'room') renderRight(); delConfirm.t = setTimeout(() => { delConfirm.id = null; if (rTab === 'room') renderRight(); }, 2500); }
       } });
       const rowTint = (!isAttic && c.alive && !c.isKitten && relMissTxt) ? ((!c.loveId && !c.enemyId) ? 'background:rgba(224,108,117,0.14);border-color:rgba(224,108,117,0.45)' : !c.loveId ? 'background:rgba(209,154,102,0.14);border-color:rgba(209,154,102,0.45)' : 'background:rgba(229,192,123,0.11);border-color:rgba(229,192,123,0.38)') : ''; listEl.appendChild(el('div', { cls: 'c-row' + (!c.alive ? ' dead' : ''), css: rowTint }, new Array(
         el('span', { cls: 'c-num', txt: (idx + 1) + '.' }),
@@ -562,12 +562,15 @@ return toRemove;
   function renderRight() {
     const area = document.getElementById('rightArea');
     area.innerHTML = '';
+    const roomTabTitle = state.activeRoom === -1 ? '🏠 Чердак' : ('🏠 Комната ' + (state.activeRoom + 1));
     const tabsData = new Array(
-      { id: 'check', l: 'Кот + Комната' },
-      { id: 'cats',  l: 'Реестр (' + state.cats.length + ')' },
-      { id: 'tree',  l: 'Древо' },
-      { id: 'auto',  l: 'Авто-расселение' }, { id: 'squad', l: '⚔️ Автоподбор команды' },
-      { id: 'traits', l: 'Мутации/болезни' }
+      { id: 'room',   l: roomTabTitle },
+      { id: 'check',  l: '🔍 Кот + Комната' },
+      { id: 'cats',   l: '📋 Реестр (' + state.cats.length + ')' },
+      { id: 'tree',   l: '🌳 Древо' },
+      { id: 'auto',   l: '🏘️ Авто-расселение' },
+      { id: 'squad',  l: '⚔️ Автоподбор команды' },
+      { id: 'traits', l: '🧬 Мутации/болезни' }
     );
     const tabsRow = el('div', { cls: 'tabs' }, tabsData.map(t => el('button', {
       cls: 'tab-b' + (rTab === t.id ? ' act' : ''),
@@ -577,7 +580,7 @@ return toRemove;
     const body = el('div');
     area.append(tabsRow, body);
 
-    if (rTab === 'check') renderCheckTab(body);
+    if (rTab === 'room') renderLeft(body); else if (rTab === 'check') renderCheckTab(body);
     else if (rTab === 'cats') renderCatsTab(body);
     else if (rTab === 'tree') renderTreeTab(body);
     else if (rTab === 'auto') renderAutoTab(body); else if (rTab === 'squad') renderSquadTab(body);
@@ -2445,7 +2448,6 @@ body.appendChild(layout);
   }
 function render() {
 renderSidebar();
-renderLeft();
 renderRight();
 }
 document.getElementById('addRoomBtn').onclick = () => {
@@ -2469,6 +2471,8 @@ render();
 </script>
 </body>
 </html>
+
+
 
 
 
