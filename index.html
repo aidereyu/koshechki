@@ -2242,24 +2242,34 @@ body.appendChild(layout);
 }const MUT_TRIGGERS = new Array(
     { v: 'self_start', l: 'На себя (старт боя / пассивно)' },
     { v: 'turn_start', l: 'В начале раунда / хода' },
-    { v: 'basic_atk',  l: 'Базовая атака' },
-    { v: 'on_contact', l: 'При контакте / получении удара' },
-    { v: 'on_kill',    l: 'При убийстве врага' },
-    { v: 'turn_end',   l: 'В конце хода' }
+    { v: 'basic_atk',  l: 'Базовая атака (любая)' },
+    { v: 'melee_atk',  l: 'Базовая атака (только ближняя)' },
+    { v: 'on_contact', l: 'При контакте в ближнем бою' },
+    { v: 'on_hit',     l: 'При получении урона / удара' },
+    { v: 'on_kill',    l: 'При убийстве / нокауте врага' },
+    { v: 'on_spell',   l: 'При применении заклинания' },
+    { v: 'turn_end',   l: 'В конце хода (или если не двигался)' },
+    { v: 'battle_end', l: 'В конце боя (лут / постоянный бафф)' },
+    { v: 'cond_wet',   l: 'Условие: в воде / мокрый / полная мана' }
   );
 
   const MUT_STATUSES = new Array(
-    'Сальто назад (Backflip)', 'Шипы (Thorns)', 'Кровавые шипы (Bleed Thorns)',
+    'Сальто назад (Backflip)', 'Шипы (Thorns)', 'Кровавые шипы (Bleed Thorns)', 'Кинетические шипы (Kinetic Spikes)',
     'Щит (Shield)', 'Броня / Укрепление (Brace)', 'Святой щит (Holy Shield)',
-    'Яд (Poison)', 'Кровотечение (Bleed)', 'Горение (Burn)', 'Пиявки (Leeches)',
+    'Яд (Poison)', 'Кровотечение (Bleed)', 'Горение (Burn)', 'Пиявки (Leeches)', 'Связь душ (Soul Link)',
     'Страх (Fear)', 'Оглушение (Stun)', 'Заморозка (Freeze)', 'Окаменение (Petrify)',
+    'Обездвиживание (Immobile)', 'Паутина (Webbed)', 'Замедление (Slow)',
     'Замешательство (Confusion)', 'Безумие (Madness)', 'Очарование (Charmed)', 'Слепота (Blind)',
-    'Ушиб (Bruise)', 'Метка (Marked)', 'Маг. уязвимость (Magic Weakness)', 'Слабость (Weakness)',
-    'Вампиризм (Lifesteal)', 'Регенерация ХП (Health Regen)', 'Заряд маны (Charge)',
-    'Шанс крита (Crit Chance Up)', 'Шанс уклонения (Dodge Chance)', 'Скрытность (Stealth)',
-    'Бонусная атака (Bonus Attack)', 'Бонусное движение (Bonus Move)', 'Доп. ход (Energized)',
-    'Контратака (Counter Attack)', 'Отражение (Reflect)', 'Топот (Trample)',
-    'Все статы вверх (All Stats Up)', 'Все статы вниз (All Stats Down)'
+    'Ушиб (Bruise)', 'Метка (Marked)', 'Слабость (Weakness)', 'Урон вверх (Damage Up)',
+    'Отбрасывание (Knockback)', 'Притягивание (Pull)', 'Топот (Trample)',
+    'Дальность атаки (+Range)', 'Ближняя дистанция (+Reach)', 'Дальность хода (+Move Range)',
+    'Прыжок / Шаг в тень / Копание (Jump/Shadowstep)', 'Непромахиваемость (Cant Miss)',
+    'Вампиризм / Лечение (Lifesteal/Heal)', 'Регенерация ХП (Health Regen)', 'Мана / Заряд / Реген маны (Mana/Charge)',
+    'Шанс крита (Crit Chance Up)', 'Шанс уклонения (Dodge Chance)', 'Отражение снарядов (Reflect)',
+    'Контратака / Молния (Counter Attack)', 'Бонусная атака (Bonus Attack)', 'Бонусное движение (Bonus Move)', 'Доп. ход (Energized)',
+    'Призыв фамильяра / нежити (Summon Familiar)', 'Спавн предметов / монет / еды (Loot Spawn)',
+    'Реролл левелапа (Level Up Reroll)', 'Иммунитет к клеткам / стихии (Immunity)',
+    'Все статы вверх (All Stats Up)', 'Все статы вниз (All Stats Down)', 'Шанс промаха (Miss Chance)'
   );
 
   function normalizeEffVal(raw) {
@@ -2416,22 +2426,46 @@ body.appendChild(layout);
   function evalCatTraitCombatBonus(c, clsName) {
     let bonus = 0;
     const isFront = ROLE_GROUPS.front.includes(clsName);
+    const isMelee = ['Воин', 'Вор', 'Мясник', 'Танк', 'Монах'].includes(clsName);
     const isDmg = ['Воин', 'Вор', 'Охотник', 'Монах', 'Мясник', 'Маг'].includes(clsName);
+    const isCaster = ['Маг', 'Клирик', 'Друид', 'Экстрасенс', 'Некромант'].includes(clsName);
+
     (c.traitIds || new Array()).forEach(tid => {
       const t = state.traits.find(x => x.id === tid);
-      if (!t) return; if (t.type === 'dis') bonus += parseDisorderImpact(t, clsName).pen; if (t.grantClass && t.grantClass !== 'none') bonus += (clsName === 'Без ошейника' ? 14 : 4.5); if (!Array.isArray(t.effects)) return;
+      if (!t) return;
+      if (t.type === 'dis') bonus += parseDisorderImpact(t, clsName).pen;
+      if (t.grantClass && t.grantClass !== 'none') bonus += (clsName === 'Без ошейника' ? 14 : 4.5);
+      if (!Array.isArray(t.effects)) return;
+
       t.effects.forEach(ef => {
         const st = String(ef.status || '');
+        const tr = String(ef.trigger || '');
         const weight = ef.isPct ? Math.min(12, (ef.num || 0) * 0.22) : Math.min(12, (ef.num || 1) * 2.4);
+        const meleeMult = (tr === 'melee_atk' || tr === 'on_contact') ? (isMelee ? 1.3 : 0.45) : 1.0;
+
         if (st.includes('Backflip') || st.includes('Energized') || st.includes('Bonus Attack') || st.includes('Bonus Move') || st.includes('All Stats Up')) {
-          bonus += weight * 1.35;
-        } else if (st.includes('Thorns') || st.includes('Shield') || st.includes('Brace') || st.includes('Reflect') || st.includes('Dodge')) {
-          bonus += weight * (isFront ? 1.4 : 0.75);
-        } else if (st.includes('Poison') || st.includes('Bleed') || st.includes('Burn') || st.includes('Bruise') || st.includes('Marked') || st.includes('Crit')) {
-          bonus += weight * (isDmg ? 1.35 : 0.8);
-        } else if (st.includes('Fear') || st.includes('Stun') || st.includes('Freeze') || st.includes('Petrify')) {
-          bonus += weight * (ef.trigger === 'on_contact' && isFront ? 1.3 : 1.0);
-        } else if (st.includes('All Stats Down') || st.includes('Madness') || st.includes('Confusion')) {
+          bonus += weight * 1.4;
+        } else if (st.includes('Thorns') || st.includes('Kinetic Spikes') || st.includes('Shield') || st.includes('Brace') || st.includes('Reflect') || st.includes('Dodge') || st.includes('Counter Attack')) {
+          bonus += weight * (isFront ? 1.4 : 0.85);
+        } else if (st.includes('Soul Link') || st.includes('Poison') || st.includes('Bleed') || st.includes('Burn') || st.includes('Leeches') || st.includes('Bruise') || st.includes('Marked') || st.includes('Crit') || st.includes('Damage Up')) {
+          bonus += weight * (isDmg ? 1.35 : 0.85) * meleeMult;
+        } else if (st.includes('Fear') || st.includes('Stun') || st.includes('Freeze') || st.includes('Petrify') || st.includes('Immobile') || st.includes('Webbed') || st.includes('Slow') || st.includes('Charmed')) {
+          bonus += weight * (isFront ? 1.25 : 1.0) * meleeMult;
+        } else if (st.includes('Knockback') || st.includes('Pull') || st.includes('Trample')) {
+          bonus += weight * (isMelee ? 1.3 : 0.65) * meleeMult;
+        } else if (st.includes('+Range') || st.includes('Cant Miss')) {
+          bonus += weight * (['Охотник', 'Маг', 'Экстрасенс'].includes(clsName) ? 1.4 : 0.9);
+        } else if (st.includes('+Reach')) {
+          bonus += weight * (isMelee ? 1.35 : 0.4);
+        } else if (st.includes('+Move Range') || st.includes('Jump/Shadowstep')) {
+          bonus += weight * (['Вор', 'Воин', 'Монах', 'Мясник'].includes(clsName) ? 1.35 : 0.9);
+        } else if (st.includes('Mana/Charge') || st.includes('Summon Familiar')) {
+          bonus += weight * (isCaster ? 1.4 : 0.85);
+        } else if (st.includes('Lifesteal/Heal') || st.includes('Health Regen')) {
+          bonus += weight * (isFront ? 1.3 : 0.9);
+        } else if (st.includes('Loot Spawn') || st.includes('Level Up Reroll') || st.includes('Immunity')) {
+          bonus += weight * 1.15;
+        } else if (st.includes('All Stats Down') || st.includes('Madness') || st.includes('Confusion') || st.includes('Miss Chance')) {
           bonus -= weight * 1.2;
         } else {
           bonus += weight * 0.85;
@@ -2587,6 +2621,8 @@ render();
 </script>
 </body>
 </html>
+
+
 
 
 
