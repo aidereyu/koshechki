@@ -836,19 +836,39 @@ loveCount ? el('span', { css: 'color:#ff85c0', txt: '❤️ Влюблённых
 )));
 }
 function scrollToRightForm() { setTimeout(() => { const rb = document.querySelector('.r-body'); const target = (rb && rb.firstElementChild) || document.querySelector('.col-right'); if (target) target.scrollIntoView({ behavior: 'smooth', block: 'start' }); }, 30); } function getBreedingEliteMap() {
-    const aliveAdults = state.cats.filter(c => c && c.alive !== false && c.alive !== '0' && !c.isKitten && !(Array.isArray(c.traitIds) && c.traitIds.includes('d_eternal_youth')));
+    const allCatsCount = Math.max(1, state.cats.length);
+    const aliveCats = state.cats.filter(c => c && c.alive !== false && c.alive !== '0');
+    const totalAliveAll = Math.max(1, aliveCats.length);
+    const aliveAdults = aliveCats.filter(c => !c.isKitten && !(Array.isArray(c.traitIds) && c.traitIds.includes('d_eternal_youth')));
     const total = Math.max(1, aliveAdults.length);
-    const mutIds = new Set(state.traits.filter(t => t.type === 'mut').map(t => t.id));
+
     const rareStats = new Set();
     STATS.forEach(s => {
       const cnt = aliveAdults.filter(c => Number((c.stats && c.stats[s.k]) || 0) >= 7).length;
-      if (cnt > 0 && (cnt / total) <= 0.12) rareStats.add(s.k);
+      if (cnt > 0 && (cnt / total) <= 0.15) rareStats.add(s.k);
     });
+    if (rareStats.size === 0) {
+      let minC = 1e9, minK = null;
+      STATS.forEach(s => { const cnt = aliveAdults.filter(c => Number((c.stats && c.stats[s.k]) || 0) >= 7).length; if (cnt > 0 && cnt < minC) { minC = cnt; minK = s.k; } });
+      if (minK) rareStats.add(minK);
+    }
+
+    const traitAliveCounts = new Map();
+    const traitAllCounts = new Map();
     const rareMuts = new Set();
-    mutIds.forEach(mid => {
-      const cnt = aliveAdults.filter(c => Array.isArray(c.traitIds) && c.traitIds.includes(mid)).length;
-      if (cnt > 0 && (cnt / total) <= 0.15) rareMuts.add(mid);
+    state.traits.forEach(t => {
+      const aliveCnt = aliveCats.filter(c => Array.isArray(c.traitIds) && c.traitIds.includes(t.id)).length;
+      const allCnt = state.cats.filter(c => Array.isArray(c.traitIds) && c.traitIds.includes(t.id)).length;
+      traitAliveCounts.set(t.id, aliveCnt);
+      traitAllCounts.set(t.id, allCnt);
+
+      const adultCarrierCnt = aliveAdults.filter(c => Array.isArray(c.traitIds) && c.traitIds.includes(t.id)).length;
+      const isBreedValuable = (t.type === 'mut') || (t.type === 'def' && t.grantClass && t.grantClass !== 'none');
+      if (isBreedValuable && adultCarrierCnt > 0 && (adultCarrierCnt / total) <= 0.15) {
+        rareMuts.add(t.id);
+      }
     });
+
     const map = new Map();
     aliveAdults.forEach(c => {
       const reasons = new Array();
@@ -856,12 +876,12 @@ function scrollToRightForm() { setTimeout(() => { const rb = document.querySelec
       (c.traitIds || new Array()).forEach(tid => {
         if (rareMuts.has(tid)) {
           const tr = state.traits.find(x => x.id === tid);
-          if (tr) reasons.push('редкая мутация: ' + tr.name);
+          if (tr) reasons.push((tr.type === 'def' ? 'редкий дефект (' + tr.grantClass + '): ' : 'редкая мутация: ') + tr.name);
         }
       });
       if (reasons.length > 0) map.set(c.id, reasons);
     });
-    return { map, rareStats, rareMuts };
+    return { map, rareStats, rareMuts, traitAliveCounts, traitAllCounts, totalAliveAll, allCatsCount };
   }
 
   function findBestMatesForCat(catId) {
@@ -2392,7 +2412,7 @@ body.appendChild(layout);
     const listEl = el('div', { cls: 'c-list' });
     const countLbl = el('span', { cls: 'sub', css: 'font-size:11px;white-space:nowrap' });
 
-    function drawFilteredTraits() { const rareMutSet = getBreedingEliteMap().rareMuts;
+    function drawFilteredTraits() { const eliteData = getBreedingEliteMap(); const rareMutSet = eliteData.rareMuts;
       listEl.innerHTML = '';
       const q = traitSearchQ.trim().toLowerCase();
       const filtered = state.traits.slice().sort((a, b) => a.name.localeCompare(b.name, 'ru')).filter(t => {
@@ -2413,7 +2433,7 @@ body.appendChild(layout);
       filtered.forEach(t => {
         const icon = t.type === 'mut' ? '🧬' : t.type === 'def' ? '⚠️' : '🦠';
         const filled = hasTraitFilledFields(t);
-        const isUnfilledMut = (t.type === 'mut' || t.type === 'def') && !filled; const isDis = t.type === 'dis'; const disModsList = isDis ? STATS.map(s => ({ l: s.l.slice(0, 3), v: parseDisorderImpact(t, 'Без ошейника').mods[s.k] || 0 })).filter(x => x.v !== 0).map(x => (x.v > 0 ? '+' + x.v : String(x.v)) + ' ' + x.l) : new Array();
+        const isUnfilledMut = (t.type === 'mut' || t.type === 'def') && !filled; const aCnt = eliteData.traitAliveCounts.get(t.id) || 0; const aPct = Math.round((aCnt / eliteData.totalAliveAll) * 1000) / 10; const allCnt = eliteData.traitAllCounts.get(t.id) || 0; const allPct = Math.round((allCnt / eliteData.allCatsCount) * 1000) / 10; const isRareBreedTrait = ((t.type === 'mut') || (t.type === 'def' && t.grantClass && t.grantClass !== 'none')) && rareMutSet.has(t.id); const isDis = t.type === 'dis'; const disModsList = isDis ? STATS.map(s => ({ l: s.l.slice(0, 3), v: parseDisorderImpact(t, 'Без ошейника').mods[s.k] || 0 })).filter(x => x.v !== 0).map(x => (x.v > 0 ? '+' + x.v : String(x.v)) + ' ' + x.l) : new Array();
         const lockTag = isDis ? el('span', { cls: 'tag', css: 'font-size:9px;color:var(--mut);flex-shrink:0', txt: '🔒 База игры' }) : null; const openEditFn = isDis ? null : () => {
           editTraitId = t.id; renderTraitsTab(body); scrollToRightForm(); scrollToRightForm();
           const rBody = document.querySelector('.r-body'); if (rBody && rBody.firstElementChild) rBody.firstElementChild.scrollIntoView({ behavior: 'smooth', block: 'start' });
@@ -2437,7 +2457,7 @@ body.appendChild(layout);
         }, new Array(el('div', { css: 'flex:1' }, new Array(
             el('div', { css: 'font-weight:700;font-size:12px;display:flex;align-items:center;flex-wrap:wrap;gap:5px' }, new Array(
               el('span', { txt: icon + ' ' + t.name }),
-              (t.type === 'mut' && rareMutSet.has(t.id)) ? el('span', { cls: 'tag', css: 'background:rgba(229,192,123,0.22);color:#ffd885;border-color:#e5c07b;font-weight:700;font-size:9px', title: 'Эта мутация считается редкой в текущем стаде (<= 15%) и ценится при разведении', txt: '👑 Племенной фонд' }) : null, filled ? el('span', { cls: 'tag', css: 'color:#8ce89c;border-color:#8ce89c;font-size:9px', txt: '⚙️ Поля заполнены' }) : null, (isDis && disModsList.length) ? el('span', { cls: 'tag', css: 'color:#8ce89c;border-color:#8ce89c;font-size:9px', txt: '⚙️ Авто-учёт: ' + disModsList.join(', ') }) : null,
+              el('span', { cls: 'tag', css: 'font-size:9px;color:' + (aCnt > 0 ? '#66c0f4' : 'var(--mut)'), title: 'Живых носителей: ' + aCnt + ' из ' + eliteData.totalAliveAll + ' • За всё время: ' + allCnt + ' из ' + eliteData.allCatsCount, txt: '🐾 Живых: ' + aCnt + ' (' + aPct + '%) | Всего: ' + allCnt + ' (' + allPct + '%)' }), isRareBreedTrait ? el('span', { cls: 'tag', css: 'background:rgba(229,192,123,0.22);color:#ffd885;border-color:#e5c07b;font-weight:700;font-size:9px', title: 'Редкая ценная черта для разведения (<= 15% среди живых взрослых)', txt: '👑 Племенной фонд' }) : null, filled ? el('span', { cls: 'tag', css: 'color:#8ce89c;border-color:#8ce89c;font-size:9px', txt: '⚙️ Поля заполнены' }) : null, (isDis && disModsList.length) ? el('span', { cls: 'tag', css: 'color:#8ce89c;border-color:#8ce89c;font-size:9px', txt: '⚙️ Авто-учёт: ' + disModsList.join(', ') }) : null,
               isUnfilledMut ? el('span', { css: 'padding:1px 6px;border-radius:4px;font-size:10px;font-weight:700;background:rgba(255,75,75,0.28);color:#ff8585;border:1.5px solid #ff5555', txt: '❗ Не заполнены поля' }) : null
             )),
             el('div', { cls: 'sub', css: 'margin-top:2px', txt: t.desc })
@@ -2549,6 +2569,8 @@ const jumpBtn = el('button', {
 </script>
 </body>
 </html>
+
+
 
 
 
