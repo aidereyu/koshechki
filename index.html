@@ -1282,6 +1282,35 @@ const fBox = el('div', { cls: 'box', css: 'padding:8px;margin-bottom:8px' });
           const tot = evalPlan(bk, strictBreed);
           if (tot > bestSc) { bestSc = tot; bestBk = bk; bestAttic = kittens.concat(rem); }
         }
+        // Полировка расстановки: точечные обмены котов между комнатами и Чердаком
+        let improved = true, pass = 0;
+        while (improved && pass < 25) {
+          improved = false; pass++;
+          for (let r1 = 0; r1 < n; r1++) {
+            for (let i = 0; i < bestBk.at(r1).length; i++) {
+              // 1. Обмен между комнатами r1 и r2
+              for (let r2 = r1 + 1; r2 < n; r2++) {
+                for (let j = 0; j < bestBk.at(r2).length; j++) {
+                  const a = bestBk.at(r1).at(i), b = bestBk.at(r2).at(j);
+                  bestBk.at(r1).splice(i, 1, b);
+                  bestBk.at(r2).splice(j, 1, a);
+                  const sc = evalPlan(bestBk, strictBreed);
+                  if (sc > bestSc) { bestSc = sc; improved = true; }
+                  else { bestBk.at(r1).splice(i, 1, a); bestBk.at(r2).splice(j, 1, b); }
+                }
+              }
+              // 2. Обмен жителя комнаты r1 со взрослым котом с Чердака
+              for (let k = kittens.length; k < bestAttic.length; k++) {
+                const a = bestBk.at(r1).at(i), b = bestAttic.at(k);
+                bestBk.at(r1).splice(i, 1, b);
+                bestAttic.splice(k, 1, a);
+                const sc = evalPlan(bestBk, strictBreed);
+                if (sc > bestSc) { bestSc = sc; improved = true; }
+                else { bestBk.at(r1).splice(i, 1, a); bestAttic.splice(k, 1, b); }
+              }
+            }
+          }
+        }
         return { bk: bestBk, attic: bestAttic };
       };
 
@@ -2100,6 +2129,7 @@ const jumpBtn = el('button', {
 </script>
 </body>
 </html>
+
 
 
 
