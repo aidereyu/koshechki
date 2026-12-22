@@ -1545,7 +1545,7 @@ function isCatExpeditionReady(c) {
   function isCatDefenseReady(c) {
     if (!c || c.alive === false || c.alive === '0') return false;
     if (c.isKitten || (Array.isArray(c.traitIds) && c.traitIds.includes('d_eternal_youth'))) return false;
-    return Boolean(c.vet) && !c.superVet;
+    if (Array.isArray(state.activeExpedition) && state.activeExpedition.some(x => x.catId === c.id)) return false; return Boolean(c.vet) && !c.superVet;
   }
 
   function needsMarkForBoss(cl, bossKey, markType) {
@@ -1898,11 +1898,11 @@ if (isDef) {
 leftPane.appendChild(el('button', {
 type: 'button', cls: 'btn-s sec',
 css: 'width:100%;margin-top:8px;padding:7px;font-size:12px;border-color:#e06c75;color:#ff9c9c',
-txt: '🛡️ Завершить защиту дома (повысить до «Супер-ветеран»)',
+txt: '🛡️ Отправить на защиту дома (перенести в поле активного боя)',
 onclick: () => {
-if (!confirm('Пометить этих 4 Ветеранов как Супер-ветеранов (защитников дома)?')) return;
-squadResult.forEach(slot => { const c = catById(slot.cat.id); if (c) { c.vet = true; c.superVet = true; } });
-squadResult = null; squadNote = 'Защитники дома получили статус «Супер-ветеран»!'; save(); render();
+if (state.activeExpedition.length > 0 && !confirm('В активном бою/приключении уже есть отряд! Заменить его?')) return;
+state.activeExpedition = squadResult.map(slot => ({ catId: slot.cat.id, cls: slot.cls, isDefense: true, alive: true, gainedTraitIds: new Array() }));
+pinnedSlots = {}; squadResult = null; squadNote = 'Ветераны вышли на защиту дома! Отметьте итоги боя ниже.'; save(); render();
 }
 }));
 } else {
@@ -1919,7 +1919,7 @@ if (state.activeExpedition.length > 0 && !confirm('В приключении у�
 if (Array.isArray(state.activeExpedition) && state.activeExpedition.length > 0) {
       const expBox = el('div', { cls: 'box', css: 'margin-top:12px;padding:10px;border-color:#e5c07b;background:rgba(229,192,123,0.06)' });
       expBox.appendChild(el('div', { css: 'display:flex;justify-content:space-between;align-items:center;margin-bottom:8px' }, new Array(
-        el('div', { css: 'font-weight:700;font-size:13px;color:#e5c07b', txt: '⚔️ Коты в приключении (' + state.activeExpedition.length + ')' }),
+        el('div', { css: 'font-weight:700;font-size:13px;color:#e5c07b', txt: (state.activeExpedition.some(x => x.isDefense) ? '🛡️ Защита дома — активный бой (' : '⚔️ Коты в приключении (') + state.activeExpedition.length + ')' }),
         el('button', { type: 'button', cls: 'c-del', txt: '✕ Отмена', title: 'Отменить приключение без применения изменений', onclick: () => { if (confirm('Отменить активное приключение без записи результатов?')) { state.activeExpedition = new Array(); save(); render(); } } })
       )));
 
@@ -2040,7 +2040,7 @@ if (Array.isArray(state.activeExpedition) && state.activeExpedition.length > 0) 
       expBox.appendChild(el('button', {
         type: 'button', cls: 'btn-s',
         css: 'width:100%;padding:8px;font-size:12px;font-weight:700',
-        txt: '🏁 Завершить приключение (применить статусы, черты и Ветерана)',
+        txt: state.activeExpedition.some(x => x.isDefense) ? '🏁 Завершить защиту дома (применить статусы и Супер-ветерана)' : '🏁 Завершить приключение (применить статусы, черты и Ветерана)',
         onclick: () => {
           if (!confirm('Завершить приключение и применить все изменения к котам?')) return;
           state.activeExpedition.forEach(entry => {
@@ -2051,10 +2051,7 @@ if (Array.isArray(state.activeExpedition) && state.activeExpedition.length > 0) 
               if (!c.traitIds.includes(tid)) c.traitIds.push(tid);
             });
             c.cls = entry.cls;
-            if (entry.alive) {
-              c.alive = true;
-              c.vet = true;
-            } else {
+            if (entry.alive) { c.alive = true; c.vet = true; if (entry.isDefense) c.superVet = true; } else {
               c.alive = false;
               state.rooms.forEach(rm => { rm.catIds = (rm.catIds || new Array()).filter(id => id !== c.id); });
               if (state.attic) state.attic.catIds = (state.attic.catIds || new Array()).filter(id => id !== c.id);
@@ -2701,6 +2698,7 @@ render();
 </script>
 </body>
 </html>
+
 
 
 
