@@ -2,7 +2,8 @@
 <html lang="ru">
 <head>
 <meta charset="UTF-8">
-<title>Mewgenics — Трекер v5</title>
+<title>Единый реестр кошачьего учета</title>
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23171d25'/%3E%3Cpath d='M14 26 L10 8 L26 18 Q32 16 38 18 L54 8 L50 26 Q55 34 52 44 Q46 56 32 56 Q18 56 12 44 Q9 34 14 26 Z' fill='%232a3646' stroke='%2366c0f4' stroke-width='3' stroke-linejoin='round'/%3E%3Cpolygon points='15,23 13,13 23,19' fill='%23f48fb1'/%3E%3Cpolygon points='49,23 51,13 41,19' fill='%23f48fb1'/%3E%3Ccircle cx='24' cy='34' r='4.5' fill='%2366c0f4'/%3E%3Ccircle cx='40' cy='34' r='4.5' fill='%2366c0f4'/%3E%3Ccircle cx='25' cy='33' r='1.6' fill='%23101822'/%3E%3Ccircle cx='41' cy='33' r='1.6' fill='%23101822'/%3E%3Cpolygon points='29,41 35,41 32,45' fill='%23f48fb1'/%3E%3Cpath d='M26 47 Q29 50 32 46 Q35 50 38 47' fill='none' stroke='%23e5e9f0' stroke-width='2.2' stroke-linecap='round'/%3E%3Cpath d='M6 36 L18 38 M6 42 L18 41 M58 36 L46 38 M58 42 L46 41' stroke='%238f98a0' stroke-width='2' stroke-linecap='round'/%3E%3C/svg%3E">
 <style>
   :root {
     --bg: #12161c; --side: #171d25; --card: #1e2631; --row: #26303e;
@@ -211,12 +212,19 @@
     return (state && Array.isArray(state.injuryTypes) && state.injuryTypes.length) ? state.injuryTypes : DEFAULT_INJURIES;
   }
 
+  function getCatParasiteIds(c) {
+    if (!c) return new Array();
+    if (Array.isArray(c.parasiteIds)) return c.parasiteIds;
+    if (c.parasiteId) return new Array(c.parasiteId);
+    return new Array();
+  }
+
   function calcCatEffectiveStats(catObj, overrideCls) {
     const base = { str: 0, rng: 0, hp: 0, int: 0, spd: 0, cha: 0, lck: 0 };
     const mods = { str: 0, rng: 0, hp: 0, int: 0, spd: 0, cha: 0, lck: 0 };
     STATS.forEach(s => {
       base[s.k] = Number((catObj && catObj.stats && catObj.stats[s.k]) || 0);
-      mods[s.k] += Number((catObj && catObj.levelStats && catObj.levelStats[s.k]) || 0);
+      if (!catObj || !catObj.isKitten) mods[s.k] += Number((catObj && catObj.levelStats && catObj.levelStats[s.k]) || 0);
     });
     const cl = overrideCls !== undefined ? overrideCls : ((catObj && catObj.cls) || 'Без ошейника');
     const meta = CLASS_META[cl];
@@ -230,10 +238,10 @@
       }
       if (tr.statMods) STATS.forEach(s => { mods[s.k] += Number(tr.statMods[s.k] || 0); });
     });
-    if (catObj && catObj.parasiteId) {
-      const pr = state.traits.find(x => x.id === catObj.parasiteId);
+    getCatParasiteIds(catObj).forEach(pid => {
+      const pr = state.traits.find(x => x.id === pid);
       if (pr && pr.statMods) STATS.forEach(s => { mods[s.k] += Number(pr.statMods[s.k] || 0); });
-    }
+    });
     const inj = (catObj && !catObj.isKitten && catObj.injuries) || {};
     getInjuriesList().forEach(ij => {
       const cnt = Math.max(0, Number(inj[ij.k] || 0));
@@ -243,7 +251,7 @@
       }
     });
     const finalSt = {};
-    STATS.forEach(s => { finalSt[s.k] = Math.max(0, base[s.k] + mods[s.k]); });
+    STATS.forEach(s => { const rawSum = base[s.k] + mods[s.k]; finalSt[s.k] = (s.k === 'hp') ? Math.max(0, rawSum) : rawSum; });
     return { base, mods, final: finalSt };
   }
 
@@ -260,9 +268,7 @@
     }
     if (children) {
       (Array.isArray(children) ? children : new Array(children)).forEach(ch => {
-        if (ch !== null && ch !== undefined) {
-          node.appendChild(typeof ch === 'string' ? document.createTextNode(ch) : ch);
-        }
+        if (Array.isArray(ch)) { ch.forEach(sub => { if (sub !== null && sub !== undefined) node.appendChild(typeof sub === 'string' ? document.createTextNode(sub) : sub); }); } else if (ch !== null && ch !== undefined) { node.appendChild(typeof ch === 'string' ? document.createTextNode(ch) : ch); }
       });
     }
     return node;
@@ -685,7 +691,7 @@ return toRemove;
         el('span', { cls: 'c-code', txt: fmtCode(c) }),
         el('span', { cls: 'c-name', css: 'color:' + gCol, txt: gIcon + ' ' + c.name, onclick: () => { editCatId = c.id; rTab = 'cats'; renderRight(); scrollToRightForm(); } }),
         (c.traitIds && c.traitIds.some(id => id.includes('fetin'))) ? el('span', { cls: 'tag', css: 'background:rgba(255,180,0,0.22);color:#ffd166;border:1px solid #ffd166', txt: '🌋 Фетин' }) : null,
-        (c.parasiteId && state.traits.find(x => x.id === c.parasiteId)) ? el('span', { cls: 'tag', css: 'background:rgba(198,120,221,0.22);color:#e0aaff;border:1px solid #c678dd', title: state.traits.find(x => x.id === c.parasiteId).desc, txt: '🐛 ' + state.traits.find(x => x.id === c.parasiteId).name }) : null, c.isKitten ? el('span', { cls: 'tag', css: 'background:rgba(86,182,194,0.2);color:#56b6c2;border:1px solid #56b6c2', txt: '🍼 Котёнок' }) : null, (c.cls && c.cls !== 'Без ошейника') ? el('span', { cls: 'tag', css: 'background:rgba(229,192,123,0.18);color:#e5c07b;border:1px solid #e5c07b', txt: '🎖️ ' + c.cls }) : null, c.hasSkill ? el('span', { cls: 'tag', css: 'background:rgba(229,192,123,0.16);color:#e5c07b;border:1px solid #e5c07b', txt: '⭐ Навык [' + (c.skillTier || 1) + ']' }) : null, eliteInfo.map.has(c.id) ? el('span', { cls: 'tag', css: 'background:rgba(229,192,123,0.22);color:#ffd885;border-color:#e5c07b;font-weight:700', title: 'Племенной фонд: ' + eliteInfo.map.get(c.id).join(', '), txt: '👑 Племенной' }) : null, c.superVet ? el('span', { cls: 'tag', css: 'background:rgba(224,108,117,0.2);color:#e06c75;border:1px solid #e06c75', txt: '🛡️ Супер-ветеран' }) : (c.vet && (!c.cls || c.cls === 'Без ошейника') ? el('span', { cls: 'tag', css: 'color:#8ce89c;border:1px solid #8ce89c', txt: '🏅 Ветеран' }) : null),
+        getCatParasiteIds(c).map(pid => { const pr = state.traits.find(x => x.id === pid); return pr ? el('span', { cls: 'tag', css: 'background:rgba(198,120,221,0.22);color:#e0aaff;border:1px solid #c678dd', title: pr.desc, txt: '🐛 ' + pr.name }) : null; }), c.isKitten ? el('span', { cls: 'tag', css: 'background:rgba(86,182,194,0.2);color:#56b6c2;border:1px solid #56b6c2', txt: '🍼 Котёнок' }) : null, (c.cls && c.cls !== 'Без ошейника') ? el('span', { cls: 'tag', css: 'background:rgba(229,192,123,0.18);color:#e5c07b;border:1px solid #e5c07b', txt: '🎖️ ' + c.cls }) : null, c.hasSkill ? el('span', { cls: 'tag', css: 'background:rgba(229,192,123,0.16);color:#e5c07b;border:1px solid #e5c07b', txt: '⭐ Навык [' + (c.skillTier || 1) + ']' }) : null, eliteInfo.map.has(c.id) ? el('span', { cls: 'tag', css: 'background:rgba(229,192,123,0.22);color:#ffd885;border-color:#e5c07b;font-weight:700', title: 'Племенной фонд: ' + eliteInfo.map.get(c.id).join(', '), txt: '👑 Племенной' }) : null, c.superVet ? el('span', { cls: 'tag', css: 'background:rgba(224,108,117,0.2);color:#e06c75;border:1px solid #e06c75', txt: '🛡️ Супер-ветеран' }) : (c.vet && (!c.cls || c.cls === 'Без ошейника') ? el('span', { cls: 'tag', css: 'color:#8ce89c;border:1px solid #8ce89c', txt: '🏅 Ветеран' }) : null),
         !c.alive ? el('span', { cls: 'tag dead-t', txt: '💀 Мёртв' }) : null,
         c.alive && relMissTxt && !c.isKitten && !(Array.isArray(c.traitIds) && c.traitIds.includes('d_eternal_youth')) ? el('span', { cls: 'tag', css: relMissCss, txt: relMissTxt }) : null,
         delBtn)); roomRowMap.set(c.id, rRowEl); listEl.appendChild(rRowEl); });
@@ -881,7 +887,7 @@ function scrollToRightForm() { if (window.innerWidth > 1020) return; setTimeout(
     aliveAdults.forEach(c => {
       const reasons = new Array();
       STATS.forEach(s => { if (Number((c.stats && c.stats[s.k]) || 0) >= 7 && rareStats.has(s.k)) reasons.push('редкая 7: ' + s.l); });
-      const allCombatTraits = (c.traitIds || new Array()).concat(c.parasiteId ? new Array(c.parasiteId) : new Array()); allCombatTraits.forEach(tid => {
+      const allCombatTraits = (c.traitIds || new Array()).concat(getCatParasiteIds(c)); allCombatTraits.forEach(tid => {
         if (rareMuts.has(tid)) {
           const tr = state.traits.find(x => x.id === tid);
           if (tr) reasons.push((tr.type === 'def' ? 'редкий дефект (' + tr.grantClass + '): ' : 'редкая мутация: ') + tr.name);
@@ -1007,7 +1013,7 @@ const statInMap = {};
 const effValSpans = {};
 const effDeltaSpans = {};
 function updateEffStatsPreview() {
-  const tmpCat = { isKitten: vKitten, parasiteId: form.parasiteId || '', stats: form.stats || {}, levelStats: form.levelStats || {}, cls: vKitten ? 'Без ошейника' : vCls, traitIds: Array.from(selTraits), injuries: form.injuries || {} };
+  const tmpCat = { isKitten: vKitten, parasiteIds: Array.from(selParasites), stats: form.stats || {}, levelStats: form.levelStats || {}, cls: vKitten ? 'Без ошейника' : vCls, traitIds: Array.from(selTraits), injuries: form.injuries || {} };
   const calc = calcCatEffectiveStats(tmpCat);
   STATS.forEach(s => {
     const fv = calc.final[s.k];
@@ -1064,7 +1070,7 @@ const effStatsRow = el('div', { cls: 'eff-stats-bar' }, STATS.map(s => {
     dSp
   ));
 }));
-const selTraits = new Set(form.traitIds || new Array());
+const selTraits = new Set(form.traitIds || new Array()); const selParasites = new Set(getCatParasiteIds(form));
     const activeBox = el('div', { cls: 'chips', css: 'margin-bottom:6px' });
     function drawAct() {
       activeBox.innerHTML = '';
@@ -1151,42 +1157,115 @@ const injSection = el('div', { css: 'margin-bottom:6px;padding-top:4px;border-to
   injChipsBox
 ));
 const oldSyncVet = syncVetUI; syncVetUI = function() { oldSyncVet(); if (typeof injSel !== 'undefined') { injSel.disabled = vKitten; injSel.style.opacity = vKitten ? '0.5' : '1'; injAddCntInp.disabled = vKitten; injAddCntInp.style.opacity = vKitten ? '0.5' : '1'; injAddBtn.disabled = vKitten; injAddBtn.style.opacity = vKitten ? '0.5' : '1'; } }; syncVetUI(); drawInjChips(); updateEffStatsPreview();
-    let vParId = form.parasiteId || '';
-const parSelWrap = el('div', { css: 'flex:1' });
-function rebuildParSelect() {
-  parSelWrap.innerHTML = '';
-  const parOpts = new Array({ v: '', l: '— Нет паразита —' }).concat(
-    state.traits.filter(x => x.type === 'par').sort((a, b) => a.name.localeCompare(b.name, 'ru')).map(x => ({ v: x.id, l: '🐛 ' + x.name + ' (' + x.desc + ')' }))
-  );
-  const s = makeSelect(parOpts, vParId, v => { vParId = v; form.parasiteId = v; updateEffStatsPreview(); });
-  s.style.fontSize = '11px'; s.style.padding = '4px 6px';
-  parSelWrap.appendChild(s);
-}
-rebuildParSelect();
-const quickParBtn = el('button', {
-  type: 'button', cls: 'btn-s sec', css: 'width:auto;padding:4px 8px;font-size:11px;white-space:nowrap',
-  txt: '+ Новый',
-  title: 'Быстро создать нового паразита и надеть на кота',
-  onclick: () => {
-    const pName = prompt('Название паразита (например: Глазастый паразит):');
-    if (!pName || !pName.trim()) return;
-    const hpDelta = prompt('Изменение ХП от паразита (например -1 или 0):', '-1');
-    const strDelta = prompt('Изменение Силы (или 0):', '0');
-    const spdDelta = prompt('Изменение Скорости (или 0):', '0');
-    const modsObj = { str: Number(strDelta) || 0, rng: 0, hp: Number(hpDelta) || 0, int: 0, spd: Number(spdDelta) || 0, cha: 0, lck: 0 };
-    const note = prompt('Особое свойство паразита (необязательно):') || '';
-    const descStr = buildTraitAutoDesc(modsObj, new Array(), note, 'none');
-    const newPar = { id: uid(), type: 'par', name: pName.trim(), desc: descStr, statMods: modsObj, effects: new Array(), grantClass: 'none' };
-    state.traits.push(newPar);
-    vParId = newPar.id; form.parasiteId = newPar.id;
-    save(); rebuildParSelect(); updateEffStatsPreview();
-  }
-});
-const parSection = el('div', { css: 'margin-bottom:6px;padding-top:4px;border-top:1px solid rgba(255,255,255,0.06)' }, new Array(
-  el('label', { cls: 'lbl', css: 'color:#c678dd', txt: '🐛 Паразит (проклятый неснимаемый слот)' }),
-  el('div', { css: 'display:flex;gap:4px;align-items:center' }, new Array(parSelWrap, quickParBtn))
-));
-    const trHdr = el('div', { css: 'display:flex;justify-content:space-between;align-items:center;margin-bottom:4px;gap:6px' }, new Array(el('label', { cls: 'lbl', css: 'margin:0', txt: 'Мутации и расстройства' }), el('div', { css: 'display:flex;gap:5px' }, new Array(tglBtn, newMutBtn, newDefBtn))));
+    const parActBox = el('div', { cls: 'chips', css: 'margin-bottom:6px' });
+    function drawParAct() {
+      parActBox.innerHTML = '';
+      if (!selParasites.size) { parActBox.appendChild(el('span', { cls: 'sub', txt: 'Нет паразитов' })); return; }
+      Array.from(selParasites).forEach(pid => {
+        const pr = state.traits.find(x => x.id === pid);
+        if (!pr) return;
+        parActBox.appendChild(el('span', {
+          cls: 'chip on',
+          css: 'background:rgba(198,120,221,0.24);border-color:#c678dd;color:#f0b8ff',
+          txt: '🐛 ' + pr.name + ' ×',
+          title: pr.desc,
+          onclick: () => { selParasites.delete(pid); form.parasiteIds = Array.from(selParasites); drawParAct(); drawParPick(); updateEffStatsPreview(); }
+        }));
+      });
+    }
+    const parPickWrap = el('div', { css: 'display:none;background:var(--bg);border:1px solid rgba(198,120,221,0.45);border-radius:5px;padding:7px;margin-bottom:8px' });
+    const parChipsList = el('div', { cls: 'chips', css: 'max-height:130px;overflow-y:auto;margin:0' });
+    function drawParPick() {
+      parChipsList.innerHTML = '';
+      const allPars = state.traits.filter(x => x.type === 'par').sort((a, b) => a.name.localeCompare(b.name, 'ru'));
+      if (!allPars.length) {
+        parChipsList.appendChild(el('span', { cls: 'sub', txt: 'Список паразитов пуст — создай их кнопкой «+ Паразит».' }));
+        return;
+      }
+      allPars.forEach(pr => {
+        const isOn = selParasites.has(pr.id);
+        parChipsList.appendChild(el('span', {
+          cls: 'chip' + (isOn ? ' on' : ''),
+          css: isOn ? 'background:rgba(198,120,221,0.28);border-color:#c678dd;color:#f0b8ff' : '',
+          txt: '🐛 ' + pr.name,
+          title: pr.desc,
+          onclick: () => {
+            if (selParasites.has(pr.id)) selParasites.delete(pr.id);
+            else selParasites.add(pr.id);
+            form.parasiteIds = Array.from(selParasites);
+            drawParAct(); drawParPick(); updateEffStatsPreview();
+          }
+        }));
+      });
+    }
+    parPickWrap.appendChild(parChipsList);
+    drawParAct(); drawParPick();
+    let parOpen = false;
+    const parTglBtn = el('button', {
+      type: 'button', cls: 'btn-s sec', css: 'width:auto;padding:2px 8px;font-size:11px',
+      txt: '▼ Выбрать паразитов',
+      onclick: () => { parOpen = !parOpen; parPickWrap.style.display = parOpen ? 'block' : 'none'; parTglBtn.textContent = parOpen ? '▲ Свернуть' : '▼ Выбрать паразитов'; }
+    });
+    const parQuickBox = el('div', { css: 'display:none;background:var(--bg);border:1px solid #c678dd;border-radius:5px;padding:7px;margin-bottom:8px' });
+    const pqName = el('input', { cls: 'inp', placeholder: 'Название паразита (напр. Амеба)...', css: 'font-size:11px;margin-bottom:5px' });
+    let pqSlot = 'none';
+    const pqSlotSel = makeSelect(new Array({ v: 'none', l: 'Слот: не блокирует' }, { v: 'Голова', l: 'Слот: Голова' }, { v: 'Лицо', l: 'Слот: Лицо' }, { v: 'Шея', l: 'Слот: Шея' }, { v: 'Брелок', l: 'Слот: Брелок' }, { v: 'Оружие', l: 'Слот: Оружие' }), 'none', v => { pqSlot = v; });
+    pqSlotSel.style.fontSize = '11px'; pqSlotSel.style.padding = '4px 6px';
+    const pqHp = el('input', { type: 'text', inputmode: 'numeric', placeholder: 'ХП (напр -1)', css: 'font-size:11px;padding:4px 6px;background:#131820;border:1px solid #334152;border-radius:4px;text-align:center', oninput: e => { e.target.value = sanitizeIntInput(e.target.value, -12, 12, true); } });
+    const pqSave = el('button', {
+      type: 'button', cls: 'btn-s', css: 'width:auto;padding:4px 8px;font-size:11px;white-space:nowrap',
+      txt: 'Создать',
+      onclick: () => {
+        const nm = pqName.value.trim(); if (!nm) return pqName.focus();
+        const hpV = (pqHp.value === '' || pqHp.value === '-') ? 0 : Number(pqHp.value);
+        const modsObj = { str: 0, rng: 0, hp: hpV, int: 0, spd: 0, cha: 0, lck: 0 };
+        const descStr = buildTraitAutoDesc(modsObj, new Array(), '', 'none', pqSlot);
+        const np = { id: uid(), type: 'par', name: nm, desc: descStr, statMods: modsObj, effects: new Array(), grantClass: 'none', blockedSlot: pqSlot };
+        state.traits.push(np); selParasites.add(np.id); form.parasiteIds = Array.from(selParasites);
+        pqName.value = ''; pqHp.value = ''; parQuickBox.style.display = 'none';
+        save(); drawParAct(); drawParPick(); updateEffStatsPreview();
+      }
+    });
+    parQuickBox.append(pqName, el('div', { css: 'display:grid;grid-template-columns:1.3fr 0.8fr auto;gap:4px' }, new Array(pqSlotSel, pqHp, pqSave)));
+    const parNewBtn = el('button', {
+      type: 'button', cls: 'btn-s sec', css: 'width:auto;padding:2px 7px;font-size:11px',
+      txt: '+ Паразит',
+      onclick: () => { parQuickBox.style.display = parQuickBox.style.display === 'none' ? 'block' : 'none'; if (parQuickBox.style.display === 'block') pqName.focus(); }
+    });
+    const parSection = el('div', { css: 'margin-bottom:6px;padding-top:4px;border-top:1px solid rgba(255,255,255,0.06)' }, new Array(
+      el('div', { css: 'display:flex;justify-content:space-between;align-items:center;margin-bottom:4px' }, new Array(
+        el('label', { cls: 'lbl', css: 'margin:0;color:#c678dd', txt: '🐛 Паразиты (проклятые слоты)' }),
+        el('div', { css: 'display:flex;gap:4px' }, new Array(parTglBtn, parNewBtn))
+      )),
+      parActBox,
+      parQuickBox,
+      parPickWrap
+    ));
+
+    const quickTraitBox = el('div', { css: 'display:none;background:var(--bg);border:1px solid var(--acc);border-radius:5px;padding:7px;margin-bottom:8px' });
+    let qtType = 'mut';
+    const qtTitle = el('div', { css: 'font-size:11px;font-weight:700;color:var(--acc);margin-bottom:4px', txt: '🧬 Новая мутация' });
+    const qtName = el('input', { cls: 'inp', placeholder: 'Название...', css: 'font-size:11px;margin-bottom:4px' });
+    const qtDesc = el('input', { cls: 'inp', placeholder: 'Краткое описание (или оставь пустым)...', css: 'font-size:11px;margin-bottom:5px' });
+    const qtSave = el('button', {
+      type: 'button', cls: 'btn-s', css: 'padding:4px 8px;font-size:11px',
+      txt: 'Создать и надеть на кота',
+      onclick: () => {
+        const nm = qtName.value.trim(); if (!nm) return qtName.focus();
+        const nt = { id: uid(), type: qtType, name: nm, desc: qtDesc.value.trim() || 'Без описания' };
+        state.traits.push(nt); selTraits.add(nt.id); form.traitIds = Array.from(selTraits);
+        qtName.value = ''; qtDesc.value = ''; quickTraitBox.style.display = 'none';
+        save(); drawAct(); drawPick(); updateEffStatsPreview();
+      }
+    });
+    quickTraitBox.append(qtTitle, qtName, qtDesc, qtSave);
+    const openQt = (tp, lbl) => {
+      if (quickTraitBox.style.display === 'block' && qtType === tp) { quickTraitBox.style.display = 'none'; return; }
+      qtType = tp; qtTitle.textContent = lbl; quickTraitBox.style.display = 'block'; qtName.focus();
+    };
+    const qMutBtn = el('button', { type: 'button', cls: 'btn-s sec', css: 'width:auto;padding:2px 7px;font-size:11px', txt: '+ Мутация', onclick: () => openQt('mut', '🧬 Быстрое создание мутации') });
+    const qDefBtn = el('button', { type: 'button', cls: 'btn-s sec', css: 'width:auto;padding:2px 7px;font-size:11px', txt: '+ Дефект', onclick: () => openQt('def', '⚠️ Быстрое создание дефекта') });
+    const trHdr = el('div', { css: 'display:flex;justify-content:space-between;align-items:center;margin-bottom:4px;gap:6px' }, new Array(el('label', { cls: 'lbl', css: 'margin:0', txt: 'Мутации и расстройства' }), el('div', { css: 'display:flex;gap:4px' }, new Array(tglBtn, qMutBtn, qDefBtn))));
     const saveBtn = el('button', {
 cls: 'btn-s',
 css: editing ? 'background:#d19a66;color:#101822' : '', txt: editing ? 'Сохранить изменения' : 'Добавить кота',
@@ -1200,7 +1279,7 @@ id: editing ? editing.id : uid(),
 codeNum: editing ? editing.codeNum : nextFreeCode(),
 name, alive: vAlive === '1', isKitten: vKitten, cls: vKitten ? 'Без ошейника' : vCls, vet: vKitten ? false : vVet, superVet: vKitten ? false : vSuperVet, hasSkill: vHasSkill, skillTier: vSkillTier, gender: vGen, orient: vOri, temp: vTmp,
 momId: vMom, dadId: vDad, loveId: vLov, enemyId: vEnm,
-stats, parasiteId: form.parasiteId || '', levelStats: Object.assign({}, form.levelStats || {}), injuries: Object.assign({}, form.injuries || {}), traitIds: Array.from(selTraits)
+stats, parasiteIds: Array.from(selParasites), levelStats: Object.assign({}, form.levelStats || {}), injuries: Object.assign({}, form.injuries || {}), traitIds: Array.from(selTraits)
 };
 if (editing) {
 const idx = state.cats.findIndex(c => c.id === editing.id);
@@ -1239,7 +1318,7 @@ el('div', null, new Array(el('label', { cls: 'lbl', txt: 'Любовь ❤️' }
 el('div', null, new Array(el('label', { cls: 'lbl', txt: 'Враг ⚔️' }), fEnm))
 )),
 el('div', { cls: 'grid2' }, new Array(el('div', null, new Array(el('label', { cls: 'lbl', txt: 'Класс (ошейник)' }), fCls)), el('div', null, new Array(el('label', { cls: 'lbl', txt: 'Ветеран / Защитник дома' }), el('div', { css: 'display:grid;grid-template-columns:1fr 1fr;gap:4px' }, new Array(vetSel, superVetSel)))))), skillsSection, el('label', { cls: 'lbl', txt: 'Характеристики' }),
-stGrid, lvlSection, el('label', { cls: 'lbl', css: 'color:#66c0f4;margin-top:-2px', txt: '⚡ Итоговые боевые статы (с уровнями, мутациями, ошейником и травмами)' }), effStatsRow, injSection, parSection, trHdr, activeBox, pickWrap,
+stGrid, lvlSection, el('label', { cls: 'lbl', css: 'color:#66c0f4;margin-top:-2px', txt: '⚡ Итоговые боевые статы (с уровнями, мутациями, ошейником и травмами)' }), effStatsRow, injSection, parSection, trHdr, activeBox, quickTraitBox, pickWrap,
 
 
 
@@ -1307,7 +1386,7 @@ const namesList = Array.from(ids).map(id => { const x = catById(id); return x ? 
 state.cats = state.cats.filter(c => !ids.has(c.id));
 state.rooms.forEach(rm => rm.catIds = (rm.catIds || new Array()).filter(id => !ids.has(id))); if (state.attic) state.attic.catIds = (state.attic.catIds || new Array()).filter(id => !ids.has(id));
 if (editCatId && ids.has(editCatId)) editCatId = null;
-if (treeCatId && ids.has(treeCatId)) treeCatId = null;
+if (treeCatId && ids.has(treeCatId)) treeCatId = null; if (Array.isArray(state.activeExpedition)) state.activeExpedition = state.activeExpedition.filter(x => !ids.has(x.catId));
 save(); render();
 }
 }
@@ -1319,14 +1398,14 @@ const fBox = el('div', { cls: 'box', css: 'padding:8px;margin-bottom:8px' });
     const fG = makeSelect(new Array({ v: 'all', l: 'Пол: Все' }, { v: 'M', l: '♂ Самец' }, { v: 'F', l: '♀ Самка' }, { v: '?', l: '? Универсал' }), regF.gen, v => { regF.gen = v; drawRegList(); });
     const fO = makeSelect(new Array({ v: 'all', l: 'Ориентация: Все' }, { v: 'het', l: 'Гетеро' }, { v: 'gay', l: 'Гей / Лесби' }, { v: 'bi', l: 'Би' }), regF.ori, v => { regF.ori = v; drawRegList(); });
     const fT = makeSelect(new Array({ v: 'all', l: 'Характер: Все' }, { v: 'kind', l: 'Добрый' }, { v: 'neu', l: 'Нейтральный' }, { v: 'agg', l: 'Агрессивный' }), regF.tmp, v => { regF.tmp = v; drawRegList(); });
-    const usedIds = new Set(); state.cats.forEach(cat => (cat.traitIds || new Array()).forEach(id => usedIds.add(id))); const trOpts = new Array({ v: 'all', l: 'Черты: Все' }, { v: 'any_mut', l: '🧬 Любая мутация' }, { v: 'any_def', l: '⚠️ Любой дефект' }, { v: 'any_dis', l: '🦠 Любая болезнь' }, { v: 'fetin', l: '🌋 Только Фетин' }).concat(state.traits.filter(t => usedIds.has(t.id)).sort((a, b) => a.name.localeCompare(b.name, 'ru')).map(t => ({ v: t.id, l: (t.type === 'mut' ? '🧬 ' : t.type === 'def' ? '⚠️ ' : '🦠 ') + t.name }))); const fTr = makeSelect(trOpts, regF.tr, v => { regF.tr = v; drawRegList(); });
+    const usedIds = new Set(); state.cats.forEach(cat => (cat.traitIds || new Array()).forEach(id => usedIds.add(id))); const trOpts = new Array({ v: 'all', l: 'Черты: Все' }, { v: 'any_mut', l: '🧬 Любая мутация' }, { v: 'any_def', l: '⚠️ Любой дефект' }, { v: 'any_dis', l: '🦠 Любая болезнь' }, { v: 'any_par', l: '🐛 Любой паразит' }, { v: 'fetin', l: '🌋 Только Фетин' }).concat(state.traits.filter(t => usedIds.has(t.id)).sort((a, b) => a.name.localeCompare(b.name, 'ru')).map(t => ({ v: t.id, l: (t.type === 'mut' ? '🧬 ' : t.type === 'def' ? '⚠️ ' : '🦠 ') + t.name }))); const fTr = makeSelect(trOpts, regF.tr, v => { regF.tr = v; drawRegList(); });
     const fSk = makeSelect(new Array({ v: 'all', l: 'Ген: Любой' }).concat(STATS.map(s => ({ v: s.k, l: s.l }))), regF.sk, v => { regF.sk = v; drawRegList(); });
     const fMin = el('input', { cls: 'inp', type: 'number', min: '0', max: '99', value: String(regF.minV), oninput: e => { regF.minV = Number(e.target.value || 0); drawRegList(); } });
     const fSrt = makeSelect(new Array({ v: 'id', l: 'Сорт: #ID' }, { v: 'az', l: 'Сорт: А → Я' }, { v: 'coi', l: 'Сорт: Инбридинг %' }).concat(STATS.map(s => ({ v: s.k, l: 'Топ: ' + s.l }))), regF.sort, v => { regF.sort = v; drawRegList(); });
     const fReset = el('button', { type: 'button', cls: 'btn-s sec', txt: 'Сброс', onclick: () => { regF = { q: '', st: 'all', gen: 'all', ori: 'all', tmp: 'all', tr: 'all', sk: 'all', minV: 0, sort: 'id' }; fQ.value = ''; fSt.value = 'all'; fG.value = 'all'; fO.value = 'all'; fT.value = 'all'; fTr.value = 'all'; fSk.value = 'all'; fMin.value = '0'; fSrt.value = 'id'; drawRegList(); } });
     fBox.append(el('div', { cls: 'grid2', css: 'margin-bottom:5px' }, new Array(fQ, fSrt)), el('div', { css: 'display:grid;grid-template-columns:repeat(4,1fr);gap:4px;margin-bottom:5px' }, new Array(fSt, fG, fO, fT)), el('div', { css: 'display:grid;grid-template-columns:2fr 1.3fr 0.7fr auto;gap:4px' }, new Array(fTr, fSk, fMin, fReset)));
     regRight.appendChild(fBox);     const listEl = el('div', { cls: 'c-list' }); regRight.appendChild(listEl);
-    function drawRegList() { const eliteInfo = getBreedingEliteMap(); const isEliteFilterActive = Array.from(document.querySelectorAll('.r-body select')).some(s => s.value === 'elite'); listEl.innerHTML = ""; const qLow = String(regF.q || "").trim().toLowerCase(); const arr = state.cats.filter(c => { if (qLow && String(c.name || "").toLowerCase().indexOf(qLow) === -1 && fmtCode(c).toLowerCase().indexOf(qLow) === -1) return false; const isDead = (c.alive === false || c.alive === "0"); if (regF.st === "alive" && isDead) return false; if (regF.st === "elite" && (isDead || !eliteInfo.map.has(c.id))) return false; if (regF.st === "dead" && isDead === false) return false; const isKitAny = Boolean(c.isKitten || (Array.isArray(c.traitIds) && c.traitIds.includes("d_eternal_youth"))); if (regF.st === "kitten" && !isKitAny) return false; if (regF.st === "adult" && isKitAny) return false; const cGen = c.gender || "M"; if (regF.gen === "all") {} else if (cGen === regF.gen) {} else return false; const cOri = c.orient || "het"; if (regF.ori === "all") {} else if (cOri === regF.ori) {} else return false; const cTmp = c.temp || "neu"; if (regF.tmp === "all") {} else if (cTmp === regF.tmp) {} else return false; const tids = Array.isArray(c.traitIds) ? c.traitIds : new Array(); let trOk = false; if (regF.tr === "all") trOk = true; else if (regF.tr === "any_mut") trOk = tids.some(id => { const x = state.traits.find(z => z.id === id); return x && x.type === "mut"; }); else if (regF.tr === "any_def") trOk = tids.some(id => { const x = state.traits.find(z => z.id === id); return x && x.type === "def"; }); else if (regF.tr === "any_dis") trOk = tids.some(id => { const x = state.traits.find(z => z.id === id); return x && x.type === "dis"; }); else if (regF.tr === "fetin") trOk = tids.some(id => String(id).includes("fetin")); else trOk = tids.includes(regF.tr); if (trOk === false) return false; if (regF.sk === "all") {} else if (Number((c.stats && c.stats[regF.sk]) || 0) >= Number(regF.minV || 0)) {} else return false; return true; }); arr.sort((a, b) => regF.sort === "az" ? String(a.name).localeCompare(String(b.name), "ru") : regF.sort === "id" ? (Number(a.codeNum) || 0) - (Number(b.codeNum) || 0) : regF.sort === "coi" ? ((a.momId && a.dadId ? calcInbreeding(a.momId, a.dadId).coi : 0) - (b.momId && b.dadId ? calcInbreeding(b.momId, b.dadId).coi : 0)) : Number((b.stats && b.stats[regF.sort]) || 0) - Number((a.stats && a.stats[regF.sort]) || 0)); if (arr.length === 0) { listEl.appendChild(el("div", { cls: "sub", txt: "Никого не найдено по этим фильтрам." })); return; } arr.forEach(c => { const isDead = (c.alive === false || c.alive === "0"); const gIco = c.gender === "F" ? "♀" : c.gender === "?" ? "?" : "♂"; const gCol = c.gender === "F" ? "#f48fb1" : c.gender === "?" ? "#c678dd" : "#66c0f4"; const tags = (Array.isArray(c.traitIds) ? c.traitIds : new Array()).map(tid => { const t = state.traits.find(x => x.id === tid); return t ? el("span", { cls: "tag", txt: t.name, title: t.desc }) : null; }).filter(Boolean); const isCustomSort = (regF.sort === "id" || regF.sort === "az") ? false : true; const stKey = regF.sk === "all" ? (isCustomSort ? regF.sort : null) : regF.sk; const stBadge = stKey ? el("span", { cls: "tag", css: "color:#8ce89c;font-weight:700", txt: STATS.find(s => s.k === stKey).l.slice(0, 3) + ": " + ((c.stats && c.stats[stKey]) || 0) }) : null; const treeMini = el("button", { cls: "c-del", txt: "🌳", title: "Древо", onclick: () => { treeCatId = c.id; rTab = "tree"; renderRight(); } }); const del = el("button", { cls: "c-del", txt: "×", title: "Удалить", onclick: () => { if (confirm("Удалить кота " + catLabel(c) + " из базы навсегда?")) { state.cats = state.cats.filter(x => x.id === c.id ? false : true); state.rooms.forEach(rm => rm.catIds = rm.catIds.filter(id => id === c.id ? false : true)); if (editCatId === c.id) editCatId = null; if (Array.isArray(state.activeExpedition)) state.activeExpedition = state.activeExpedition.filter(x => x.catId !== c.id); save(); render(); } } }); const isFetin = Array.isArray(c.traitIds) && c.traitIds.some(id => String(id).includes("fetin")); const topLine = el("div", { css: "display:flex;align-items:center;gap:6px;width:100%" }, new Array(el("span", { cls: "c-code", txt: fmtCode(c) }), el("span", { cls: "c-name", css: "color:" + gCol + ";white-space:nowrap;overflow:hidden;text-overflow:ellipsis", txt: gIco + " " + c.name, onclick: () => { editCatId = c.id; renderRight(); scrollToRightForm(); } }), isFetin ? el("span", { cls: "tag", css: "background:rgba(255,180,0,0.22);color:#ffd166;border:1px solid #ffd166", txt: "🌋 Фетин" }) : null, (function(){ const coi = (c.momId && c.dadId) ? calcInbreeding(c.momId, c.dadId).coi : 0; return el("span", { cls: "tag", css: "color:" + (coi === 0 ? "var(--mut)" : coi <= 6.25 ? "#e5c07b" : "#ff7b7b") + ";font-weight:700", txt: "🧬 " + coi + "%" }); })(), (c.parasiteId && state.traits.find(x => x.id === c.parasiteId)) ? el('span', { cls: 'tag', css: 'background:rgba(198,120,221,0.22);color:#e0aaff;border:1px solid #c678dd', title: state.traits.find(x => x.id === c.parasiteId).desc, txt: '🐛 ' + state.traits.find(x => x.id === c.parasiteId).name }) : null, c.isKitten ? el('span', { cls: 'tag', css: 'background:rgba(86,182,194,0.2);color:#56b6c2;border:1px solid #56b6c2', txt: '🍼 Котёнок' }) : null, (c.cls && c.cls !== 'Без ошейника') ? el('span', { cls: 'tag', css: 'background:rgba(229,192,123,0.18);color:#e5c07b;border:1px solid #e5c07b', txt: '🎖️ ' + c.cls }) : null, c.hasSkill ? el('span', { cls: 'tag', css: 'background:rgba(229,192,123,0.16);color:#e5c07b;border:1px solid #e5c07b', txt: '⭐ Навык [' + (c.skillTier || 1) + ']' }) : null, eliteInfo.map.has(c.id) ? el('span', { cls: 'tag', css: 'background:rgba(229,192,123,0.22);color:#ffd885;border-color:#e5c07b;font-weight:700', title: 'Племенной фонд: ' + eliteInfo.map.get(c.id).join(', '), txt: '👑 Племенной' }) : null, c.superVet ? el('span', { cls: 'tag', css: 'background:rgba(224,108,117,0.2);color:#e06c75;border:1px solid #e06c75', txt: '🛡️ Супер-ветеран' }) : (c.vet && (!c.cls || c.cls === 'Без ошейника') ? el('span', { cls: 'tag', css: 'color:#8ce89c;border:1px solid #8ce89c', txt: '🏅 Ветеран' }) : null), isDead ? el("span", { cls: "tag dead-t", txt: "💀" }) : null, hasInvalidCatStats(c) ? el("span", { cls: "tag", css: "background:rgba(255,50,50,0.34);color:#ff9c9c;border:1.5px solid #ff4d4d;font-weight:700", txt: "⚠️ Неправильно заполнены поля ручного ввода" }) : null, stBadge, treeMini, del)); const tagsLine = tags.length ? el("div", { css: "display:flex;flex-wrap:wrap;gap:4px;width:100%;padding-left:46px" }, tags) : null; listEl.appendChild(el("div", { cls: "c-row" + (isDead ? " dead" : ""), css: "flex-direction:column;align-items:stretch;gap:5px;border-left:4px solid " + (isDead ? "#b83b3b" : gCol) }, new Array(topLine, tagsLine))); }); } drawRegList(); } let treeZoom = 1; let treeScopeMode = 'near';
+    function drawRegList() { const eliteInfo = getBreedingEliteMap(); const isEliteFilterActive = Array.from(document.querySelectorAll('.r-body select')).some(s => s.value === 'elite'); listEl.innerHTML = ""; const qLow = String(regF.q || "").trim().toLowerCase(); const arr = state.cats.filter(c => { if (qLow && String(c.name || "").toLowerCase().indexOf(qLow) === -1 && fmtCode(c).toLowerCase().indexOf(qLow) === -1) return false; const isDead = (c.alive === false || c.alive === "0"); if (regF.st === "alive" && isDead) return false; if (regF.st === "elite" && (isDead || !eliteInfo.map.has(c.id))) return false; if (regF.st === "dead" && isDead === false) return false; const isKitAny = Boolean(c.isKitten || (Array.isArray(c.traitIds) && c.traitIds.includes("d_eternal_youth"))); if (regF.st === "kitten" && !isKitAny) return false; if (regF.st === "adult" && isKitAny) return false; const cGen = c.gender || "M"; if (regF.gen === "all") {} else if (cGen === regF.gen) {} else return false; const cOri = c.orient || "het"; if (regF.ori === "all") {} else if (cOri === regF.ori) {} else return false; const cTmp = c.temp || "neu"; if (regF.tmp === "all") {} else if (cTmp === regF.tmp) {} else return false; const tids = Array.isArray(c.traitIds) ? c.traitIds : new Array(); let trOk = false; if (regF.tr === "all") trOk = true; else if (regF.tr === "any_mut") trOk = tids.some(id => { const x = state.traits.find(z => z.id === id); return x && x.type === "mut"; }); else if (regF.tr === "any_def") trOk = tids.some(id => { const x = state.traits.find(z => z.id === id); return x && x.type === "def"; }); else if (regF.tr === "any_dis") trOk = tids.some(id => { const x = state.traits.find(z => z.id === id); return x && x.type === "dis"; }); else if (regF.tr === "any_par") trOk = getCatParasiteIds(c).length > 0; else if (regF.tr === "fetin") trOk = tids.some(id => String(id).includes("fetin")); else trOk = tids.includes(regF.tr); if (trOk === false) return false; if (regF.sk === "all") {} else if (Number((c.stats && c.stats[regF.sk]) || 0) >= Number(regF.minV || 0)) {} else return false; return true; }); arr.sort((a, b) => regF.sort === "az" ? String(a.name).localeCompare(String(b.name), "ru") : regF.sort === "id" ? (Number(a.codeNum) || 0) - (Number(b.codeNum) || 0) : regF.sort === "coi" ? ((a.momId && a.dadId ? calcInbreeding(a.momId, a.dadId).coi : 0) - (b.momId && b.dadId ? calcInbreeding(b.momId, b.dadId).coi : 0)) : Number((b.stats && b.stats[regF.sort]) || 0) - Number((a.stats && a.stats[regF.sort]) || 0)); if (arr.length === 0) { listEl.appendChild(el("div", { cls: "sub", txt: "Никого не найдено по этим фильтрам." })); return; } arr.forEach(c => { const isDead = (c.alive === false || c.alive === "0"); const gIco = c.gender === "F" ? "♀" : c.gender === "?" ? "?" : "♂"; const gCol = c.gender === "F" ? "#f48fb1" : c.gender === "?" ? "#c678dd" : "#66c0f4"; const tags = (Array.isArray(c.traitIds) ? c.traitIds : new Array()).map(tid => { const t = state.traits.find(x => x.id === tid); return t ? el("span", { cls: "tag", txt: t.name, title: t.desc }) : null; }).filter(Boolean); const isCustomSort = (regF.sort === "id" || regF.sort === "az") ? false : true; const stKey = regF.sk === "all" ? (isCustomSort ? regF.sort : null) : regF.sk; const stBadge = stKey ? el("span", { cls: "tag", css: "color:#8ce89c;font-weight:700", txt: STATS.find(s => s.k === stKey).l.slice(0, 3) + ": " + ((c.stats && c.stats[stKey]) || 0) }) : null; const treeMini = el("button", { cls: "c-del", txt: "🌳", title: "Древо", onclick: () => { treeCatId = c.id; rTab = "tree"; renderRight(); } }); const del = el("button", { cls: "c-del", txt: "×", title: "Удалить", onclick: () => { if (confirm("Удалить кота " + catLabel(c) + " из базы навсегда?")) { state.cats = state.cats.filter(x => x.id === c.id ? false : true); state.rooms.forEach(rm => rm.catIds = rm.catIds.filter(id => id === c.id ? false : true)); if (editCatId === c.id) editCatId = null; if (Array.isArray(state.activeExpedition)) state.activeExpedition = state.activeExpedition.filter(x => x.catId !== c.id); save(); render(); } } }); const isFetin = Array.isArray(c.traitIds) && c.traitIds.some(id => String(id).includes("fetin")); const topLine = el("div", { css: "display:flex;align-items:center;gap:6px;width:100%" }, new Array(el("span", { cls: "c-code", txt: fmtCode(c) }), el("span", { cls: "c-name", css: "color:" + gCol + ";white-space:nowrap;overflow:hidden;text-overflow:ellipsis", txt: gIco + " " + c.name, onclick: () => { editCatId = c.id; renderRight(); scrollToRightForm(); } }), isFetin ? el("span", { cls: "tag", css: "background:rgba(255,180,0,0.22);color:#ffd166;border:1px solid #ffd166", txt: "🌋 Фетин" }) : null, (function(){ const coi = (c.momId && c.dadId) ? calcInbreeding(c.momId, c.dadId).coi : 0; return el("span", { cls: "tag", css: "color:" + (coi === 0 ? "var(--mut)" : coi <= 6.25 ? "#e5c07b" : "#ff7b7b") + ";font-weight:700", txt: "🧬 " + coi + "%" }); })(), getCatParasiteIds(c).map(pid => { const pr = state.traits.find(x => x.id === pid); return pr ? el('span', { cls: 'tag', css: 'background:rgba(198,120,221,0.22);color:#e0aaff;border:1px solid #c678dd', title: pr.desc, txt: '🐛 ' + pr.name }) : null; }), c.isKitten ? el('span', { cls: 'tag', css: 'background:rgba(86,182,194,0.2);color:#56b6c2;border:1px solid #56b6c2', txt: '🍼 Котёнок' }) : null, (c.cls && c.cls !== 'Без ошейника') ? el('span', { cls: 'tag', css: 'background:rgba(229,192,123,0.18);color:#e5c07b;border:1px solid #e5c07b', txt: '🎖️ ' + c.cls }) : null, c.hasSkill ? el('span', { cls: 'tag', css: 'background:rgba(229,192,123,0.16);color:#e5c07b;border:1px solid #e5c07b', txt: '⭐ Навык [' + (c.skillTier || 1) + ']' }) : null, eliteInfo.map.has(c.id) ? el('span', { cls: 'tag', css: 'background:rgba(229,192,123,0.22);color:#ffd885;border-color:#e5c07b;font-weight:700', title: 'Племенной фонд: ' + eliteInfo.map.get(c.id).join(', '), txt: '👑 Племенной' }) : null, c.superVet ? el('span', { cls: 'tag', css: 'background:rgba(224,108,117,0.2);color:#e06c75;border:1px solid #e06c75', txt: '🛡️ Супер-ветеран' }) : (c.vet && (!c.cls || c.cls === 'Без ошейника') ? el('span', { cls: 'tag', css: 'color:#8ce89c;border:1px solid #8ce89c', txt: '🏅 Ветеран' }) : null), isDead ? el("span", { cls: "tag dead-t", txt: "💀" }) : null, hasInvalidCatStats(c) ? el("span", { cls: "tag", css: "background:rgba(255,50,50,0.34);color:#ff9c9c;border:1.5px solid #ff4d4d;font-weight:700", txt: "⚠️ Неправильно заполнены поля ручного ввода" }) : null, stBadge, treeMini, del)); const tagsLine = tags.length ? el("div", { css: "display:flex;flex-wrap:wrap;gap:4px;width:100%;padding-left:46px" }, tags) : null; listEl.appendChild(el("div", { cls: "c-row" + (isDead ? " dead" : ""), css: "flex-direction:column;align-items:stretch;gap:5px;border-left:4px solid " + (isDead ? "#b83b3b" : gCol) }, new Array(topLine, tagsLine))); }); } drawRegList(); } let treeZoom = 1; let treeScopeMode = 'near';
   function renderTreeTab(body) {
     body.innerHTML = '';
     if (!state.cats.length) { body.appendChild(el('div', { cls: 'sub', txt: 'В реестре пока нет котов.' })); return; }
@@ -2019,7 +2098,7 @@ function isCatExpeditionReady(c) {
     candidates.forEach(c => {
       const base = { str: Number((c.stats && c.stats.str) || 0), rng: Number((c.stats && c.stats.rng) || 0), hp: Number((c.stats && c.stats.hp) || 0), int: Number((c.stats && c.stats.int) || 0), spd: Number((c.stats && c.stats.spd) || 0), cha: Number((c.stats && c.stats.cha) || 0), lck: Number((c.stats && c.stats.lck) || 0) };
       const mutStatBonus = { str: 0, rng: 0, hp: 0, int: 0, spd: 0, cha: 0, lck: 0 };
-      const allCombatTraits = (c.traitIds || new Array()).concat(c.parasiteId ? new Array(c.parasiteId) : new Array()); allCombatTraits.forEach(tid => {
+      const allCombatTraits = (c.traitIds || new Array()).concat(getCatParasiteIds(c)); allCombatTraits.forEach(tid => {
         const t = state.traits.find(x => x.id === tid);
         if (t && t.type === 'dis') { const di = parseDisorderImpact(t, 'Без ошейника'); STATS.forEach(s => { mutStatBonus[s.k] += Number(di.mods[s.k] || 0); }); }
         if (t && t.statMods) STATS.forEach(s => { mutStatBonus[s.k] += Number(t.statMods[s.k] || 0); });
@@ -2201,8 +2280,20 @@ const genePills = STATS.map(s => {
 });
 resList.appendChild(el('div', { cls: 'pair-card', css: 'margin:0' }, new Array(
 el('div', { cls: 'pair-top', css: 'margin-bottom:6px;gap:6px' }, new Array(
-el('span', { css: 'color:' + gCol + ';cursor:pointer;font-weight:700', txt: gIco + ' ' + catLabel(c), title: 'Открыть карточку кота', onclick: () => { editCatId = c.id; rTab = 'cats'; renderRight(); setTimeout(() => { const rb = document.querySelector('.r-body'); if (rb && rb.firstElementChild) rb.firstElementChild.scrollIntoView({ behavior: 'smooth', block: 'start' }); }, 20); } }),
-el('div', { css: 'display:flex;align-items:center;gap:4px' }, new Array(makeCollarIcon(slot.cls, 18), el('span', { css: 'color:#e5c07b;font-weight:700;font-size:12px;white-space:nowrap', txt: slot.cls }), el('span', { cls: 'tag', css: 'font-size:10px;color:#bfe6ff;border-color:rgba(102,192,244,0.4);background:rgba(102,192,244,0.12)', txt: meta.role }), el('button', { type: 'button', cls: 'btn-s sec', css: 'width:auto;padding:1px 6px;font-size:11px;' + (pinnedSlots[idx] && pinnedSlots[idx].catId === c.id ? 'border-color:#8ce89c;background:rgba(140,232,156,0.22);color:#8ce89c' : ''), txt: (pinnedSlots[idx] && pinnedSlots[idx].catId === c.id) ? '🔒' : '🔓', title: 'Зафиксировать/открепить кота в этой роли', onclick: () => { if (pinnedSlots[idx] && pinnedSlots[idx].catId === c.id) delete pinnedSlots[idx]; else pinnedSlots[idx] = { catId: c.id, cls: slot.cls }; renderSquadTab(body); } }), el('button', { type: 'button', cls: 'c-del', txt: '×', title: 'Исключить кота и сразу найти замену', onclick: () => { delete pinnedSlots[idx]; bannedSquadCatIds.add(c.id); runSquadBuilder(); renderSquadTab(body); } })))
+el('span', { css: 'color:' + gCol + ';cursor:pointer;font-weight:700', txt: gIco + ' ' + catLabel(c), title: 'Открыть карточку кота', onclick: () => { editCatId = c.id; rTab = 'cats'; renderRight(); scrollToRightForm(); } }),
+el('div', { css: 'display:flex;align-items:center;gap:4px' }, new Array(makeCollarIcon(slot.cls, 18), el('span', { css: 'color:#e5c07b;font-weight:700;font-size:12px;white-space:nowrap', txt: slot.cls }), el('span', { cls: 'tag', css: 'font-size:10px;color:#bfe6ff;border-color:rgba(102,192,244,0.4);background:rgba(102,192,244,0.12)', txt: meta.role }),
+(() => {
+  const pars = getCatParasiteIds(c).map(pid => state.traits.find(x => x.id === pid)).filter(Boolean);
+  if (!pars.length) return null;
+  const slots = pars.map(p => (p.blockedSlot && p.blockedSlot !== 'none') ? p.blockedSlot : '').filter(Boolean);
+  const titleAll = pars.map(p => p.name + ': ' + p.desc).join(' | ');
+  return el('span', {
+    cls: 'tag',
+    css: 'font-size:10px;font-weight:700;background:rgba(198,120,221,0.25);color:#f0b8ff;border-color:#c678dd',
+    title: titleAll,
+    txt: slots.length ? ('🐛 Не сможет носить броню на: ' + slots.join(', ')) : ('🐛 ' + pars.map(p => p.name).join(', '))
+  });
+})(), el('button', { type: 'button', cls: 'btn-s sec', css: 'width:auto;padding:1px 6px;font-size:11px;' + (pinnedSlots[idx] && pinnedSlots[idx].catId === c.id ? 'border-color:#8ce89c;background:rgba(140,232,156,0.22);color:#8ce89c' : ''), txt: (pinnedSlots[idx] && pinnedSlots[idx].catId === c.id) ? '🔒' : '🔓', title: 'Зафиксировать/открепить кота в этой роли', onclick: () => { if (pinnedSlots[idx] && pinnedSlots[idx].catId === c.id) delete pinnedSlots[idx]; else pinnedSlots[idx] = { catId: c.id, cls: slot.cls }; renderSquadTab(body); } }), el('button', { type: 'button', cls: 'c-del', txt: '×', title: 'Исключить кота и сразу найти замену', onclick: () => { delete pinnedSlots[idx]; bannedSquadCatIds.add(c.id); runSquadBuilder(); renderSquadTab(body); } })))
 )),
 el('div', { css: 'display:flex;flex-direction:column;gap:4px' }, new Array(el('div', { cls: 'mini-stats', css: 'border:1px solid var(--brd);border-radius:4px;padding:4px;background:var(--side);align-items:center' }, new Array(el('span', { css: 'font-size:10px;color:#66c0f4;font-weight:700;margin-right:2px', txt: '⚡ Бой:' })).concat(pills)), el('div', { cls: 'mini-stats', css: 'border:1px solid rgba(229,192,123,0.28);border-radius:4px;padding:3px 4px;background:rgba(229,192,123,0.04);align-items:center' }, new Array(el('span', { css: 'font-size:10px;color:#e5c07b;font-weight:700;margin-right:2px', txt: '🧬 Гены:' })).concat(genePills))))
 )));
@@ -2699,7 +2790,7 @@ body.appendChild(layout);
     return { display: num + (isPct ? '%' : ''), num: num, isPct: isPct };
   }
 
-  function buildTraitAutoDesc(statMods, effects, manualDesc, grantClass) { if (grantClass && grantClass !== 'none') manualDesc = ('Способности: ' + grantClass + (manualDesc ? ' • ' + manualDesc : ''));
+  function buildTraitAutoDesc(statMods, effects, manualDesc, grantClass, blockedSlot) { if (blockedSlot && blockedSlot !== 'none') manualDesc = ('Блокирует слот: ' + blockedSlot + (manualDesc ? ' • ' + manualDesc : '')); if (grantClass && grantClass !== 'none') manualDesc = ('Способности: ' + grantClass + (manualDesc ? ' • ' + manualDesc : ''));
     const parts = new Array();
     if (statMods) {
       STATS.forEach(s => {
@@ -2722,7 +2813,7 @@ body.appendChild(layout);
     return autoTxt || mTxt || 'Без описания';
   }
 
-  function createTraitStructEditor(initMods, initEffects, initGrantClass) { let grantCls = initGrantClass || 'none';
+  function createTraitStructEditor(initMods, initEffects, initGrantClass, initBlockedSlot) { let grantCls = initGrantClass || 'none'; let blkSlot = initBlockedSlot || 'none';
     const mods = Object.assign({ str: 0, rng: 0, hp: 0, int: 0, spd: 0, cha: 0, lck: 0 }, initMods || {});
     const effects = Array.isArray(initEffects) ? initEffects.map(e => Object.assign({}, e)) : new Array();
 
@@ -2765,7 +2856,23 @@ body.appendChild(layout);
         }
       })
     ));
-    const clsOpts = new Array({ v: 'none', l: '— Нет (обычный)' }).concat(CLASSES.filter(cl => cl !== 'Без ошейника').map(cl => ({ v: cl, l: '🎖️ Способности класса: ' + cl }))); const clsGrantSel = makeSelect(clsOpts, grantCls, v => { grantCls = v; }); clsGrantSel.style.fontSize = '11px'; wrap.appendChild(el('div', { css: 'margin-bottom:6px' }, new Array(el('div', { css: 'font-size:10px;color:#e5c07b;font-weight:700;margin-bottom:3px', txt: '🎯 Пул способностей класса (для дефектов):' }), clsGrantSel))); wrap.appendChild(effHeader);
+    const clsOpts = new Array({ v: 'none', l: '— Нет (обычный)' }).concat(CLASSES.filter(cl => cl !== 'Без ошейника').map(cl => ({ v: cl, l: '🎖️ Способности класса: ' + cl })));
+    const clsGrantSel = makeSelect(clsOpts, grantCls, v => { grantCls = v; });
+    clsGrantSel.style.fontSize = '11px';
+    const slotOpts = new Array(
+      { v: 'none', l: '— Не блокирует слот брони —' },
+      { v: 'Голова', l: '🧢 Голова (шлем)' },
+      { v: 'Лицо', l: '🎭 Лицо (очки / маска)' },
+      { v: 'Шея', l: '🧣 Шея (шарф / амулет)' },
+      { v: 'Брелок', l: '🎒 Брелок' },
+      { v: 'Оружие', l: '⚔️ Оружие' }
+    );
+    const slotSel = makeSelect(slotOpts, blkSlot, v => { blkSlot = v; });
+    slotSel.style.fontSize = '11px';
+    wrap.appendChild(el('div', { css: 'display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-bottom:6px' }, new Array(
+      el('div', null, new Array(el('div', { css: 'font-size:10px;color:#e5c07b;font-weight:700;margin-bottom:3px', txt: '🎯 Способности класса (дефекты):' }), clsGrantSel)),
+      el('div', null, new Array(el('div', { css: 'font-size:10px;color:#c678dd;font-weight:700;margin-bottom:3px', txt: '🔒 Блокирует слот (паразиты):' }), slotSel))
+    ))); wrap.appendChild(effHeader);
 
     const rowsBox = el('div', { css: 'display:flex;flex-direction:column;gap:4px' });
     function drawRows() {
@@ -2808,7 +2915,7 @@ body.appendChild(layout);
     return {
       el: wrap,
       getData: () => ({
-        statMods: Object.assign({}, mods), grantClass: grantCls,
+        statMods: Object.assign({}, mods), grantClass: grantCls, blockedSlot: blkSlot,
         effects: effects.map(e => {
           const norm = normalizeEffVal(e.valRaw || e.valDisplay);
           return { trigger: e.trigger, status: e.status, valDisplay: norm.display, num: norm.num, isPct: norm.isPct };
@@ -2861,7 +2968,7 @@ body.appendChild(layout);
     const isDmg = ['Воин', 'Вор', 'Охотник', 'Монах', 'Мясник', 'Маг'].includes(clsName);
     const isCaster = ['Маг', 'Клирик', 'Друид', 'Экстрасенс', 'Некромант'].includes(clsName);
 
-    const allCombatTraits = (c.traitIds || new Array()).concat(c.parasiteId ? new Array(c.parasiteId) : new Array()); allCombatTraits.forEach(tid => {
+    const allCombatTraits = (c.traitIds || new Array()).concat(getCatParasiteIds(c)); allCombatTraits.forEach(tid => {
       const t = state.traits.find(x => x.id === tid);
       if (!t) return;
       if (t.type === 'dis') bonus += parseDisorderImpact(t, clsName).pen;
@@ -2926,9 +3033,9 @@ body.appendChild(layout);
       const mIn = el('input', { type: 'text', inputmode: 'numeric', value: '0', title: s.l + ' (от -12 до +12)', css: 'width:100%;padding:2px;text-align:center;font-size:11px;background:var(--bg);color:var(--txt);border:1px solid var(--brd);border-radius:3px', oninput: e => { const cl = sanitizeIntInput(e.target.value, -12, 12, true); e.target.value = cl; const vn = (cl === '' || cl === '-') ? 0 : Number(cl); catInjMods[s.k] = vn; mIn.style.color = vn < 0 ? '#e06c75' : vn > 0 ? '#8ce89c' : 'var(--txt)'; } });
       return el('div', { css: 'text-align:center' }, new Array(el('div', { css: 'font-size:9px;color:var(--mut)', txt: s.l.slice(0, 3) }), mIn));
     }));
-    injCatBox.append(el('label', { cls: 'lbl', css: 'color:#ff9c9c', txt: '🩹 Модификаторы статов за 1 стак травмы (можно несколько):' }), catInjGrid); const fType = makeSelect(new Array({ v: 'mut', l: '🧬 Мутация' }, { v: 'def', l: '⚠️ Врождённый дефект' }, { v: 'par', l: '🐛 Паразит (проклятый слот)' }, { v: 'inj', l: '🩹 Травма' }), tType, v => { tType = v; structEd.el.style.display = (v === 'inj') ? 'none' : 'block'; injCatBox.style.display = (v === 'inj') ? 'block' : 'none'; });
+    injCatBox.append(el('label', { cls: 'lbl', css: 'color:#ff9c9c', txt: '🩹 Модификаторы статов за 1 стак травмы (можно несколько):' }), catInjGrid); const fType = makeSelect(new Array({ v: 'mut', l: '🧬 Мутация' }, { v: 'def', l: '⚠️ Врождённый дефект' }, { v: 'par', l: '🐛 Паразит (проклятый слот)' }), tType, v => { tType = v; });
     const fName = el('input', { cls: 'inp', value: editingT ? editingT.name : '', placeholder: 'Название...' });
-    const structEd = createTraitStructEditor(editingT ? editingT.statMods : null, editingT ? editingT.effects : null, editingT ? editingT.grantClass : 'none');
+    const structEd = createTraitStructEditor(editingT ? editingT.statMods : null, editingT ? editingT.effects : null, editingT ? editingT.grantClass : 'none', editingT ? editingT.blockedSlot : 'none');
     const fDesc = el('input', { cls: 'inp', value: editingT ? editingT.desc : '', placeholder: 'Текстовая заметка (если пусто — заполнится автоматически из конструктора)...' });
 
     const saveBtn = el('button', {
@@ -2939,13 +3046,13 @@ body.appendChild(layout);
         const name = fName.value.trim(); if (!name) return alert('Введи название!');
         if (tType === 'inj') { if (!Array.isArray(state.injuryTypes)) state.injuryTypes = DEFAULT_INJURIES.map(x => Object.assign({}, x)); const cleanM = {}; STATS.forEach(s => { if (catInjMods[s.k]) cleanM[s.k] = catInjMods[s.k]; }); const dTxt = formatInjuryModsText({ mods: cleanM }, 1); state.injuryTypes.push({ k: 'inj_' + uid(), name: name, mods: cleanM, desc: (dTxt ? dTxt + ' за каждый стак' : 'Без изменения статов') }); save(); renderTraitsTab(body); return; } const stData = structEd.getData();
         const rawNote = editingT && editingT.desc === fDesc.value.trim() ? '' : fDesc.value.trim();
-        const desc = buildTraitAutoDesc(stData.statMods, stData.effects, rawNote || fDesc.value.trim(), stData.grantClass);
+        const desc = buildTraitAutoDesc(stData.statMods, stData.effects, rawNote || fDesc.value.trim(), stData.grantClass, stData.blockedSlot);
         if (editingT) {
           editingT.type = tType; editingT.name = name; editingT.desc = desc;
-          editingT.statMods = stData.statMods; editingT.effects = stData.effects; editingT.grantClass = stData.grantClass;
+          editingT.statMods = stData.statMods; editingT.effects = stData.effects; editingT.grantClass = stData.grantClass; editingT.blockedSlot = stData.blockedSlot;
           editTraitId = null;
         } else {
-          state.traits.push({ id: uid(), type: tType, name: name, desc: desc, statMods: stData.statMods, effects: stData.effects, grantClass: stData.grantClass });
+          state.traits.push({ id: uid(), type: tType, name: name, desc: desc, statMods: stData.statMods, effects: stData.effects, grantClass: stData.grantClass, blockedSlot: stData.blockedSlot });
         }
         save(); renderTraitsTab(body);
       }
@@ -2955,7 +3062,7 @@ body.appendChild(layout);
     trLeft.appendChild(el('div', { cls: 'box', css: 'margin-bottom:0;' + (editingT ? 'border-color:#e5c07b' : '') }, new Array(
       el('div', { css: 'font-weight:700;color:' + (editingT ? '#e5c07b' : 'var(--acc)') + ';margin-bottom:6px', txt: editingT ? '✏️ Редактирование: ' + editingT.name : 'Добавить новую мутацию / дефект / болезнь' }),
       el('div', { cls: 'grid2', css: 'margin-bottom:6px' }, new Array(el('div', null, new Array(el('label', { cls: 'lbl', txt: 'Категория' }), fType)), el('div', null, new Array(el('label', { cls: 'lbl', txt: 'Название' }), fName)))),
-      structEd.el, injCatBox,
+      structEd.el,
       el('div', { css: 'margin-bottom:6px' }, new Array(el('label', { cls: 'lbl', txt: 'Описание / доп. текст' }), fDesc)),
       el('div', { css: 'display:flex;gap:6px' }, new Array(saveBtn, cancelBtn))
     )));
@@ -3029,7 +3136,7 @@ body.appendChild(layout);
           onclick: e => {
             e.stopPropagation();
             if (confirm('Удалить травму «' + ij.name + '»?')) {
-              state.injuryTypes = state.injuryTypes.filter(x => x.k !== ij.k);
+              state.injuryTypes = state.injuryTypes.filter(x => x.k !== ij.k); state.cats.forEach(c => { if (c.injuries && c.injuries[ij.k]) delete c.injuries[ij.k]; });
               save(); renderTraitsTab(body);
             }
           }
@@ -3095,7 +3202,7 @@ body.appendChild(layout);
             e.stopPropagation();
             if (confirm('Удалить «' + t.name + '»?')) {
               state.traits = state.traits.filter(x => x.id !== t.id);
-              state.cats.forEach(c => c.traitIds = (c.traitIds || new Array()).filter(id => id !== t.id));
+              state.cats.forEach(c => { c.traitIds = (c.traitIds || new Array()).filter(id => id !== t.id); if (Array.isArray(c.parasiteIds)) c.parasiteIds = c.parasiteIds.filter(id => id !== t.id); if (c.parasiteId === t.id) delete c.parasiteId; });
               if (editTraitId === t.id) editTraitId = null;
               save(); drawFilteredTraits();
             }
@@ -3112,7 +3219,7 @@ body.appendChild(layout);
               isUnfilledMut ? el('span', { css: 'padding:1px 6px;border-radius:4px;font-size:10px;font-weight:700;background:rgba(255,75,75,0.28);color:#ff8585;border:1.5px solid #ff5555', txt: '❗ Не заполнены поля' }) : null, hasInvalidTraitFields(t) ? el('span', { css: 'padding:1px 6px;border-radius:4px;font-size:10px;font-weight:700;background:rgba(255,50,50,0.34);color:#ff9c9c;border:1.5px solid #ff4d4d', txt: '⚠️ Неправильно заполнены поля ручного ввода' }) : null
             )),
             el('div', { cls: 'sub', css: 'margin-top:2px', txt: t.desc })
-          )), lockTag || el('button', { type: 'button', cls: 'c-del', txt: '×', title: 'Удалить', onclick: e => { e.stopPropagation(); if (confirm('Удалить «' + t.name + '»?')) { state.traits = state.traits.filter(x => x.id !== t.id); state.cats.forEach(c => c.traitIds = (c.traitIds || new Array()).filter(id => id !== t.id)); if (editTraitId === t.id) editTraitId = null; save(); drawFilteredTraits(); } } }) )));
+          )), lockTag || el('button', { type: 'button', cls: 'c-del', txt: '×', title: 'Удалить', onclick: e => { e.stopPropagation(); if (confirm('Удалить «' + t.name + '»?')) { state.traits = state.traits.filter(x => x.id !== t.id); state.cats.forEach(c => { c.traitIds = (c.traitIds || new Array()).filter(id => id !== t.id); if (Array.isArray(c.parasiteIds)) c.parasiteIds = c.parasiteIds.filter(id => id !== t.id); if (c.parasiteId === t.id) delete c.parasiteId; }); if (editTraitId === t.id) editTraitId = null; save(); drawFilteredTraits(); } } }) )));
       });
     }
 
@@ -3151,13 +3258,24 @@ a.download = 'mewgenics_v5_' + new Date().toISOString().slice(0, 10) + '.json';
 a.click();
 };
 document.getElementById('impBtn').onclick = () => document.getElementById('impFile').click();
-document.getElementById('impFile').onchange = e => { const f = e.target.files && e.target.files[0]; if (!f) return; const r = new FileReader(); r.onload = () => { try { const p = JSON.parse(r.result); if (p && Array.isArray(p.cats)) { if (!Array.isArray(p.rooms) || !p.rooms.length) p.rooms = new Array({ catIds: new Array() }, { catIds: new Array() }); p.cats.forEach(cat => { if (typeof cat.alive !== 'boolean') cat.alive = true; if (!cat.injuries || typeof cat.injuries !== 'object') cat.injuries = {}; if (!cat.levelStats || typeof cat.levelStats !== 'object') cat.levelStats = {}; if (typeof cat.isKitten !== 'boolean') cat.isKitten = false; if (!Array.isArray(cat.traitIds)) cat.traitIds = new Array(); if (!cat.cls) cat.cls = 'Без ошейника'; if (typeof cat.vet !== 'boolean') cat.vet = (cat.cls !== 'Без ошейника'); if (typeof cat.superVet !== 'boolean' || !cat.vet) cat.superVet = false; if (typeof cat.hasSkill !== 'boolean') cat.hasSkill = false; if (!cat.skillTier) cat.skillTier = 1; }); if (!Array.isArray(p.traits)) p.traits = DEFAULT_TRAITS; if (!Array.isArray(p.injuryTypes) || !p.injuryTypes.length) p.injuryTypes = DEFAULT_INJURIES.map(x => Object.assign({}, x)); if (!Array.isArray(p.activeExpedition)) p.activeExpedition = new Array(); else p.activeExpedition = p.activeExpedition.filter(x => p.cats.some(c => c.id === x.catId)); if (!p.attic) p.attic = { comfort: 0, catIds: new Array() }; p.rooms.forEach(r => { if (typeof r.comfort !== 'number') r.comfort = 4; }); state = p; save(true); render(); alert('Успешно загружено котов: ' + state.cats.length); } else { alert('В файле не найден список котов.'); } } catch (err) { alert('Ошибка разбора JSON: ' + err.message); } e.target.value = ''; }; r.readAsText(f, 'UTF-8'); };
+document.getElementById('impFile').onchange = e => { const f = e.target.files && e.target.files[0]; if (!f) return; const r = new FileReader(); r.onload = () => { try { const p = JSON.parse(r.result); if (p && Array.isArray(p.cats)) { if (!Array.isArray(p.rooms) || !p.rooms.length) p.rooms = new Array({ catIds: new Array() }, { catIds: new Array() }); p.cats.forEach(cat => { if (typeof cat.alive !== 'boolean') cat.alive = true; if (!cat.injuries || typeof cat.injuries !== 'object') cat.injuries = {}; if (!cat.levelStats || typeof cat.levelStats !== 'object') cat.levelStats = {}; if (typeof cat.isKitten !== 'boolean') cat.isKitten = false; if (!Array.isArray(cat.traitIds)) cat.traitIds = new Array(); if (!cat.cls) cat.cls = 'Без ошейника'; if (typeof cat.vet !== 'boolean') cat.vet = (cat.cls !== 'Без ошейника'); if (typeof cat.superVet !== 'boolean' || !cat.vet) cat.superVet = false; if (typeof cat.hasSkill !== 'boolean') cat.hasSkill = false; if (!cat.skillTier) cat.skillTier = 1; }); if (!Array.isArray(p.traits)) p.traits = DEFAULT_TRAITS; else { const customT = p.traits.filter(x => x.type === 'mut' || x.type === 'def' || x.type === 'par'); p.traits = customT.concat(DEFAULT_TRAITS); } if (!Array.isArray(p.injuryTypes) || !p.injuryTypes.length) p.injuryTypes = DEFAULT_INJURIES.map(x => Object.assign({}, x)); if (!Array.isArray(p.activeExpedition)) p.activeExpedition = new Array(); else p.activeExpedition = p.activeExpedition.filter(x => p.cats.some(c => c.id === x.catId)); if (!p.attic) p.attic = { comfort: 0, catIds: new Array() }; p.rooms.forEach(r => { if (typeof r.comfort !== 'number') r.comfort = 4; }); state = p; save(true); render(); alert('Успешно загружено котов: ' + state.cats.length); } else { alert('В файле не найден список котов.'); } } catch (err) { alert('Ошибка разбора JSON: ' + err.message); } e.target.value = ''; }; r.readAsText(f, 'UTF-8'); };
 render();
   if (!document.getElementById('jumpBtn')) { const jumpBtn = el('button', { id: 'jumpBtn', type: 'button', txt: '⬇', title: 'В самый низ / в самый верх списка', css: 'position:fixed;left:86px;bottom:14px;width:40px;height:40px;border-radius:50%;background:var(--acc);color:#101822;border:2px solid #12171f;font-size:20px;font-weight:900;cursor:pointer;z-index:999;box-shadow:0 4px 12px rgba(0,0,0,0.6);display:flex;align-items:center;justify-content:center' }); const getScroller = () => { const r = document.querySelector('.col-right'); return (r && r.scrollHeight > r.clientHeight + 10) ? r : (document.scrollingElement || document.documentElement); }; const updateJumpBtn = () => { const sc = getScroller(); const maxS = Math.max(1, sc.scrollHeight - sc.clientHeight); jumpBtn.textContent = (sc.scrollTop / maxS) <= 0.5 ? '⬇' : '⬆'; }; jumpBtn.onclick = () => { const sc = getScroller(); const maxS = Math.max(1, sc.scrollHeight - sc.clientHeight); sc.scrollTo({ top: (sc.scrollTop / maxS) <= 0.5 ? sc.scrollHeight : 0, behavior: 'smooth' }); }; document.addEventListener('scroll', () => { hideTip(); updateJumpBtn(); }, true); document.addEventListener('click', e => { hideTip(); if (closeActiveCatPicker && !e.target.closest('.cat-pk-open')) closeActiveCatPicker(); }, true); window.addEventListener('resize', updateJumpBtn, { passive: true }); document.body.appendChild(jumpBtn); setTimeout(updateJumpBtn, 150); }
 })();
 </script>
 </body>
 </html>
+
+
+
+
+
+
+
+
+
+
+
 
 
 
