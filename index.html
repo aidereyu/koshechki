@@ -727,7 +727,7 @@ return toRemove;
       menu.style.display = 'block'; arrSpan.textContent = '▲';
       sInp.value = ''; drawOpts(); setTimeout(() => sInp.focus(), 10);
     };
-    document.addEventListener('click', e => { if (isOpen && !wrap.contains(e.target)) { btn.classList.remove('cat-pk-open'); closeMenu(); } });
+    wrap._closePk = () => { if (isOpen) { btn.classList.remove('cat-pk-open'); closeMenu(); } };
     wrap.append(btn, menu);
     return wrap;
   }
@@ -1111,7 +1111,7 @@ onclick: () => { treeCatId = editing.id; rTab = 'tree'; renderRight(); }
 const btnRow = el('div', { css: 'display:flex;gap:6px;margin-top:8px' }, new Array(
 saveBtn,
 treeBtn,
-editing ? el('button', { cls: 'btn-s sec', txt: 'Закрыть / Новый', onclick: () => { editCatId = null; renderRight(); } }) : null
+editing ? el('button', { cls: 'btn-s sec', txt: 'Закрыть / Новый', onclick: () => { editCatId = null; draftCat = null; renderRight(); } }) : null
 ));
 body.appendChild(regGrid); regLeft.appendChild(el('div', { cls: 'box', css: 'margin-bottom:0;' + ((typeof editing !== 'undefined' && editing) ? 'border:1.5px solid #e5c07b;background:rgba(229,192,123,0.08);box-shadow:0 0 14px rgba(229,192,123,0.16)' : '') }, new Array(
 el('div', { cls: 'hdr', css: 'margin-bottom:6px' }, new Array(
@@ -1409,8 +1409,7 @@ const fBox = el('div', { cls: 'box', css: 'padding:8px;margin-bottom:8px' });
       }
     }
     fsBtn.onclick = e => { e.stopPropagation(); toggleFullTree(); };
-    const onEscTree = e => { if (e.key === 'Escape' && isFullTree) toggleFullTree(false); };
-    document.addEventListener('keydown', onEscTree);
+    window.onkeydown = e => { if (e.key === 'Escape' && isFullTree) toggleFullTree(false); };
     outerBox.append(fsBtn, wrap);
     body.appendChild(outerBox);
 
@@ -2272,7 +2271,7 @@ if (Array.isArray(state.activeExpedition) && state.activeExpedition.length > 0) 
             if (!Array.isArray(c.traitIds)) c.traitIds = new Array();
             (entry.gainedTraitIds || new Array()).forEach(tid => { if (!c.traitIds.includes(tid)) c.traitIds.push(tid); }); if (!c.injuries || typeof c.injuries !== 'object') c.injuries = {}; Object.keys(entry.gainedInjuries || {}).forEach(ik => { const addN = Math.max(0, Number(entry.gainedInjuries[ik] || 0)); if (addN > 0) c.injuries[ik] = (Number(c.injuries[ik] || 0)) + addN; });
             c.cls = entry.cls;
-            if (entry.alive) { c.alive = true; c.vet = true; if (entry.isDefense) c.superVet = true; } else {
+            if (entry.alive) { c.alive = true; c.vet = true; if (entry.isDefense) c.superVet = true; c.traitIds = c.traitIds.filter(id => id !== 'd_deja_vu' && id !== 'd_sev_deja_vu'); } else {
               c.alive = false;
               state.rooms.forEach(rm => { rm.catIds = (rm.catIds || new Array()).filter(id => id !== c.id); });
               if (state.attic) state.attic.catIds = (state.attic.catIds || new Array()).filter(id => id !== c.id);
@@ -2914,11 +2913,12 @@ a.click();
 document.getElementById('impBtn').onclick = () => document.getElementById('impFile').click();
 document.getElementById('impFile').onchange = e => { const f = e.target.files && e.target.files[0]; if (!f) return; const r = new FileReader(); r.onload = () => { try { const p = JSON.parse(r.result); if (p && Array.isArray(p.cats)) { if (!Array.isArray(p.rooms) || !p.rooms.length) p.rooms = new Array({ catIds: new Array() }, { catIds: new Array() }); p.cats.forEach(cat => { if (typeof cat.alive !== 'boolean') cat.alive = true; if (!cat.injuries || typeof cat.injuries !== 'object') cat.injuries = {}; if (typeof cat.isKitten !== 'boolean') cat.isKitten = false; if (!Array.isArray(cat.traitIds)) cat.traitIds = new Array(); if (!cat.cls) cat.cls = 'Без ошейника'; if (typeof cat.vet !== 'boolean') cat.vet = (cat.cls !== 'Без ошейника'); if (typeof cat.superVet !== 'boolean' || !cat.vet) cat.superVet = false; if (typeof cat.hasSkill !== 'boolean') cat.hasSkill = false; if (!cat.skillTier) cat.skillTier = 1; }); if (!Array.isArray(p.traits)) p.traits = DEFAULT_TRAITS; if (!p.attic) p.attic = { comfort: 0, catIds: new Array() }; p.rooms.forEach(r => { if (typeof r.comfort !== 'number') r.comfort = 4; }); state = p; save(true); render(); alert('Успешно загружено котов: ' + state.cats.length); } else { alert('В файле не найден список котов.'); } } catch (err) { alert('Ошибка разбора JSON: ' + err.message); } e.target.value = ''; }; r.readAsText(f, 'UTF-8'); };
 render();
-  if (!document.getElementById('jumpBtn')) { const jumpBtn = el('button', { id: 'jumpBtn', type: 'button', txt: '⬇', title: 'В самый низ / в самый верх списка', css: 'position:fixed;left:86px;bottom:14px;width:40px;height:40px;border-radius:50%;background:var(--acc);color:#101822;border:2px solid #12171f;font-size:20px;font-weight:900;cursor:pointer;z-index:999;box-shadow:0 4px 12px rgba(0,0,0,0.6);display:flex;align-items:center;justify-content:center' }); const getScroller = () => { const r = document.querySelector('.col-right'); return (r && r.scrollHeight > r.clientHeight + 10) ? r : (document.scrollingElement || document.documentElement); }; const updateJumpBtn = () => { const sc = getScroller(); const maxS = Math.max(1, sc.scrollHeight - sc.clientHeight); jumpBtn.textContent = (sc.scrollTop / maxS) <= 0.5 ? '⬇' : '⬆'; }; jumpBtn.onclick = () => { const sc = getScroller(); const maxS = Math.max(1, sc.scrollHeight - sc.clientHeight); sc.scrollTo({ top: (sc.scrollTop / maxS) <= 0.5 ? sc.scrollHeight : 0, behavior: 'smooth' }); }; document.addEventListener('scroll', () => { hideTip(); updateJumpBtn(); }, true); document.addEventListener('click', hideTip, true); window.addEventListener('resize', updateJumpBtn, { passive: true }); document.body.appendChild(jumpBtn); setTimeout(updateJumpBtn, 150); }
+  if (!document.getElementById('jumpBtn')) { const jumpBtn = el('button', { id: 'jumpBtn', type: 'button', txt: '⬇', title: 'В самый низ / в самый верх списка', css: 'position:fixed;left:86px;bottom:14px;width:40px;height:40px;border-radius:50%;background:var(--acc);color:#101822;border:2px solid #12171f;font-size:20px;font-weight:900;cursor:pointer;z-index:999;box-shadow:0 4px 12px rgba(0,0,0,0.6);display:flex;align-items:center;justify-content:center' }); const getScroller = () => { const r = document.querySelector('.col-right'); return (r && r.scrollHeight > r.clientHeight + 10) ? r : (document.scrollingElement || document.documentElement); }; const updateJumpBtn = () => { const sc = getScroller(); const maxS = Math.max(1, sc.scrollHeight - sc.clientHeight); jumpBtn.textContent = (sc.scrollTop / maxS) <= 0.5 ? '⬇' : '⬆'; }; jumpBtn.onclick = () => { const sc = getScroller(); const maxS = Math.max(1, sc.scrollHeight - sc.clientHeight); sc.scrollTo({ top: (sc.scrollTop / maxS) <= 0.5 ? sc.scrollHeight : 0, behavior: 'smooth' }); }; document.addEventListener('scroll', () => { hideTip(); updateJumpBtn(); }, true); document.addEventListener('click', e => { hideTip(); if (closeActiveCatPicker && !e.target.closest('.cat-pk-open')) closeActiveCatPicker(); }, true); window.addEventListener('resize', updateJumpBtn, { passive: true }); document.body.appendChild(jumpBtn); setTimeout(updateJumpBtn, 150); }
 })();
 </script>
 </body>
 </html>
+
 
 
 
