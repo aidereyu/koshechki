@@ -1862,11 +1862,15 @@ const fBox = el('div', { cls: 'box', css: 'padding:8px;margin-bottom:8px' });
       state.goal = {
         mode: 'vets',
         markType: 'any',
-        targetBosses: new Array('caves', 'boneyard', 'domain'),
+        maxUnlockedDiff: 3,
+        targetBosses: new Array(),
+        bannedBosses: new Array(),
         preferredClasses: new Array()
       };
     }
-    if (!Array.isArray(state.goal.targetBosses)) state.goal.targetBosses = new Array('caves', 'boneyard', 'domain');
+    if (!Array.isArray(state.goal.targetBosses)) state.goal.targetBosses = new Array();
+    if (!Array.isArray(state.goal.bannedBosses)) state.goal.bannedBosses = new Array();
+    if (typeof state.goal.maxUnlockedDiff !== 'number') state.goal.maxUnlockedDiff = 3;
     if (!Array.isArray(state.goal.preferredClasses)) state.goal.preferredClasses = new Array();
   }
 
@@ -1941,14 +1945,39 @@ function isCatExpeditionReady(c) {
     if (Array.isArray(state.activeExpedition) && state.activeExpedition.some(x => x.catId === c.id)) return false; return Boolean(c.vet) && !c.superVet;
   }
 
+    const ACT_PATHS = new Array(
+    { act: 1, name: 'Акт 1 (Пещеры → Домен)',        bosses: new Array('caves', 'domain') },
+    { act: 1, name: 'Акт 1 (Костяной двор → Домен)', bosses: new Array('boneyard', 'domain') },
+    { act: 2, name: 'Акт 2 (Ядро → Разлом)',         bosses: new Array('core', 'rift') },
+    { act: 2, name: 'Акт 2 (Луна → Разлом)',         bosses: new Array('moon', 'rift') },
+    { act: 3, name: 'Акт 3 (Юрский → Бесконечность)',bosses: new Array('jurassic', 'infinity') },
+    { act: 3, name: 'Акт 3 (Конец → Бесконечность)', bosses: new Array('end', 'infinity') }
+  );
+
+  function getNextStepMarkPriority(cl, bossKey) {
+    const banned = (state.goal && state.goal.bannedBosses) || new Array();
+    if (banned.includes(bossKey)) return { tier: 99, pts: 0, lbl: 'Запрещено' };
+    const maxDiff = (state.goal && typeof state.goal.maxUnlockedDiff === 'number') ? state.goal.maxUnlockedDiff : 3;
+    const m = state.marks && state.marks[cl] && state.marks[cl][bossKey];
+    if (!m || !m.done) return { tier: 1, pts: 42, lbl: 'Обычно' };
+    const d = Math.max(0, Math.min(3, Number(m.diff) || 0));
+    const s = Math.max(0, Math.min(2, Number(m.squad) || 0));
+    if (d === 0 && maxDiff >= 1) return { tier: 2, pts: 30, lbl: 'Сложно (/)' };
+    if (d === 1 && maxDiff >= 2) return { tier: 3, pts: 22, lbl: 'Безумие (✕)' };
+    if (d === 2 && maxDiff >= 3) return { tier: 4, pts: 15, lbl: 'Невозможно (⊗)' };
+    if (s === 0) return { tier: 5, pts: 10, lbl: 'Моно-класс (×)' };
+    if (s === 1) return { tier: 6, pts: 6,  lbl: 'Соло-класс (✓)' };
+    return { tier: 99, pts: 0, lbl: 'Закрыто на 100%' };
+  }
+
   function needsMarkForBoss(cl, bossKey, markType) {
     const m = state.marks && state.marks[cl] && state.marks[cl][bossKey];
     if (!m) return true;
     if (markType === 'solo') return !(m.done && m.squad === 2);
     if (markType === 'mono') return !(m.done && m.squad >= 1);
-    if (markType === 'hard') return !(m.done && m.diff >= 1);
-    if (markType === 'insane') return !(m.done && m.diff >= 2);
-    if (markType === 'impossible') return !(m.done && m.diff >= 3);
+    const maxD = (state.goal && typeof state.goal.maxUnlockedDiff === 'number') ? state.goal.maxUnlockedDiff : 3; if (markType === 'hard') return maxD >= 1 && !(m.done && m.diff >= 1);
+    if (markType === 'insane') return maxD >= 2 && !(m.done && m.diff >= 2);
+    if (markType === 'impossible') return maxD >= 3 && !(m.done && m.diff >= 3);
     return !m.done;
   }
 
@@ -1980,19 +2009,33 @@ function isCatExpeditionReady(c) {
       const uniquePrefsHit = new Set(clsList.filter(c => prefs.includes(c)));
       total += uniquePrefsHit.size * 32;
     }
+    if (!prefs.includes('Без ошейника')) {
+      const collarlessCnt = clsList.filter(c => c === 'Без ошейника').length;
+      if (collarlessCnt > 0) total -= collarlessCnt * 180;
+    }
 
     if (routeBossKeys && routeBossKeys.length) {
+      const isAutoRoute = !(state.goal && Array.isArray(state.goal.targetBosses) && state.goal.targetBosses.length > 0);
       const mType = (state.goal && state.goal.markType) || 'any';
       const countedClasses = new Set();
       clsList.forEach(cl => {
         if (countedClasses.has(cl)) return;
         countedClasses.add(cl);
-        let missingOnRoute = 0;
-        routeBossKeys.forEach(bk => {
-          if (needsMarkForBoss(cl, bk, mType)) missingOnRoute++;
-        });
-        if (missingOnRoute > 0) {
-          total += 28 + missingOnRoute * 18;
+        if (isAutoRoute) {
+          let routePts = 0, stepsHit = 0;
+          routeBossKeys.forEach(bk => {
+            const stp = getNextStepMarkPriority(cl, bk);
+            if (stp.pts > 0) { routePts += stp.pts; stepsHit++; }
+          });
+          if (stepsHit > 0) total += 16 + routePts;
+        } else {
+          let missingOnRoute = 0;
+          routeBossKeys.forEach(bk => {
+            if (needsMarkForBoss(cl, bk, mType)) missingOnRoute++;
+          });
+          if (missingOnRoute > 0) {
+            total += 28 + missingOnRoute * 18;
+          }
         }
       });
     }
@@ -2125,19 +2168,6 @@ function isCatExpeditionReady(c) {
       topByClass[cl] = freeCandidates.slice().sort((a, b) => catScores.get(b.id)[cl] - catScores.get(a.id)[cl]).slice(0, 4);
     });
 
-    let routes = new Array(null);
-    if (mode === 'marks') {
-      const selKeys = state.goal.targetBosses.slice();
-      if (!selKeys.length) { squadResult = null; squadNote = 'Отметь в мини-сетке хотя бы одну целевую метку!'; return; }
-      const byAct = new Map();
-      selKeys.forEach(bk => {
-        const actId = (BOSS_MARKS.find(x => x.k === bk) || { act: 1 }).act;
-        if (!byAct.has(actId)) byAct.set(actId, new Array());
-        byAct.get(actId).push(bk);
-      });
-      routes = Array.from(byAct.values());
-    }
-
     const freeSlotIndices = new Array();
     for (let s = 0; s < 4; s++) { if (!pinnedSlots[s]) freeSlotIndices.push(s); }
     const needSlots = freeSlotIndices.length;
@@ -2148,6 +2178,45 @@ function isCatExpeditionReady(c) {
       const cnt = Math.min(needSlots, collarCounts[cl]);
       for (let i = 0; i < cnt; i++) poolFlat.push(cl);
     });
+
+    let routes = new Array(null);
+    let isAutoMarksMode = false;
+    let allMarksDoneFallback = false;
+    if (mode === 'marks') {
+      const banned = state.goal.bannedBosses || new Array();
+      const selKeys = state.goal.targetBosses.filter(k => !banned.includes(k));
+      const validPaths = ACT_PATHS.map(ap => ({
+        name: ap.name,
+        keys: ap.bosses.filter(k => !banned.includes(k))
+      })).filter(ap => ap.keys.length > 0);
+
+      if (!validPaths.length) {
+        squadResult = null;
+        squadNote = 'Все маршруты запрещены! Разблокируй хотя бы один акт или босса (ПКМ по иконке).';
+        return;
+      }
+
+      if (!selKeys.length) {
+        isAutoMarksMode = true;
+        const anyNeed = availClasses.some(cl => validPaths.some(vp => vp.keys.some(bk => getNextStepMarkPriority(cl, bk).pts > 0)));
+        if (!anyNeed) {
+          allMarksDoneFallback = true;
+          routes = new Array(null);
+        } else {
+          routes = validPaths.map(vp => vp.keys);
+        }
+      } else {
+        const mType = state.goal.markType || 'any';
+        const anySelNeed = availClasses.some(cl => selKeys.some(bk => needsMarkForBoss(cl, bk, mType)));
+        if (!anySelNeed) {
+          allMarksDoneFallback = true;
+          routes = new Array(null);
+        } else {
+          routes = validPaths.map(vp => vp.keys.filter(k => selKeys.includes(k))).filter(arr => arr.length > 0);
+          if (!routes.length) routes = new Array(selKeys);
+        }
+      }
+    }
 
     let bestTeam = null, bestScore = -1e12, bestRoute = null;
 
@@ -2175,11 +2244,8 @@ const sortedCls = availClasses.slice().sort((a, b) => {
 const prefA = state.goal.preferredClasses.includes(a) ? 30 : 0;
 const prefB = state.goal.preferredClasses.includes(b) ? 30 : 0;
 let markA = 0, markB = 0;
-if (routeKeys) {
-const mt = state.goal.markType || 'any';
-routeKeys.forEach(bk => { if (needsMarkForBoss(a, bk, mt)) markA += 25; if (needsMarkForBoss(b, bk, mt)) markB += 25; });
-}
-return (prefB + markB + (topByClass[b].at(0) ? catScores.get(topByClass[b].at(0).id)[b] : 0)) - (prefA + markA + (topByClass[a].at(0) ? catScores.get(topByClass[a].at(0).id)[a] : 0));
+if (routeKeys) { if (isAutoMarksMode) { routeKeys.forEach(bk => { markA += getNextStepMarkPriority(a, bk).pts; markB += getNextStepMarkPriority(b, bk).pts; }); } else { const mt = state.goal.markType || 'any'; routeKeys.forEach(bk => { if (needsMarkForBoss(a, bk, mt)) markA += 25; if (needsMarkForBoss(b, bk, mt)) markB += 25; }); } }
+if (!state.goal.preferredClasses.includes('Без ошейника')) { if (a === 'Без ошейника' && b !== 'Без ошейника') return 1; if (b === 'Без ошейника' && a !== 'Без ошейника') return -1; } return (prefB + markB + (topByClass[b].at(0) ? catScores.get(topByClass[b].at(0).id)[b] : 0)) - (prefA + markA + (topByClass[a].at(0) ? catScores.get(topByClass[a].at(0).id)[a] : 0));
 }).slice(0, 8);
 const corePool = new Array();
 sortedCls.forEach(cl => {
@@ -2212,7 +2278,19 @@ if (!bestTeam) squadNote = 'Не удалось подобрать команд�
 else if (mode === 'marks' && bestRoute) {
 const rNames = bestRoute.map(bk => (BOSS_MARKS.find(x => x.k === bk) || { name: bk }).name).join(', ');
 const actNum = (BOSS_MARKS.find(x => x.k === bestRoute.at(0)) || { act: 1 }).act;
-squadNote = 'Маршрут: ' + (actNum === 4 ? 'Бесконечность' : 'Акт ' + actNum) + ' (' + rNames + ') • В резерве: ' + protectedIds.size + ' • Рейтинг: ' + Math.round(bestScore) + '.';
+if (allMarksDoneFallback) {
+  squadNote = '✅ Все открытые метки уже закрыты на 100%! Собран отряд на ветеранов (в резерве: ' + protectedIds.size + ') • Рейтинг: ' + Math.round(bestScore) + '.';
+} else {
+  let autoHint = '';
+  if (isAutoMarksMode && bestTeam) {
+    const stepNames = new Set();
+    bestTeam.forEach(m => bestRoute.forEach(bk => { const stp = getNextStepMarkPriority(m.cls, bk); if (stp.pts > 0) stepNames.add(stp.lbl); }));
+    autoHint = stepNames.size ? (' • Цель: ' + Array.from(stepNames).slice(0, 3).join(', ')) : '';
+  }
+  const matchedPath = ACT_PATHS.find(ap => bestRoute.every(k => ap.bosses.includes(k)));
+  const pathTitle = matchedPath ? matchedPath.name : ('Акт ' + actNum + ' (' + rNames + ')');
+  squadNote = (isAutoMarksMode ? 'Авто-маршрут: ' : 'Маршрут: ') + pathTitle + autoHint + ' • В резерве: ' + protectedIds.size + ' • Рейтинг: ' + Math.round(bestScore) + '.';
+}
 } else {
 squadNote = 'Отряд собран из ' + candidates.length + ' кандидатов (в резерве: ' + protectedIds.size + ' кот.) • Рейтинг: ' + Math.round(bestScore) + '.';
 }
@@ -2648,33 +2726,67 @@ onclick: () => { state.goal.mode = gm.v; save(); renderSquadTab(body); }
 goalBox.appendChild(modesCol);
 if (state.goal.mode === 'marks') {
 const mWrap = el('div', { css: 'background:var(--bg);border:1px solid var(--brd);border-radius:5px;padding:7px;margin-bottom:8px' });
-mWrap.appendChild(el('div', { css: 'font-size:11px;font-weight:600;color:var(--txt);margin-bottom:5px', txt: 'Какие метки открыты и нужны сейчас:' }));
-const mini3x3 = el('div', { css: 'display:grid;grid-template-columns:repeat(3,34px);gap:5px;justify-content:center;margin-bottom:6px' });
+mWrap.appendChild(el('div', { css: 'display:flex;justify-content:space-between;align-items:center;gap:4px;margin-bottom:4px' }, new Array(
+  el('span', { css: 'font-size:11px;font-weight:600;color:var(--txt)', txt: state.goal.targetBosses.length ? 'Целевые метки (вручную):' : 'Авто-маршрут по развилкам:' }),
+  (state.goal.targetBosses.length || state.goal.bannedBosses.length) ? el('button', { type: 'button', cls: 'btn-s sec', css: 'width:auto;padding:2px 6px;font-size:10px', txt: '🧹 Сброс', title: 'Снять все выборы и запреты', onclick: () => { state.goal.targetBosses = new Array(); state.goal.bannedBosses = new Array(); save(); renderSquadTab(body); } }) : null
+)));
+mWrap.appendChild(el('div', { cls: 'sub', css: 'font-size:10px;margin-bottom:5px', txt: 'ЛКМ — выбрать цель • ПКМ — запретить (🚫)' }));
+const mini3x3 = el('div', { css: 'display:grid;grid-template-columns:repeat(3,36px);gap:5px;justify-content:center;margin-bottom:6px' });
 BOSS_MARKS.forEach(b => {
-const isOn = state.goal.targetBosses.includes(b.k);
-const badge = renderBossBadge(b, { done: isOn, diff: 0, squad: 0 }, 34, isOn);
-badge.onclick = () => {
-const idx = state.goal.targetBosses.indexOf(b.k);
-if (idx >= 0) state.goal.targetBosses.splice(idx, 1);
-else state.goal.targetBosses.push(b.k);
-save();
-renderSquadTab(body);
-};
-mini3x3.appendChild(badge);
+  const isBan = state.goal.bannedBosses.includes(b.k);
+  const isOn = !isBan && state.goal.targetBosses.includes(b.k);
+  const badge = renderBossBadge(b, { done: isOn, diff: 0, squad: 0 }, 36, isOn);
+  if (isBan) {
+    badge.style.borderColor = '#ff5555';
+    badge.style.opacity = '0.5';
+    badge.appendChild(el('span', { txt: '🚫', css: 'position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:16px;background:rgba(180,30,30,0.45);z-index:4' }));
+  } else if (!isOn && state.goal.targetBosses.length > 0) {
+    badge.style.opacity = '0.35';
+  }
+  badge.title = b.name + ' (Акт ' + b.act + ') • ЛКМ: цель | ПКМ: запретить';
+  badge.onclick = () => {
+    if (state.goal.bannedBosses.includes(b.k)) {
+      state.goal.bannedBosses = state.goal.bannedBosses.filter(x => x !== b.k);
+    } else {
+      const idx = state.goal.targetBosses.indexOf(b.k);
+      if (idx >= 0) state.goal.targetBosses.splice(idx, 1);
+      else state.goal.targetBosses.push(b.k);
+    }
+    save(); renderSquadTab(body);
+  };
+  badge.oncontextmenu = e => {
+    e.preventDefault();
+    state.goal.targetBosses = state.goal.targetBosses.filter(x => x !== b.k);
+    const bIdx = state.goal.bannedBosses.indexOf(b.k);
+    if (bIdx >= 0) state.goal.bannedBosses.splice(bIdx, 1);
+    else state.goal.bannedBosses.push(b.k);
+    save(); renderSquadTab(body);
+  };
+  mini3x3.appendChild(badge);
 });
 mWrap.appendChild(mini3x3);
-const mTypeSel = makeSelect(new Array(
-{ v: 'any',        l: 'Цель: Базовая метка (любая)' },
-{ v: 'hard',       l: 'Цель: Сложно (/)' },
-{ v: 'insane',     l: 'Цель: Безумие (✕)' },
-{ v: 'impossible', l: 'Цель: Невозможно (⊗)' },
-{ v: 'mono',       l: 'Цель: Моно-отряд (×)' },
-{ v: 'solo',       l: 'Цель: Соло-класс (✓)' }
-), state.goal.markType || 'any', v => { state.goal.markType = v; save(); });
-mWrap.appendChild(mTypeSel);
-goalBox.appendChild(mWrap);
+if (typeof state.goal.maxUnlockedDiff !== 'number') state.goal.maxUnlockedDiff = 3;
+const maxTierSel = makeSelect(new Array(
+  { v: 0, l: '🔒 Сложность: Только Обычно' },
+  { v: 1, l: '🔒 Сложность: До Сложно (/)' },
+  { v: 2, l: '🔒 Сложность: До Безумие (✕)' },
+  { v: 3, l: '🔓 Сложность: Все (до Невозможно ⊗)' }
+), state.goal.maxUnlockedDiff, v => { state.goal.maxUnlockedDiff = Number(v); save(); });
+mWrap.appendChild(maxTierSel);
+if (state.goal.targetBosses.length) {
+  maxTierSel.style.marginBottom = '5px';
+  const mTypeSel = makeSelect(new Array(
+    { v: 'any',        l: 'Цель: Базовая метка (любая)' },
+    { v: 'hard',       l: 'Цель: Сложно (/)' },
+    { v: 'insane',     l: 'Цель: Безумие (✕)' },
+    { v: 'impossible', l: 'Цель: Невозможно (⊗)' },
+    { v: 'mono',       l: 'Цель: Моно-отряд (×)' },
+    { v: 'solo',       l: 'Цель: Соло-класс (✓)' }
+  ), state.goal.markType || 'any', v => { state.goal.markType = v; save(); });
+  mWrap.appendChild(mTypeSel);
 }
-goalBox.appendChild(el('div', { css: 'font-size:11px;font-weight:600;color:var(--mut);margin-bottom:4px', txt: '⭐ Желаемые классы в составе (мягкий приоритет):' }));
+goalBox.appendChild(mWrap);
+}goalBox.appendChild(el('div', { css: 'font-size:11px;font-weight:600;color:var(--mut);margin-bottom:4px', txt: '⭐ Желаемые классы в составе (мягкий приоритет):' }));
 const prefChips = el('div', { css: 'display:flex;flex-wrap:wrap;gap:4px' });
 CLASSES.forEach(cl => {
 const isPref = state.goal.preferredClasses.includes(cl);
@@ -3044,7 +3156,7 @@ body.appendChild(layout);
       txt: editingT ? 'Сохранить изменения' : 'Добавить в справочник',
       onclick: () => {
         const name = fName.value.trim(); if (!name) return alert('Введи название!');
-        if (tType === 'inj') { if (!Array.isArray(state.injuryTypes)) state.injuryTypes = DEFAULT_INJURIES.map(x => Object.assign({}, x)); const cleanM = {}; STATS.forEach(s => { if (catInjMods[s.k]) cleanM[s.k] = catInjMods[s.k]; }); const dTxt = formatInjuryModsText({ mods: cleanM }, 1); state.injuryTypes.push({ k: 'inj_' + uid(), name: name, mods: cleanM, desc: (dTxt ? dTxt + ' за каждый стак' : 'Без изменения статов') }); save(); renderTraitsTab(body); return; } const stData = structEd.getData();
+        const stData = structEd.getData();
         const rawNote = editingT && editingT.desc === fDesc.value.trim() ? '' : fDesc.value.trim();
         const desc = buildTraitAutoDesc(stData.statMods, stData.effects, rawNote || fDesc.value.trim(), stData.grantClass, stData.blockedSlot);
         if (editingT) {
@@ -3258,13 +3370,22 @@ a.download = 'mewgenics_v5_' + new Date().toISOString().slice(0, 10) + '.json';
 a.click();
 };
 document.getElementById('impBtn').onclick = () => document.getElementById('impFile').click();
-document.getElementById('impFile').onchange = e => { const f = e.target.files && e.target.files[0]; if (!f) return; const r = new FileReader(); r.onload = () => { try { const p = JSON.parse(r.result); if (p && Array.isArray(p.cats)) { if (!Array.isArray(p.rooms) || !p.rooms.length) p.rooms = new Array({ catIds: new Array() }, { catIds: new Array() }); p.cats.forEach(cat => { if (typeof cat.alive !== 'boolean') cat.alive = true; if (!cat.injuries || typeof cat.injuries !== 'object') cat.injuries = {}; if (!cat.levelStats || typeof cat.levelStats !== 'object') cat.levelStats = {}; if (typeof cat.isKitten !== 'boolean') cat.isKitten = false; if (!Array.isArray(cat.traitIds)) cat.traitIds = new Array(); if (!cat.cls) cat.cls = 'Без ошейника'; if (typeof cat.vet !== 'boolean') cat.vet = (cat.cls !== 'Без ошейника'); if (typeof cat.superVet !== 'boolean' || !cat.vet) cat.superVet = false; if (typeof cat.hasSkill !== 'boolean') cat.hasSkill = false; if (!cat.skillTier) cat.skillTier = 1; }); if (!Array.isArray(p.traits)) p.traits = DEFAULT_TRAITS; else { const customT = p.traits.filter(x => x.type === 'mut' || x.type === 'def' || x.type === 'par'); p.traits = customT.concat(DEFAULT_TRAITS); } if (!Array.isArray(p.injuryTypes) || !p.injuryTypes.length) p.injuryTypes = DEFAULT_INJURIES.map(x => Object.assign({}, x)); if (!Array.isArray(p.activeExpedition)) p.activeExpedition = new Array(); else p.activeExpedition = p.activeExpedition.filter(x => p.cats.some(c => c.id === x.catId)); if (!p.attic) p.attic = { comfort: 0, catIds: new Array() }; p.rooms.forEach(r => { if (typeof r.comfort !== 'number') r.comfort = 4; }); state = p; save(true); render(); alert('Успешно загружено котов: ' + state.cats.length); } else { alert('В файле не найден список котов.'); } } catch (err) { alert('Ошибка разбора JSON: ' + err.message); } e.target.value = ''; }; r.readAsText(f, 'UTF-8'); };
+document.getElementById('impFile').onchange = e => { const f = e.target.files && e.target.files[0]; if (!f) return; const r = new FileReader(); r.onload = () => { try { const p = JSON.parse(r.result); if (p && Array.isArray(p.cats)) { if (!Array.isArray(p.rooms) || !p.rooms.length) p.rooms = new Array({ catIds: new Array() }, { catIds: new Array() }); p.cats.forEach(cat => { if (typeof cat.alive !== 'boolean') cat.alive = true; if (!cat.injuries || typeof cat.injuries !== 'object') cat.injuries = {}; if (!cat.levelStats || typeof cat.levelStats !== 'object') cat.levelStats = {}; if (typeof cat.isKitten !== 'boolean') cat.isKitten = false; if (!Array.isArray(cat.traitIds)) cat.traitIds = new Array(); if (!cat.cls) cat.cls = 'Без ошейника'; if (typeof cat.vet !== 'boolean') cat.vet = (cat.cls !== 'Без ошейника'); if (typeof cat.superVet !== 'boolean' || !cat.vet) cat.superVet = false; if (typeof cat.hasSkill !== 'boolean') cat.hasSkill = false; if (!cat.skillTier) cat.skillTier = 1; }); if (!Array.isArray(p.traits)) p.traits = DEFAULT_TRAITS; else { const customT = p.traits.filter(x => x.type === 'mut' || x.type === 'def' || x.type === 'par'); p.traits = customT.concat(DEFAULT_TRAITS); } if (p.goal) { if (!Array.isArray(p.goal.bannedBosses)) p.goal.bannedBosses = new Array(); if (typeof p.goal.maxUnlockedDiff !== 'number') p.goal.maxUnlockedDiff = 3; } if (!Array.isArray(p.injuryTypes) || !p.injuryTypes.length) p.injuryTypes = DEFAULT_INJURIES.map(x => Object.assign({}, x)); if (!Array.isArray(p.activeExpedition)) p.activeExpedition = new Array(); else p.activeExpedition = p.activeExpedition.filter(x => p.cats.some(c => c.id === x.catId)); if (!p.attic) p.attic = { comfort: 0, catIds: new Array() }; p.rooms.forEach(r => { if (typeof r.comfort !== 'number') r.comfort = 4; }); state = p; save(true); render(); alert('Успешно загружено котов: ' + state.cats.length); } else { alert('В файле не найден список котов.'); } } catch (err) { alert('Ошибка разбора JSON: ' + err.message); } e.target.value = ''; }; r.readAsText(f, 'UTF-8'); };
 render();
   if (!document.getElementById('jumpBtn')) { const jumpBtn = el('button', { id: 'jumpBtn', type: 'button', txt: '⬇', title: 'В самый низ / в самый верх списка', css: 'position:fixed;left:86px;bottom:14px;width:40px;height:40px;border-radius:50%;background:var(--acc);color:#101822;border:2px solid #12171f;font-size:20px;font-weight:900;cursor:pointer;z-index:999;box-shadow:0 4px 12px rgba(0,0,0,0.6);display:flex;align-items:center;justify-content:center' }); const getScroller = () => { const r = document.querySelector('.col-right'); return (r && r.scrollHeight > r.clientHeight + 10) ? r : (document.scrollingElement || document.documentElement); }; const updateJumpBtn = () => { const sc = getScroller(); const maxS = Math.max(1, sc.scrollHeight - sc.clientHeight); jumpBtn.textContent = (sc.scrollTop / maxS) <= 0.5 ? '⬇' : '⬆'; }; jumpBtn.onclick = () => { const sc = getScroller(); const maxS = Math.max(1, sc.scrollHeight - sc.clientHeight); sc.scrollTo({ top: (sc.scrollTop / maxS) <= 0.5 ? sc.scrollHeight : 0, behavior: 'smooth' }); }; document.addEventListener('scroll', () => { hideTip(); updateJumpBtn(); }, true); document.addEventListener('click', e => { hideTip(); if (closeActiveCatPicker && !e.target.closest('.cat-pk-open')) closeActiveCatPicker(); }, true); window.addEventListener('resize', updateJumpBtn, { passive: true }); document.body.appendChild(jumpBtn); setTimeout(updateJumpBtn, 150); }
 })();
 </script>
 </body>
 </html>
+
+
+
+
+
+
+
+
+
 
 
 
