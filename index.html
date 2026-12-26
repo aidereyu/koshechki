@@ -212,6 +212,90 @@
     return (state && Array.isArray(state.injuryTypes) && state.injuryTypes.length) ? state.injuryTypes : DEFAULT_INJURIES;
   }
 
+  function scoreSingleCombatEffect(ef, clsName) {
+    if (!ef || !ef.status) return 0;
+    const st = String(ef.status || '');
+    const tr = String(ef.trigger || '');
+    const isFront = ROLE_GROUPS.tank.includes(clsName);
+    const isMelee = ['Воин', 'Вор', 'Мясник', 'Танк', 'Монах'].includes(clsName);
+    const isDmg = ['Воин', 'Вор', 'Охотник', 'Монах', 'Мясник', 'Маг'].includes(clsName);
+    const isCaster = ['Маг', 'Клирик', 'Друид', 'Экстрасенс', 'Некромант'].includes(clsName);
+    const prob = (typeof ef.chance === 'number' ? ef.chance : (ef.isPct ? Math.min(100, Math.abs(ef.num || 100)) : 100)) / 100; const effStacks = ef.isPct ? 1.5 : Math.max(0.5, Math.abs(ef.num || 1)); const weight = Math.min(16, effStacks * 2.8 * prob);
+    const meleeMult = (tr === 'melee_atk' || tr === 'on_contact') ? (isMelee ? 1.3 : 0.45) : 1.0;
+
+    const isHarmfulDebuff = /Poison|Bleed|Burn|Leeches|Soul Link|Fear|Stun|Freeze|Petrify|Immobile|Webbed|Slow|Charmed|Blind|Bruise|Marked|Weakness|Madness|Confusion|All Stats Down|Miss Chance/i.test(st);
+    const isSelfTrigger = (tr === 'self_start' || tr === 'turn_start' || tr === 'turn_end' || tr === 'cond_wet');
+    const isBasicAtk = (tr === 'basic_atk' || tr === 'melee_atk');
+
+    if (isHarmfulDebuff) {
+      if (isSelfTrigger) return -weight * 1.65;
+      if (isBasicAtk && ['Клирик', 'Друид'].includes(clsName)) return -weight * 1.8;
+      if (st.includes('Madness') || st.includes('Confusion') || st.includes('All Stats Down') || st.includes('Miss Chance')) return -weight * 1.25;
+      return weight * (isDmg ? 1.35 : 0.9) * meleeMult;
+    }
+
+    if (st.includes('Backflip') || st.includes('Energized') || st.includes('Bonus Attack') || st.includes('Bonus Move') || st.includes('All Stats Up')) return weight * 1.4;
+    if (st.includes('Thorns') || st.includes('Kinetic Spikes') || st.includes('Shield') || st.includes('Brace') || st.includes('Reflect') || st.includes('Dodge') || st.includes('Counter Attack')) return weight * (isFront ? 1.4 : 0.85);
+    if (st.includes('Soul Link') || st.includes('Crit') || st.includes('Damage Up')) return weight * (isDmg ? 1.35 : 0.85) * meleeMult;
+    if (st.includes('Knockback') || st.includes('Pull') || st.includes('Trample')) return weight * (isMelee ? 1.3 : 0.65) * meleeMult;
+    if (st.includes('+Range') || st.includes('Cant Miss')) return weight * (['Охотник', 'Маг', 'Экстрасенс'].includes(clsName) ? 1.4 : 0.9);
+    if (st.includes('+Reach')) return weight * (isMelee ? 1.35 : 0.4);
+    if (st.includes('+Move Range') || st.includes('Jump/Shadowstep')) return weight * (['Вор', 'Воин', 'Монах', 'Мясник'].includes(clsName) ? 1.35 : 0.9);
+    if (st.includes('Mana/Charge') || st.includes('Summon Familiar')) return weight * (isCaster ? 1.4 : 0.85);
+    if (st.includes('Lifesteal/Heal') || st.includes('Health Regen')) return weight * (isFront ? 1.3 : 0.9);
+    if (st.includes('Loot Spawn') || st.includes('Level Up Reroll') || st.includes('Immunity')) return weight * 1.15;
+    return weight * 0.85;
+  }
+
+  function getCatParasiteSets(c) {
+    const equippedIds = new Set(getCatParasiteIds(c));
+    const pars = Array.from(equippedIds).map(pid => state.traits.find(x => x.id === pid)).filter(Boolean);
+    const seenGroups = new Set();
+    const res = new Array();
+
+    pars.forEach(pr => {
+      const partners = Array.isArray(pr.setPartnerIds) ? pr.setPartnerIds.filter(Boolean) : new Array();
+      const sn = String(pr.setName || '').trim();
+      const hasSetEff = (Array.isArray(pr.setEffects) && pr.setEffects.length > 0) || Boolean(pr.setEffect);
+      if (!partners.length && !sn && !hasSetEff) return;
+
+      const groupIds = new Set(new Array(pr.id).concat(partners));
+      if (sn) {
+        state.traits.forEach(other => {
+          if (other.type === 'par' && String(other.setName || '').trim().toLowerCase() === sn.toLowerCase()) groupIds.add(other.id);
+        });
+      }
+      const gKey = Array.from(groupIds).sort().join('|');
+      if (seenGroups.has(gKey)) return;
+      seenGroups.add(gKey);
+
+      const groupTraits = Array.from(groupIds).map(id => state.traits.find(x => x.id === id)).filter(Boolean);
+      const equippedInGroup = groupTraits.filter(x => equippedIds.has(x.id));
+      const slots = new Set();
+      let mergedSetEffects = new Array();
+      let mergedEffectTxt = '';
+      let labelName = sn || pr.name.split('(').at(0).trim();
+
+      groupTraits.forEach(gt => {
+        if (gt.setName) labelName = gt.setName;
+        if (Array.isArray(gt.setEffects) && gt.setEffects.length && !mergedSetEffects.length) mergedSetEffects = gt.setEffects;
+        if (gt.setEffect && !mergedEffectTxt) mergedEffectTxt = gt.setEffect;
+      });
+      equippedInGroup.forEach(eq => {
+        if (eq.blockedSlot && eq.blockedSlot !== 'none') slots.add(eq.blockedSlot);
+      });
+
+      const targetCnt = Math.max(3, groupTraits.length);
+      const armorCnt = new Array('Голова', 'Лицо', 'Шея').filter(s => slots.has(s)).length;
+      const curCnt = Math.max(armorCnt, equippedInGroup.length);
+      const active = (armorCnt === 3) || (groupTraits.length >= 2 && equippedInGroup.length >= groupTraits.length);
+      const effTxt = formatEffListText(mergedSetEffects) || mergedEffectTxt;
+      const autoScore = mergedSetEffects.length ? mergedSetEffects.reduce((acc, ef) => acc + scoreSingleCombatEffect(ef, 'Воин'), 0) : -45;
+      res.push({ name: labelName, armorCnt: Math.min(targetCnt, curCnt), targetCnt: targetCnt, active: active, effect: effTxt, setEffects: mergedSetEffects, isBad: autoScore < 0 });
+    });
+    return res;
+  }
+
   function getCatParasiteIds(c) {
     if (!c) return new Array();
     if (Array.isArray(c.parasiteIds)) return c.parasiteIds;
@@ -238,7 +322,7 @@
       }
       if (tr.statMods) STATS.forEach(s => { mods[s.k] += Number(tr.statMods[s.k] || 0); });
     });
-    getCatParasiteIds(catObj).forEach(pid => {
+    if (!catObj || !catObj.isKitten) getCatParasiteIds(catObj).forEach(pid => {
       const pr = state.traits.find(x => x.id === pid);
       if (pr && pr.statMods) STATS.forEach(s => { mods[s.k] += Number(pr.statMods[s.k] || 0); });
     });
@@ -1093,7 +1177,6 @@ const selTraits = new Set(form.traitIds || new Array()); const selParasites = ne
     pickWrap.append(tInp, pChips); drawAct(); drawPick();
     let pOpen = false;
     const tglBtn = el('button', { cls: 'btn-s sec', css: 'width:auto;padding:2px 8px;font-size:11px', txt: '▼ Выбрать мутации / болезни', onclick: () => { pOpen = !pOpen; pickWrap.style.display = pOpen ? 'block' : 'none'; tglBtn.textContent = pOpen ? '▲ Свернуть' : '▼ Выбрать мутации / болезни'; if (pOpen) tInp.focus(); } });
-    const newMutBtn = el('button', { cls: 'btn-s sec', css: 'width:auto;padding:2px 7px;font-size:11px', txt: '+ Мутация', onclick: () => { const mName = prompt('Название новой мутации:'); if (!mName || !mName.trim()) return; const mDesc = prompt('Что даёт эта мутация:') || 'Без описания'; const newT = { id: uid(), type: 'mut', name: mName.trim(), desc: mDesc.trim() }; state.traits.push(newT); selTraits.add(newT.id); form.traitIds = Array.from(selTraits); save(); drawAct(); drawPick(); updateEffStatsPreview(); } }); const newDefBtn = el('button', { cls: 'btn-s sec', css: 'width:auto;padding:2px 7px;font-size:11px', txt: '+ Дефект', onclick: () => { const dName = prompt('Название врождённого дефекта (например: Нет рта):'); if (!dName || !dName.trim()) return; const dDesc = prompt('В чём негативный эффект:') || 'Без описания'; const newT = { id: uid(), type: 'def', name: dName.trim(), desc: dDesc.trim() }; state.traits.push(newT); selTraits.add(newT.id); form.traitIds = Array.from(selTraits); save(); drawAct(); drawPick(); updateEffStatsPreview(); } });
     if (!form.levelStats || typeof form.levelStats !== 'object') form.levelStats = {};
 const lvlChipsBox = el('div', { css: 'display:grid;grid-template-columns:repeat(7,1fr);gap:4px;margin-bottom:6px' }, STATS.map(s => {
   const curL = Number(form.levelStats[s.k] || 0);
@@ -1160,6 +1243,15 @@ const oldSyncVet = syncVetUI; syncVetUI = function() { oldSyncVet(); if (typeof 
     const parActBox = el('div', { cls: 'chips', css: 'margin-bottom:6px' });
     function drawParAct() {
       parActBox.innerHTML = '';
+      getCatParasiteSets(form).forEach(st => {
+        parActBox.appendChild(el('span', {
+          cls: 'chip on',
+          css: st.active
+            ? (st.isBad ? 'background:rgba(201,74,74,0.3);border-color:#ff6b6b;color:#ff9c9c;font-weight:700' : 'background:rgba(91,163,43,0.3);border-color:#8ce89c;color:#8ce89c;font-weight:700')
+            : 'background:rgba(198,120,221,0.14);border-color:rgba(198,120,221,0.5);color:#d8b4fe',
+          txt: st.active ? ('☣️ Полный сет «' + st.name + '» (3/3)' + (st.effect ? ': ' + st.effect : '')) : ('🧩 Сет «' + st.name + '» (' + st.armorCnt + '/3)')
+        }));
+      });
       if (!selParasites.size) { parActBox.appendChild(el('span', { cls: 'sub', txt: 'Нет паразитов' })); return; }
       Array.from(selParasites).forEach(pid => {
         const pr = state.traits.find(x => x.id === pid);
@@ -1266,6 +1358,7 @@ const oldSyncVet = syncVetUI; syncVetUI = function() { oldSyncVet(); if (typeof 
     const qMutBtn = el('button', { type: 'button', cls: 'btn-s sec', css: 'width:auto;padding:2px 7px;font-size:11px', txt: '+ Мутация', onclick: () => openQt('mut', '🧬 Быстрое создание мутации') });
     const qDefBtn = el('button', { type: 'button', cls: 'btn-s sec', css: 'width:auto;padding:2px 7px;font-size:11px', txt: '+ Дефект', onclick: () => openQt('def', '⚠️ Быстрое создание дефекта') });
     const trHdr = el('div', { css: 'display:flex;justify-content:space-between;align-items:center;margin-bottom:4px;gap:6px' }, new Array(el('label', { cls: 'lbl', css: 'margin:0', txt: 'Мутации и расстройства' }), el('div', { css: 'display:flex;gap:4px' }, new Array(tglBtn, qMutBtn, qDefBtn))));
+        
     const saveBtn = el('button', {
 cls: 'btn-s',
 css: editing ? 'background:#d19a66;color:#101822' : '', txt: editing ? 'Сохранить изменения' : 'Добавить кота',
@@ -1303,7 +1396,7 @@ editing ? el('button', { cls: 'btn-s sec', txt: 'Закрыть / Новый', o
 ));
 body.appendChild(regGrid); regLeft.appendChild(el('div', { cls: 'box', css: 'margin-bottom:0;' + ((typeof editing !== 'undefined' && editing) ? 'border:1.5px solid #e5c07b;background:rgba(229,192,123,0.08);box-shadow:0 0 14px rgba(229,192,123,0.16)' : '') }, new Array(
 el('div', { cls: 'hdr', css: 'margin-bottom:6px' }, new Array(
-el('div', { css: 'font-weight:700;color:var(--acc)', css: 'font-weight:700;color:' + (editing ? '#e5c07b' : 'var(--acc)'), txt: editing ? '✏️ Редактирование: ' + catLabel(editing) : '✨ Новый кот (' + nextCodePreview + ')' }),
+el('div', { css: 'font-weight:700;color:' + (editing ? '#e5c07b' : 'var(--acc)'), txt: editing ? '✏️ Редактирование: ' + catLabel(editing) : '✨ Новый кот (' + nextCodePreview + ')' }),
 editing ? el('div', { css: 'display:flex;align-items:center;gap:6px' }, new Array(el('span', { cls: 'c-code', txt: fmtCode(editing) }), (function(){ const ownCoi = (editing.momId && editing.dadId) ? calcInbreeding(editing.momId, editing.dadId).coi : 0; const col = ownCoi === 0 ? '#8ce89c' : ownCoi <= 6.25 ? '#e5c07b' : '#ff7b7b'; return el('span', { cls: 'tag', css: 'font-weight:700;color:' + col, txt: '🧬 Инбридинг: ' + ownCoi + '%' }); })(), el('button', { type: 'button', cls: 'btn-s sec', css: 'width:26px;padding:3px 0;font-size:11px', txt: '◀', title: 'Предыдущий кот', onclick: () => { const sc = state.cats.slice().sort((a, b) => (Number(a.codeNum) || 0) - (Number(b.codeNum) || 0)); const idx = sc.findIndex(x => x.id === editing.id); editCatId = sc[(idx - 1 + sc.length) % sc.length].id; renderRight(); } }), el('button', { type: 'button', cls: 'btn-s sec', css: 'width:26px;padding:3px 0;font-size:11px', txt: '▶', title: 'Следующий кот', onclick: () => { const sc = state.cats.slice().sort((a, b) => (Number(a.codeNum) || 0) - (Number(b.codeNum) || 0)); const idx = sc.findIndex(x => x.id === editing.id); editCatId = sc[(idx + 1) % sc.length].id; renderRight(); } }), el('button', { cls: 'btn-s', css: 'width:auto;padding:3px 8px;font-size:11px', txt: '+ Новый кот', onclick: () => { editCatId = null; renderRight(); } }))) : null
 )),
 el('div', { cls: 'grid2' }, new Array(
@@ -1911,27 +2004,120 @@ const fBox = el('div', { cls: 'box', css: 'padding:8px;margin-bottom:8px' });
   }
 
   const CLASS_META = {
-    'Без ошейника': { role: 'Универсал', mod: {}, score: st => (st.str + st.rng + st.hp + st.int + st.spd + st.cha + st.lck) * 1.15 },
-    'Воин':         { role: 'Фронтлайн / Урон', mod: { str: 2, spd: 1, int: -1 }, score: st => st.str * 2.5 + st.spd * 1.8 + st.hp * 1.5 },
-    'Охотник':      { role: 'Снайпер / Дальний', mod: { rng: 3, lck: 2, hp: -1, spd: -2 }, score: st => st.rng * 2.6 + st.lck * 1.5 + st.int * 1.2 + st.spd * 1.0 },
-    'Маг':          { role: 'Маг. AoE урон', mod: { int: 2, cha: 2, hp: -1, str: -1 }, score: st => st.int * 2.6 + st.cha * 2.0 + st.rng * 0.8 },
-    'Танк':         { role: 'Защитник / Контроль', mod: { hp: 4, rng: -1, int: -1 }, score: st => st.hp * 2.5 + st.str * 1.8 + st.spd * 0.8 },
-    'Клирик':       { role: 'Хил / Поддержка', mod: { cha: 2, hp: 2, rng: -1, spd: -1 }, score: st => st.cha * 2.4 + st.int * 2.0 + st.hp * 1.4 },
-    'Вор':          { role: 'Ассасин / Криты', mod: { spd: 4, lck: 1, str: -1, hp: -1 }, score: st => st.spd * 2.5 + st.lck * 1.8 + st.str * 1.2 + st.rng * 1.2 },
-    'Некромант':    { role: 'Вампир / Призыв', mod: { hp: 2, cha: 1, str: -2 }, score: st => st.hp * 2.2 + st.int * 2.2 + st.cha * 1.4 + st.rng * 1.0 },
-    'Инженер':      { role: 'Крафт / Роботы', mod: { int: 4, cha: -1, lck: -1 }, score: st => st.int * 2.5 + st.rng * 1.8 + st.hp * 1.2 },
-    'Мясник':       { role: 'Брузер / Еда', mod: { hp: 3, str: 2, spd: -2 }, score: st => st.hp * 2.3 + st.str * 2.2 + st.spd * 1.5 + st.lck * 0.8 },
-    'Друид':        { role: 'Хил / Баффы', mod: { cha: 3, lck: 1, hp: -2 }, score: st => st.cha * 2.2 + st.int * 2.0 + st.rng * 1.2 + st.hp * 1.0 },
-    'Экстрасенс':   { role: 'Контроль / Магия', mod: { int: 1, cha: 1, spd: 1, hp: -1 }, score: st => st.int * 2.4 + st.cha * 1.8 + st.spd * 1.4 },
-    'Монах':        { role: 'Гибрид / Стойки', mod: { int: 2, cha: 2, str: -1, rng: -1 }, score: st => st.str * 1.8 + st.rng * 1.8 + st.int * 1.4 + st.cha * 1.4 },
-    'Шут':          { role: 'Джокер / Баланс', mod: {}, score: st => { const vals = new Array(st.str, st.rng, st.hp, st.int, st.spd, st.cha, st.lck); const avg = vals.reduce((a, b) => a + b, 0) / 7; const spread = vals.reduce((a, b) => a + Math.abs(b - avg), 0); return avg * 9 + st.lck * 1.8 - spread * 1.4; } }
+    'Без ошейника': {
+      role: 'Универсал', mod: {},
+      score: st => (st.str + st.rng + st.hp + st.int + st.spd + st.cha + st.lck) * 0.9
+    },
+    'Воин': {
+      role: 'Фронтлайн / Ближний ДПС', mod: { str: 2, spd: 1, int: -1 },
+      score: st => st.str * 3.8 + st.hp * 2.2 + st.spd * 1.8
+        - (st.str < 6 ? (6 - st.str) * 16 : 0)
+        - (st.hp < 5 ? (5 - st.hp) * 12 : 0)
+        - (st.spd < 5 ? (5 - st.spd) * 14 : 0)
+        - (st.rng >= 7 && st.str < 6 ? 12 : 0)
+    },
+    'Мясник': {
+      role: 'Брузер / Ближний ДПС', mod: { hp: 3, str: 2, spd: -2 },
+      score: st => st.str * 3.8 + st.hp * 2.5 + st.spd * 1.5 + st.lck * 0.6
+        - (st.str < 6 ? (6 - st.str) * 18 : 0)
+        - (st.hp < 6 ? (6 - st.hp) * 12 : 0)
+        - (st.spd < 4 ? (4 - st.spd) * 16 : 0)
+        - (st.rng >= 7 && st.str < 6 ? 14 : 0)
+    },
+    'Танк': {
+      role: 'Защитник / Контроль', mod: { hp: 4, rng: -1, int: -1 },
+      score: st => st.hp * 3.8 + st.str * 2.4 + st.spd * 1.2
+        - (st.hp < 7 ? (7 - st.hp) * 15 : 0)
+        - (st.str < 5 ? (5 - st.str) * 12 : 0)
+        - (st.spd < 4 ? (4 - st.spd) * 12 : 0)
+    },
+    'Вор': {
+      role: 'Крит-ДПС / Мобильность', mod: { spd: 4, lck: 1, str: -1, hp: -1 },
+      score: st => st.spd * 3.4 + st.rng * 3.0 + st.lck * 2.2 + st.str * 0.6
+        - (st.spd < 7 ? (7 - st.spd) * 12 : 0)
+        - (st.rng < 6 ? (6 - st.rng) * 14 : 0)
+        - (st.hp < 4 ? (4 - st.hp) * 14 : 0)
+    },
+    'Охотник': {
+      role: 'Снайпер / Дальний ДПС', mod: { rng: 3, lck: 2, hp: -1, spd: -2 },
+      score: st => st.rng * 4.0 + st.lck * 2.0 + st.spd * 1.2 + st.int * 0.8
+        - (st.rng < 6 ? (6 - st.rng) * 18 : 0)
+        - (st.spd < 4 ? (4 - st.spd) * 14 : 0)
+        - (st.hp < 4 ? (4 - st.hp) * 12 : 0)
+        - (st.str >= 7 && st.rng < 6 ? 14 : 0)
+    },
+    'Маг': {
+      role: 'Маг. AoE ДПС', mod: { int: 2, cha: 2, hp: -1, str: -1 },
+      score: st => st.int * 3.6 + st.cha * 2.8 + st.rng * 0.8
+        - (st.int < 6 ? (6 - st.int) * 16 : 0)
+        - (st.cha < 5 ? (5 - st.cha) * 12 : 0)
+        - (st.hp < 5 ? (5 - st.hp) * 14 : 0)
+        - (st.str >= 7 && st.int < 6 ? 12 : 0)
+    },
+    'Клирик': {
+      role: 'Хил / Поддержка', mod: { cha: 2, hp: 2, rng: -1, spd: -1 },
+      score: st => st.cha * 3.2 + st.int * 2.4 + st.str * 2.4 + st.spd * 1.4
+        - (st.cha < 6 ? (6 - st.cha) * 13 : 0)
+        - (st.str < 5 ? (5 - st.str) * 12 : 0)
+        - (st.spd < 5 ? (5 - st.spd) * 14 : 0)
+        - (st.hp < 5 ? (5 - st.hp) * 12 : 0)
+    },
+    'Друид': {
+      role: 'Хил / Призыв Вороны', mod: { cha: 3, lck: 1, hp: -2 },
+      score: st => st.cha * 3.2 + st.int * 2.4 + st.str * 2.2 + st.lck * 1.0
+        - (st.cha < 6 ? (6 - st.cha) * 13 : 0)
+        - (st.hp < 5 ? (5 - st.hp) * 18 : 0)
+        - (st.spd < 4 ? (4 - st.spd) * 10 : 0)
+    },
+    'Экстрасенс': {
+      role: 'Контроль / Телекинез', mod: { int: 1, cha: 1, spd: 1, hp: -1 },
+      score: st => st.int * 3.4 + st.cha * 2.8 + st.rng * 1.6
+        - (Math.max(st.int, st.cha) < 6 ? 15 : 0)
+        - (st.hp < 4 ? (4 - st.hp) * 12 : 0)
+        - (st.str >= 7 ? 10 : 0)
+    },
+    'Некромант': {
+      role: 'Вампир / Дальний ДПС', mod: { hp: 2, cha: 1, str: -2 },
+      score: st => st.hp * 3.0 + st.int * 2.8 + st.cha * 2.2 + st.rng * 1.4
+        - (st.hp < 6 ? (6 - st.hp) * 14 : 0)
+        - (Math.max(st.int, st.cha) < 5 ? 12 : 0)
+        - (st.rng < 4 ? (4 - st.rng) * 10 : 0)
+    },
+    'Инженер': {
+      role: 'Турели / Дальний ДПС', mod: { int: 4, cha: -1, lck: -1 },
+      score: st => st.int * 3.4 + st.cha * 2.8 + st.rng * 2.0
+        - (st.int < 7 ? (7 - st.int) * 14 : 0)
+        - (st.cha < 5 ? (5 - st.cha) * 15 : 0)
+        - (st.hp < 5 ? (5 - st.hp) * 12 : 0)
+    },
+    'Монах': {
+      role: 'Гибрид / Стойки', mod: { int: 2, cha: 2, str: -1, rng: -1 },
+      score: st => st.str * 2.5 + st.rng * 2.5 + st.int * 2.0 + st.cha * 1.8
+        - (st.str < 5 ? (5 - st.str) * 12 : 0)
+        - (st.rng < 5 ? (5 - st.rng) * 12 : 0)
+        - (st.hp < 5 ? (5 - st.hp) * 12 : 0)
+    },
+    'Шут': {
+      role: 'Джокер / Баланс', mod: {},
+      score: st => {
+        const vals = new Array(st.str, st.rng, st.hp, st.int, st.spd, st.cha, st.lck);
+        const avg = vals.reduce((a, b) => a + b, 0) / 7;
+        const spread = vals.reduce((a, b) => a + Math.abs(b - avg), 0);
+        const minSt = Math.min.apply(null, vals);
+        return avg * 7.2 + st.lck * 1.6 - spread * 2.4 - (minSt < 4 ? (4 - minSt) * 12 : 0);
+      }
+    }
   };
 
   const ROLE_GROUPS = {
-    front: new Array('Танк', 'Мясник', 'Воин', 'Монах'),
-    heal:  new Array('Клирик', 'Друид', 'Инженер', 'Мясник'), range: new Array('Охотник', 'Маг', 'Экстрасенс', 'Инженер', 'Некромант'),
-flex:  new Array('Вор', 'Монах', 'Воин', 'Шут', 'Без ошейника')
-};
+    tank:     new Array('Танк', 'Мясник', 'Воин', 'Монах'),
+    fullHeal: new Array('Клирик', 'Друид'),
+    halfHeal: new Array('Мясник', 'Инженер'),
+    dps:      new Array('Воин', 'Охотник', 'Маг', 'Вор', 'Мясник', 'Некромант', 'Инженер'),
+    meleeDps: new Array('Воин', 'Мясник', 'Монах'),
+    rangeDps: new Array('Охотник', 'Маг', 'Вор', 'Некромант', 'Инженер'),
+    utility:  new Array('Экстрасенс', 'Шут', 'Монах', 'Без ошейника')
+  };
 function isCatExpeditionReady(c) {
     if (!c || c.alive === false || c.alive === '0') return false;
     if (c.isKitten || (Array.isArray(c.traitIds) && c.traitIds.includes('d_eternal_youth'))) return false;
@@ -1984,16 +2170,26 @@ function isCatExpeditionReady(c) {
   function evalSquadCombo(team, routeBossKeys) {
     let total = team.reduce((acc, m) => acc + m.catScore, 0);
     const clsList = team.map(m => m.cls);
-    const hasFront = clsList.some(c => ROLE_GROUPS.front.includes(c));
-    const hasHeal  = clsList.some(c => ROLE_GROUPS.heal.includes(c));
-    const hasRange = clsList.some(c => ROLE_GROUPS.range.includes(c));
-    const hasFlex  = clsList.some(c => ROLE_GROUPS.flex.includes(c));
-    if (hasFront) total += 20;
-    if (hasHeal)  total += 26;
-    if (hasRange) total += 16;
-    if (hasFlex)  total += 10;
-    if (!hasHeal) total -= 34;
-    if (!hasFront) total -= 24;
+    const tankCnt     = clsList.filter(c => ROLE_GROUPS.tank.includes(c)).length;
+    const fullHealCnt = clsList.filter(c => ROLE_GROUPS.fullHeal.includes(c)).length;
+    const halfHealCnt = clsList.filter(c => ROLE_GROUPS.halfHeal.includes(c)).length;
+    const dpsCnt      = clsList.filter(c => ROLE_GROUPS.dps.includes(c)).length;
+    const meleeDpsCnt = clsList.filter(c => ROLE_GROUPS.meleeDps.includes(c)).length;
+    const rangeDpsCnt = clsList.filter(c => ROLE_GROUPS.rangeDps.includes(c)).length;
+    const utilCnt     = clsList.filter(c => ROLE_GROUPS.utility.includes(c)).length;
+
+    if (tankCnt >= 1) total += 28; else total -= 85;
+    if (fullHealCnt >= 1) total += 34;
+    else if (halfHealCnt >= 2) total += 14;
+    else if (halfHealCnt === 1) total -= 35;
+    else total -= 85;
+
+    if (dpsCnt >= 2) total += 42;
+    else if (dpsCnt === 1) total -= 65;
+    else total -= 130;
+
+    if (meleeDpsCnt >= 1 && rangeDpsCnt >= 1) total += 20;
+    if (utilCnt >= 2) total -= (utilCnt - 1) * 75;
 
     const has = c => clsList.includes(c);
     if ((has('Танк') || has('Экстрасенс')) && has('Охотник')) total += 10;
@@ -2027,14 +2223,14 @@ function isCatExpeditionReady(c) {
             const stp = getNextStepMarkPriority(cl, bk);
             if (stp.pts > 0) { routePts += stp.pts; stepsHit++; }
           });
-          if (stepsHit > 0) total += 16 + routePts;
+          if (stepsHit > 0) total += 10 + Math.round(routePts * 0.65);
         } else {
           let missingOnRoute = 0;
           routeBossKeys.forEach(bk => {
             if (needsMarkForBoss(cl, bk, mType)) missingOnRoute++;
           });
           if (missingOnRoute > 0) {
-            total += 28 + missingOnRoute * 18;
+            total += 18 + missingOnRoute * 14;
           }
         }
       });
@@ -2369,7 +2565,7 @@ el('div', { css: 'display:flex;align-items:center;gap:4px' }, new Array(makeColl
     cls: 'tag',
     css: 'font-size:10px;font-weight:700;background:rgba(198,120,221,0.25);color:#f0b8ff;border-color:#c678dd',
     title: titleAll,
-    txt: slots.length ? ('🐛 Не сможет носить броню на: ' + slots.join(', ')) : ('🐛 ' + pars.map(p => p.name).join(', '))
+    txt: (() => { const sets = getCatParasiteSets(c); const setStr = sets.map(s => s.active ? ('☣️ Сет «' + s.name + '» (3/3)' + (s.effect ? ': ' + s.effect : '')) : ('🧩 Сет «' + s.name + '» (' + s.armorCnt + '/3)')).join(' • '); const blkStr = slots.length ? ('🐛 Не сможет носить броню на: ' + slots.join(', ')) : ('🐛 ' + pars.map(p => p.name).join(', ')); return setStr ? (blkStr + ' | ' + setStr) : blkStr; })()
   });
 })(), el('button', { type: 'button', cls: 'btn-s sec', css: 'width:auto;padding:1px 6px;font-size:11px;' + (pinnedSlots[idx] && pinnedSlots[idx].catId === c.id ? 'border-color:#8ce89c;background:rgba(140,232,156,0.22);color:#8ce89c' : ''), txt: (pinnedSlots[idx] && pinnedSlots[idx].catId === c.id) ? '🔒' : '🔓', title: 'Зафиксировать/открепить кота в этой роли', onclick: () => { if (pinnedSlots[idx] && pinnedSlots[idx].catId === c.id) delete pinnedSlots[idx]; else pinnedSlots[idx] = { catId: c.id, cls: slot.cls }; renderSquadTab(body); } }), el('button', { type: 'button', cls: 'c-del', txt: '×', title: 'Исключить кота и сразу найти замену', onclick: () => { delete pinnedSlots[idx]; bannedSquadCatIds.add(c.id); runSquadBuilder(); renderSquadTab(body); } })))
 )),
@@ -2866,7 +3062,7 @@ body.appendChild(layout);
   }
 
   function hasInvalidTraitFields(t) {
-    if (!t || t.type === 'dis') return false;
+    if (!t || t.type === 'dis') return false; if (Array.isArray(t.effects) && t.effects.some(ef => ef && ef.stackRaw !== undefined)) return false;
     if (t.statMods) {
       const badMod = STATS.some(s => {
         const raw = t.statMods[s.k];
@@ -2887,22 +3083,36 @@ body.appendChild(layout);
     return false;
   }
 
-  function normalizeEffVal(raw) {
-    const s = String(raw || '').trim().replace(',', '.').replace(/[–—]/g, '-');
-    const rm = s.match(/^(\d+(?:\.\d+)?)\s*-\s*(\d+(?:\.\d+)?)\s*(%)?$/);
-    if (rm) {
-      const a = Number(rm.at(1)), b = Number(rm.at(2)), isPct = Boolean(rm.at(3));
-      const avg = Math.round(((a + b) / 2) * 100) / 100;
-      return { display: a + '-' + b + (isPct ? '%' : ''), num: avg, isPct: isPct };
+    function normalizeEffPair(rawStacks, rawChance) {
+    const stS = String(rawStacks || '').trim().replace(',', '.');
+    const chS = String(rawChance || '').trim().replace(',', '.').replace(/%/g, '');
+    let isInf = false, num = 1, stDisp = '';
+    if (!stS || stS === '∞' || stS.toLowerCase() === 'inf') {
+      isInf = true; num = 1.6; stDisp = '∞';
+    } else {
+      const rm = stS.match(/^(\d+(?:\.\d+)?)\s*-\s*(\d+(?:\.\d+)?)$/);
+      if (rm) {
+        num = Math.round(((Number(rm.at(1)) + Number(rm.at(2))) / 2) * 100) / 100;
+        stDisp = rm.at(1) + '-' + rm.at(2);
+      } else {
+        const m = stS.match(/^([+-]?\d+(?:\.\d+)?)$/);
+        if (m) { num = Math.abs(Number(m.at(1))); stDisp = String(Number(m.at(1))); }
+        else { stDisp = stS; num = 1; }
+      }
     }
-    const m = s.match(/^([+-]?\d+(?:\.\d+)?)\s*(%)?$/);
-    if (!m) return { display: s, num: 0, isPct: false };
-    const num = Number(m.at(1));
-    const isPct = Boolean(m.at(2));
-    return { display: num + (isPct ? '%' : ''), num: num, isPct: isPct };
+    let chance = 100;
+    if (chS !== '') {
+      const cn = Number(chS);
+      if (!isNaN(cn)) chance = Math.max(1, Math.min(100, cn));
+    }
+    const dispParts = new Array();
+    if (stDisp && stDisp !== '∞') dispParts.push(stDisp);
+    else if (isInf) dispParts.push('постоянно');
+    if (chance < 100) dispParts.push('(' + chance + '%)');
+    return { stackRaw: stDisp, chanceRaw: chance < 100 ? String(chance) : '', valDisplay: dispParts.join(' '), num: num, chance: chance, isInf: isInf };
   }
 
-  function buildTraitAutoDesc(statMods, effects, manualDesc, grantClass, blockedSlot) { if (blockedSlot && blockedSlot !== 'none') manualDesc = ('Блокирует слот: ' + blockedSlot + (manualDesc ? ' • ' + manualDesc : '')); if (grantClass && grantClass !== 'none') manualDesc = ('Способности: ' + grantClass + (manualDesc ? ' • ' + manualDesc : ''));
+  function formatEffListText(arr) { return (arr || new Array()).filter(ef => ef && ef.status).map(ef => { const tr = MUT_TRIGGERS.find(x => x.v === ef.trigger); const stShort = String(ef.status).replace(/\s*\([^)]*\)/, ''); return (tr ? tr.l + ': ' : '') + stShort + (ef.valDisplay ? ' ' + ef.valDisplay : ''); }).join(', '); } function buildTraitAutoDesc(statMods, effects, manualDesc, grantClass, blockedSlot, setName, setEffect, setEffects) { const seTxt = formatEffListText(setEffects) || setEffect; if (setName) manualDesc = ('Набор «' + setName + '»' + (seTxt ? ' (3/3: ' + seTxt + ')' : '') + (manualDesc ? ' • ' + manualDesc : '')); if (blockedSlot && blockedSlot !== 'none') manualDesc = ('Блокирует слот: ' + blockedSlot + (manualDesc ? ' • ' + manualDesc : '')); if (grantClass && grantClass !== 'none') manualDesc = ('Способности: ' + grantClass + (manualDesc ? ' • ' + manualDesc : ''));
     const parts = new Array();
     if (statMods) {
       STATS.forEach(s => {
@@ -2925,14 +3135,25 @@ body.appendChild(layout);
     return autoTxt || mTxt || 'Без описания';
   }
 
-  function createTraitStructEditor(initMods, initEffects, initGrantClass, initBlockedSlot) { let grantCls = initGrantClass || 'none'; let blkSlot = initBlockedSlot || 'none';
+  function createTraitStructEditor(initMods, initEffects, initGrantClass, initBlockedSlot, initSetName, initSetEffect, initSetIsBad, initSetEffects, initPartnerIds, curEditId) {
+    let grantCls = initGrantClass || 'none';
+    let blkSlot = initBlockedSlot || 'none';
+    let sName = initSetName || '';
+    let sEff = initSetEffect || '';
+    const partnerSet = new Set(Array.isArray(initPartnerIds) ? initPartnerIds.filter(id => id && id !== curEditId) : new Array());
+    const setEffects = Array.isArray(initSetEffects) ? initSetEffects.map(e => Object.assign({}, e)) : new Array();
     const mods = Object.assign({ str: 0, rng: 0, hp: 0, int: 0, spd: 0, cha: 0, lck: 0 }, initMods || {});
     const effects = Array.isArray(initEffects) ? initEffects.map(e => Object.assign({}, e)) : new Array();
 
     const wrap = el('div', { css: 'background:rgba(0,0,0,0.22);border:1px solid var(--brd);border-radius:5px;padding:6px;margin-bottom:6px' });
     wrap.appendChild(el('div', { css: 'font-size:10px;color:var(--acc);font-weight:700;margin-bottom:4px', txt: '📊 Модификаторы характеристик (если есть):' }));
 
-    const applyModColor = (elInp, val) => { if (val > 0) { elInp.style.color = '#8ce89c'; elInp.style.borderColor = 'rgba(140,232,156,0.55)'; elInp.style.fontWeight = '700'; } else if (val < 0) { elInp.style.color = '#e06c75'; elInp.style.borderColor = 'rgba(224,108,117,0.55)'; elInp.style.fontWeight = '700'; } else { elInp.style.color = 'var(--txt)'; elInp.style.borderColor = 'var(--brd)'; elInp.style.fontWeight = '400'; } }; const stRow = el('div', { css: 'display:grid;grid-template-columns:repeat(7,1fr);gap:3px;margin-bottom:6px' });
+    const applyModColor = (elInp, val) => {
+      if (val > 0) { elInp.style.color = '#8ce89c'; elInp.style.borderColor = 'rgba(140,232,156,0.55)'; elInp.style.fontWeight = '700'; }
+      else if (val < 0) { elInp.style.color = '#e06c75'; elInp.style.borderColor = 'rgba(224,108,117,0.55)'; elInp.style.fontWeight = '700'; }
+      else { elInp.style.color = 'var(--txt)'; elInp.style.borderColor = 'var(--brd)'; elInp.style.fontWeight = '400'; }
+    };
+    const stRow = el('div', { css: 'display:grid;grid-template-columns:repeat(7,1fr);gap:3px;margin-bottom:6px' });
     STATS.forEach(s => {
       const inp = el('input', {
         type: 'text', inputmode: 'numeric', value: String(mods[s.k] || 0),
@@ -2941,7 +3162,8 @@ body.appendChild(layout);
         oninput: e => {
           const clean = sanitizeIntInput(e.target.value, -12, 12, true);
           e.target.value = clean;
-          const vNum = (clean === '' || clean === '-') ? 0 : Number(clean); mods[s.k] = vNum; applyModColor(inp, vNum);
+          const vNum = (clean === '' || clean === '-') ? 0 : Number(clean);
+          mods[s.k] = vNum; applyModColor(inp, vNum);
         },
         onblur: e => {
           const clean = sanitizeIntInput(e.target.value, -12, 12, true);
@@ -2950,27 +3172,74 @@ body.appendChild(layout);
           mods[s.k] = finalV; applyModColor(inp, finalV);
         }
       });
-      applyModColor(inp, Number(mods[s.k] || 0)); stRow.appendChild(el('div', { css: 'text-align:center' }, new Array(
+      applyModColor(inp, Number(mods[s.k] || 0));
+      stRow.appendChild(el('div', { css: 'text-align:center' }, new Array(
         el('div', { css: 'font-size:9px;color:var(--mut)', txt: s.l.slice(0, 3) }),
         inp
       )));
     });
     wrap.appendChild(stRow);
 
+    function makeEffectRowUI(ef, listRef, redrawFn) {
+      if (ef.stackRaw === undefined) {
+        const oldD = String(ef.valDisplay || ef.valRaw || '');
+        if (oldD.includes('%')) { ef.stackRaw = '1'; ef.chanceRaw = oldD.replace('%', ''); }
+        else { ef.stackRaw = oldD || '∞'; ef.chanceRaw = ''; }
+      }
+      const trSel = makeSelect(MUT_TRIGGERS, ef.trigger || 'self_start', v => { ef.trigger = v; });
+      trSel.style.fontSize = '10px'; trSel.style.padding = '3px';
+      const stSel = makeSelect(MUT_STATUSES.map(st => ({ v: st, l: st })), ef.status || MUT_STATUSES.at(0), v => { ef.status = v; });
+      stSel.style.fontSize = '10px'; stSel.style.padding = '3px';
+
+      const syncNorm = () => {
+        const norm = normalizeEffPair(ef.stackRaw, ef.chanceRaw);
+        ef.valDisplay = norm.valDisplay; ef.num = norm.num; ef.chance = norm.chance; ef.isInf = norm.isInf;
+      };
+      syncNorm();
+
+      const stInp = el('input', {
+        cls: 'inp', value: ef.stackRaw,
+        title: 'Количество стаков (например 1 или 2) или ∞ для постоянного эффекта',
+        css: 'padding:3px 2px;font-size:11px;text-align:center',
+        oninput: e => { ef.stackRaw = e.target.value; syncNorm(); }
+      });
+      stInp.placeholder = '∞ / 1';
+
+      const chInp = el('input', {
+        cls: 'inp', value: ef.chanceRaw,
+        title: 'Шанс срабатывания в % (пусто или 100 = всегда)',
+        css: 'padding:3px 2px;font-size:11px;text-align:center',
+        oninput: e => {
+          ef.chanceRaw = String(e.target.value || '').replace(/[^0-9]/g, '');
+          e.target.value = ef.chanceRaw;
+          syncNorm();
+        }
+      });
+      chInp.placeholder = '100%';
+
+      const delBtn = el('button', {
+        type: 'button', cls: 'c-del', txt: '×', title: 'Убрать эффект',
+        onclick: () => { const i = listRef.indexOf(ef); if (i >= 0) listRef.splice(i, 1); redrawFn(); }
+      });
+      return el('div', { css: 'display:grid;grid-template-columns:1.05fr 1.35fr 0.42fr 0.46fr auto;gap:3px;align-items:center' }, new Array(trSel, stSel, stInp, chInp, delBtn));
+    }
+
     const effHeader = el('div', { css: 'display:flex;justify-content:space-between;align-items:center;margin-bottom:4px' }, new Array(
-      el('span', { css: 'font-size:10px;color:var(--acc);font-weight:700', txt: '⚡ Боевые статусные эффекты:' }),
+      el('span', { css: 'font-size:10px;color:var(--acc);font-weight:700', txt: '⚡ Боевые статусные эффекты (Триггер • Статус • Стаки/∞ • Шанс%):' }),
       el('button', {
         type: 'button', cls: 'btn-s sec', css: 'width:auto;padding:2px 6px;font-size:10px',
         txt: '+ Добавить эффект',
         onclick: () => {
-          effects.push({ trigger: 'self_start', status: MUT_STATUSES.at(0), valRaw: '1', valDisplay: '1', num: 1, isPct: false });
+          effects.push({ trigger: 'self_start', status: MUT_STATUSES.at(0), stackRaw: '1', chanceRaw: '' });
           drawRows();
         }
       })
     ));
+
     const clsOpts = new Array({ v: 'none', l: '— Нет (обычный)' }).concat(CLASSES.filter(cl => cl !== 'Без ошейника').map(cl => ({ v: cl, l: '🎖️ Способности класса: ' + cl })));
     const clsGrantSel = makeSelect(clsOpts, grantCls, v => { grantCls = v; });
     clsGrantSel.style.fontSize = '11px';
+
     const slotOpts = new Array(
       { v: 'none', l: '— Не блокирует слот брони —' },
       { v: 'Голова', l: '🧢 Голова (шлем)' },
@@ -2981,62 +3250,108 @@ body.appendChild(layout);
     );
     const slotSel = makeSelect(slotOpts, blkSlot, v => { blkSlot = v; });
     slotSel.style.fontSize = '11px';
-    wrap.appendChild(el('div', { css: 'display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-bottom:6px' }, new Array(
-      el('div', null, new Array(el('div', { css: 'font-size:10px;color:#e5c07b;font-weight:700;margin-bottom:3px', txt: '🎯 Способности класса (дефекты):' }), clsGrantSel)),
-      el('div', null, new Array(el('div', { css: 'font-size:10px;color:#c678dd;font-weight:700;margin-bottom:3px', txt: '🔒 Блокирует слот (паразиты):' }), slotSel))
-    ))); wrap.appendChild(effHeader);
 
-    const rowsBox = el('div', { css: 'display:flex;flex-direction:column;gap:4px' });
-    function drawRows() {
-      rowsBox.innerHTML = '';
-      if (!effects.length) {
-        rowsBox.appendChild(el('div', { css: 'font-size:10px;color:var(--mut)', txt: 'Особых эффектов не добавлено (только статы или текст).' }));
+    const setRowsBox = el('div', { css: 'display:flex;flex-direction:column;gap:4px;margin-top:5px' });
+    function drawSetRows() {
+      setRowsBox.innerHTML = '';
+      if (!setEffects.length) {
+        setRowsBox.appendChild(el('div', { css: 'font-size:10px;color:var(--mut)', txt: 'Нажми «+ Эффект сета», чтобы задать статус при сборе комплекта.' }));
         return;
       }
-      effects.forEach((ef, idx) => {
-        const trSel = makeSelect(MUT_TRIGGERS, ef.trigger || 'self_start', v => { ef.trigger = v; });
-        trSel.style.fontSize = '10px'; trSel.style.padding = '3px';
-        const stSel = makeSelect(MUT_STATUSES.map(st => ({ v: st, l: st })), ef.status || MUT_STATUSES.at(0), v => { ef.status = v; });
-        stSel.style.fontSize = '10px'; stSel.style.padding = '3px';
-        const valInp = el('input', {
-          cls: 'inp', value: ef.valDisplay || ef.valRaw || '', placeholder: '2 или 5%',
-          css: 'padding:3px 5px;font-size:11px;text-align:center',
-          oninput: e => {
-            let v = String(e.target.value || '').replace(/[–—−]/g, '-').replace(/,/g, '.').replace(/[^0-9.%+-]/g, '');
-            e.target.value = v;
-            ef.valRaw = v;
-            const norm = normalizeEffVal(v);
-            ef.valDisplay = norm.display; ef.num = norm.num; ef.isPct = norm.isPct;
-          },
-          onblur: e => {
-            const norm = normalizeEffVal(e.target.value);
-            ef.valDisplay = norm.display; ef.num = norm.num; ef.isPct = norm.isPct;
-            e.target.value = norm.display;
-          }
-        });
-        const delBtn = el('button', {
-          type: 'button', cls: 'c-del', txt: '×', title: 'Убрать эффект',
-          onclick: () => { effects.splice(idx, 1); drawRows(); }
-        });
-        rowsBox.appendChild(el('div', { css: 'display:grid;grid-template-columns:1.15fr 1.35fr 0.65fr auto;gap:3px;align-items:center' }, new Array(trSel, stSel, valInp, delBtn)));
-      });
+      setEffects.forEach(ef => { setRowsBox.appendChild(makeEffectRowUI(ef, setEffects, drawSetRows)); });
     }
-    drawRows();
-    wrap.appendChild(rowsBox);
+    drawSetRows();
 
-    return {
-      el: wrap,
-      getData: () => ({
-        statMods: Object.assign({}, mods), grantClass: grantCls, blockedSlot: blkSlot,
-        effects: effects.map(e => {
-          const norm = normalizeEffVal(e.valRaw || e.valDisplay);
-          return { trigger: e.trigger, status: e.status, valDisplay: norm.display, num: norm.num, isPct: norm.isPct };
-        })
-      })
-    };
-  }
+    const partnersBox = el('div', { css: 'margin-top:5px' });
+    const otherPars = state.traits.filter(x => x.type === 'par' && x.id !== curEditId).sort((a, b) => a.name.localeCompare(b.name, 'ru'));
+    function drawPartnerChips() {
+      partnersBox.innerHTML = '';
+      if (!otherPars.length) {
+        partnersBox.appendChild(el('div', { css: 'font-size:10px;color:var(--mut)', txt: 'Других паразитов в базе пока нет — создай их, и здесь появятся кнопки связи в набор.' }));
+        return;
+      }
+      partnersBox.appendChild(el('div', { css: 'font-size:9.5px;color:#d8b4fe;margin-bottom:3px', txt: '🔗 Остальные части этого набора (отметь входящие в комплект):' }));
+      const chWrap = el('div', { cls: 'chips', css: 'margin:0' });
+      otherPars.forEach(op => {
+        const isOn = partnerSet.has(op.id);
+        chWrap.appendChild(el('span', {
+          cls: 'chip' + (isOn ? ' on' : ''),
+          css: isOn ? 'background:rgba(198,120,221,0.3);border-color:#c678dd;color:#fff' : 'font-size:10px',
+          txt: (isOn ? '✓ ' : '+ ') + op.name + (op.blockedSlot && op.blockedSlot !== 'none' ? ' [' + op.blockedSlot + ']' : ''),
+          onclick: () => {
+            if (partnerSet.has(op.id)) partnerSet.delete(op.id);
+            else {
+              partnerSet.add(op.id);
+              if (!sName && op.setName) { sName = op.setName; setNameInp.value = sName; }
+              if (!setEffects.length && Array.isArray(op.setEffects) && op.setEffects.length) {
+                op.setEffects.forEach(item => setEffects.push(Object.assign({}, item)));
+                drawSetRows();
+              }
+            }
+            drawPartnerChips();
+          }
+        }));
+      });
+      partnersBox.appendChild(chWrap);
+    }
+    drawPartnerChips();
 
-  function parseDisorderImpact(t, clsName) {
+    const setNameInp = el('input', {
+      cls: 'inp', value: sName, css: 'font-size:11px;padding:4px 6px',
+      oninput: e => { sName = e.target.value; }
+    });
+    setNameInp.placeholder = 'Название набора (напр. Амеба)';
+
+    const addSetEffBtn = el('button', {
+      type: 'button', cls: 'btn-s sec', css: 'width:auto;padding:4px 8px;font-size:10px;white-space:nowrap',
+      txt: '+ Эффект сета (3/3)',
+      onclick: () => {
+        setEffects.push({ trigger: 'self_start', status: MUT_STATUSES.at(0), stackRaw: '∞', chanceRaw: '' });
+        drawSetRows();
+      }
+    });
+
+    const defOnlyBox = el('div', { css: 'margin-bottom:6px' }, new Array(el('div', { css: 'font-size:10px;color:#e5c07b;font-weight:700;margin-bottom:3px', txt: '🎯 Способности класса (если дефект даёт пул класса):' }), clsGrantSel));
+    const parOnlyBox = el('div', { css: 'background:rgba(198,120,221,0.08);border:1px solid rgba(198,120,221,0.3);border-radius:5px;padding:7px;margin-bottom:6px' }, new Array(
+      el('div', { css: 'margin-bottom:6px' }, new Array(el('div', { css: 'font-size:10px;color:#c678dd;font-weight:700;margin-bottom:3px', txt: '🔒 Блокирует слот брони (штраф −12 за потерю слота):' }), slotSel)), el('div', { css: 'font-size:10px;color:#e0aaff;font-weight:700;margin-bottom:4px', txt: '☣️ Набор паразитов (срабатывает при сборе всех частей комплекта):' }),
+el('div', { css: 'display:flex;gap:5px;align-items:center' }, new Array(setNameInp, addSetEffBtn)),
+partnersBox,
+setRowsBox
+));
+const syncCatFields = tp => {
+defOnlyBox.style.display = (tp === 'def') ? 'block' : 'none';
+parOnlyBox.style.display = (tp === 'par') ? 'block' : 'none';
+};
+wrap.append(defOnlyBox, parOnlyBox);
+wrap.appendChild(effHeader);
+const rowsBox = el('div', { css: 'display:flex;flex-direction:column;gap:4px' });
+function drawRows() {
+rowsBox.innerHTML = '';
+if (!effects.length) {
+rowsBox.appendChild(el('div', { css: 'font-size:10px;color:var(--mut)', txt: 'Особых эффектов не добавлено (только статы или текст).' }));
+return;
+}
+effects.forEach(ef => { rowsBox.appendChild(makeEffectRowUI(ef, effects, drawRows)); });
+}
+drawRows();
+wrap.appendChild(rowsBox);
+return {
+el: wrap, syncCat: syncCatFields,
+getData: () => ({
+statMods: Object.assign({}, mods), grantClass: grantCls, blockedSlot: blkSlot,
+setName: sName.trim(), setPartnerIds: Array.from(partnerSet),
+setEffect: formatEffListText(setEffects) || sEff.trim(),
+setEffects: setEffects.map(e => {
+const norm = normalizeEffPair(e.stackRaw, e.chanceRaw);
+return { trigger: e.trigger, status: e.status, stackRaw: norm.stackRaw, chanceRaw: norm.chanceRaw, valDisplay: norm.valDisplay, num: norm.num, chance: norm.chance, isInf: norm.isInf };
+}),
+effects: effects.map(e => {
+const norm = normalizeEffPair(e.stackRaw, e.chanceRaw);
+return { trigger: e.trigger, status: e.status, stackRaw: norm.stackRaw, chanceRaw: norm.chanceRaw, valDisplay: norm.valDisplay, num: norm.num, chance: norm.chance, isInf: norm.isInf };
+})
+})
+};
+}function parseDisorderImpact(t, clsName) {
     const mods = { str: 0, rng: 0, hp: 0, int: 0, spd: 0, cha: 0, lck: 0 };
     let pen = 0;
     const d = String((t && t.desc) || '');
@@ -3075,52 +3390,26 @@ body.appendChild(layout);
   }
   function evalCatTraitCombatBonus(c, clsName) {
     let bonus = 0;
-    const isFront = ROLE_GROUPS.front.includes(clsName);
-    const isMelee = ['Воин', 'Вор', 'Мясник', 'Танк', 'Монах'].includes(clsName);
-    const isDmg = ['Воин', 'Вор', 'Охотник', 'Монах', 'Мясник', 'Маг'].includes(clsName);
-    const isCaster = ['Маг', 'Клирик', 'Друид', 'Экстрасенс', 'Некромант'].includes(clsName);
-
-    const allCombatTraits = (c.traitIds || new Array()).concat(getCatParasiteIds(c)); allCombatTraits.forEach(tid => {
+    getCatParasiteIds(c).forEach(pid => {
+      const pr = state.traits.find(x => x.id === pid);
+      if (pr && pr.blockedSlot && pr.blockedSlot !== 'none') bonus -= 12;
+    });
+    getCatParasiteSets(c).forEach(st => {
+      if (!st.active) return;
+      if (Array.isArray(st.setEffects) && st.setEffects.length) {
+        st.setEffects.forEach(ef => { bonus += scoreSingleCombatEffect(ef, clsName) * 1.4; });
+      } else {
+        bonus += st.isBad ? -45 : 25;
+      }
+    });
+    const allCombatTraits = (c.traitIds || new Array()).concat(getCatParasiteIds(c));
+    allCombatTraits.forEach(tid => {
       const t = state.traits.find(x => x.id === tid);
       if (!t) return;
       if (t.type === 'dis') bonus += parseDisorderImpact(t, clsName).pen;
       if (t.grantClass && t.grantClass !== 'none') bonus += (clsName === 'Без ошейника' ? 14 : 4.5);
       if (!Array.isArray(t.effects)) return;
-
-      t.effects.forEach(ef => {
-        const st = String(ef.status || '');
-        const tr = String(ef.trigger || '');
-        const weight = ef.isPct ? Math.min(12, (ef.num || 0) * 0.22) : Math.min(12, (ef.num || 1) * 2.4);
-        const meleeMult = (tr === 'melee_atk' || tr === 'on_contact') ? (isMelee ? 1.3 : 0.45) : 1.0;
-
-        if (st.includes('Backflip') || st.includes('Energized') || st.includes('Bonus Attack') || st.includes('Bonus Move') || st.includes('All Stats Up')) {
-          bonus += weight * 1.4;
-        } else if (st.includes('Thorns') || st.includes('Kinetic Spikes') || st.includes('Shield') || st.includes('Brace') || st.includes('Reflect') || st.includes('Dodge') || st.includes('Counter Attack')) {
-          bonus += weight * (isFront ? 1.4 : 0.85);
-        } else if (st.includes('Soul Link') || st.includes('Poison') || st.includes('Bleed') || st.includes('Burn') || st.includes('Leeches') || st.includes('Bruise') || st.includes('Marked') || st.includes('Crit') || st.includes('Damage Up')) {
-          bonus += weight * (isDmg ? 1.35 : 0.85) * meleeMult;
-        } else if (st.includes('Fear') || st.includes('Stun') || st.includes('Freeze') || st.includes('Petrify') || st.includes('Immobile') || st.includes('Webbed') || st.includes('Slow') || st.includes('Charmed')) {
-          bonus += weight * (isFront ? 1.25 : 1.0) * meleeMult;
-        } else if (st.includes('Knockback') || st.includes('Pull') || st.includes('Trample')) {
-          bonus += weight * (isMelee ? 1.3 : 0.65) * meleeMult;
-        } else if (st.includes('+Range') || st.includes('Cant Miss')) {
-          bonus += weight * (['Охотник', 'Маг', 'Экстрасенс'].includes(clsName) ? 1.4 : 0.9);
-        } else if (st.includes('+Reach')) {
-          bonus += weight * (isMelee ? 1.35 : 0.4);
-        } else if (st.includes('+Move Range') || st.includes('Jump/Shadowstep')) {
-          bonus += weight * (['Вор', 'Воин', 'Монах', 'Мясник'].includes(clsName) ? 1.35 : 0.9);
-        } else if (st.includes('Mana/Charge') || st.includes('Summon Familiar')) {
-          bonus += weight * (isCaster ? 1.4 : 0.85);
-        } else if (st.includes('Lifesteal/Heal') || st.includes('Health Regen')) {
-          bonus += weight * (isFront ? 1.3 : 0.9);
-        } else if (st.includes('Loot Spawn') || st.includes('Level Up Reroll') || st.includes('Immunity')) {
-          bonus += weight * 1.15;
-        } else if (st.includes('All Stats Down') || st.includes('Madness') || st.includes('Confusion') || st.includes('Miss Chance')) {
-          bonus -= weight * 1.2;
-        } else {
-          bonus += weight * 0.85;
-        }
-      });
+      t.effects.forEach(ef => { bonus += scoreSingleCombatEffect(ef, clsName); });
     });
     return bonus;
   }
@@ -3131,7 +3420,7 @@ body.appendChild(layout);
 
   function hasTraitFilledFields(t) {
     const hasMods = t.statMods && Object.values(t.statMods).some(v => Number(v) !== 0);
-    const hasEffs = (Array.isArray(t.effects) && t.effects.length > 0) || Boolean(t.grantClass && t.grantClass !== 'none');
+    const hasEffs = (Array.isArray(t.effects) && t.effects.length > 0) || Boolean(t.grantClass && t.grantClass !== 'none') || Boolean(t.blockedSlot && t.blockedSlot !== 'none') || Boolean(t.setName);
     return Boolean(hasMods || hasEffs);
   }
 
@@ -3139,17 +3428,44 @@ body.appendChild(layout);
     body.innerHTML = '';
     const trGrid = el('div', { cls: 'split-sticky' }); const trLeft = el('div', { cls: 'sticky-pane' }); const trRight = el('div'); trGrid.append(trLeft, trRight); body.appendChild(trGrid); let editingT = editTraitId ? state.traits.find(x => x.id === editTraitId) : null; if (editingT && editingT.type === 'dis') { editingT = null; editTraitId = null; }
     let tType = editingT ? editingT.type : 'mut';
-    const injCatBox = el('div', { css: 'display:none;background:rgba(255,107,107,0.08);border:1px solid rgba(255,107,107,0.45);border-radius:5px;padding:7px;margin-bottom:6px' });
-    const catInjMods = { str: 0, rng: 0, hp: 0, int: 0, spd: 0, cha: 0, lck: 0 };
-    const catInjGrid = el('div', { css: 'display:grid;grid-template-columns:repeat(7,1fr);gap:3px' }, STATS.map(s => {
-      const mIn = el('input', { type: 'text', inputmode: 'numeric', value: '0', title: s.l + ' (от -12 до +12)', css: 'width:100%;padding:2px;text-align:center;font-size:11px;background:var(--bg);color:var(--txt);border:1px solid var(--brd);border-radius:3px', oninput: e => { const cl = sanitizeIntInput(e.target.value, -12, 12, true); e.target.value = cl; const vn = (cl === '' || cl === '-') ? 0 : Number(cl); catInjMods[s.k] = vn; mIn.style.color = vn < 0 ? '#e06c75' : vn > 0 ? '#8ce89c' : 'var(--txt)'; } });
-      return el('div', { css: 'text-align:center' }, new Array(el('div', { css: 'font-size:9px;color:var(--mut)', txt: s.l.slice(0, 3) }), mIn));
-    }));
-    injCatBox.append(el('label', { cls: 'lbl', css: 'color:#ff9c9c', txt: '🩹 Модификаторы статов за 1 стак травмы (можно несколько):' }), catInjGrid); const fType = makeSelect(new Array({ v: 'mut', l: '🧬 Мутация' }, { v: 'def', l: '⚠️ Врождённый дефект' }, { v: 'par', l: '🐛 Паразит (проклятый слот)' }), tType, v => { tType = v; });
+    const fType = makeSelect(new Array({ v: 'mut', l: '🧬 Мутация' }, { v: 'def', l: '⚠️ Врождённый дефект' }, { v: 'par', l: '🐛 Паразит (проклятый слот)' }), tType, v => { tType = v; structEd.syncCat(v); updateTraitVerdict(); });
     const fName = el('input', { cls: 'inp', value: editingT ? editingT.name : '', placeholder: 'Название...' });
-    const structEd = createTraitStructEditor(editingT ? editingT.statMods : null, editingT ? editingT.effects : null, editingT ? editingT.grantClass : 'none', editingT ? editingT.blockedSlot : 'none');
-    const fDesc = el('input', { cls: 'inp', value: editingT ? editingT.desc : '', placeholder: 'Текстовая заметка (если пусто — заполнится автоматически из конструктора)...' });
+    const structEd = createTraitStructEditor(editingT ? editingT.statMods : null, editingT ? editingT.effects : null, editingT ? editingT.grantClass : 'none', editingT ? editingT.blockedSlot : 'none', editingT ? editingT.setName : '', editingT ? editingT.setEffect : '', editingT ? editingT.setIsBad : true, editingT ? editingT.setEffects : null, editingT ? editingT.setPartnerIds : null, editingT ? editingT.id : '');
+    const fDesc = el('input', { cls: 'inp', value: editingT ? (editingT.manualNote || '') : '', placeholder: 'Текстовая заметка (если пусто — заполнится автоматически из конструктора)...' });
 
+        const verdictBox = el('div', { css: 'padding:6px 8px;border-radius:5px;font-size:11px;font-weight:600;margin-bottom:6px;border:1px solid var(--brd);background:rgba(0,0,0,0.22)' });
+    function updateTraitVerdict() {
+      const stData = structEd.getData();
+      const fakeTrait = { id: '__preview__', type: tType, statMods: stData.statMods, effects: stData.effects, grantClass: stData.grantClass, blockedSlot: stData.blockedSlot, setName: stData.setName, setEffect: stData.setEffect, setEffects: stData.setEffects };
+      const evalForClass = cl => {
+        let sc = 0;
+        if (fakeTrait.statMods) STATS.forEach(s => { sc += Number(fakeTrait.statMods[s.k] || 0) * 2.2; });
+        if (fakeTrait.grantClass && fakeTrait.grantClass !== 'none') sc += 4.5;
+        if (tType === 'par' && fakeTrait.blockedSlot && fakeTrait.blockedSlot !== 'none') sc -= 12; if (tType === 'par' && Array.isArray(fakeTrait.setEffects) && fakeTrait.setEffects.length) { fakeTrait.setEffects.forEach(ef => { sc += scoreSingleCombatEffect(ef, cl) * 0.85; }); }
+        (fakeTrait.effects || new Array()).forEach(ef => { sc += scoreSingleCombatEffect(ef, cl); });
+        return Math.round(sc * 10) / 10;
+      };
+      const dmgSc = evalForClass('Воин');
+      const healSc = evalForClass('Клирик');
+      if (dmgSc > 0 && healSc < 0) {
+        verdictBox.style.cssText = 'padding:6px 8px;border-radius:5px;font-size:11px;font-weight:600;margin-bottom:6px;border:1px solid #e5c07b;background:rgba(229,192,123,0.14);color:#ffd885';
+        verdictBox.textContent = '⚖️ Вердикт алгоритма: полезно бойцам (+' + dmgSc + '), но вредно Клирику/Друиду (' + healSc + ')';
+      } else if (dmgSc > 0 || healSc > 0) {
+        const best = Math.max(dmgSc, healSc);
+        verdictBox.style.cssText = 'padding:6px 8px;border-radius:5px;font-size:11px;font-weight:600;margin-bottom:6px;border:1px solid #8ce89c;background:rgba(91,163,43,0.16);color:#8ce89c';
+        verdictBox.textContent = '✅ Вердикт алгоритма: считает ПОЛЕЗНЫМ (боец: +' + dmgSc + ', хил: +' + healSc + ')';
+      } else if (dmgSc < 0 || healSc < 0) {
+        verdictBox.style.cssText = 'padding:6px 8px;border-radius:5px;font-size:11px;font-weight:600;margin-bottom:6px;border:1px solid #ff6b6b;background:rgba(201,74,74,0.18);color:#ff9c9c';
+        verdictBox.textContent = '⚠️ Вердикт алгоритма: считает ВРЕДНЫМ дебаффом (боец: ' + dmgSc + ', хил: ' + healSc + ')';
+      } else {
+        verdictBox.style.cssText = 'padding:6px 8px;border-radius:5px;font-size:11px;font-weight:600;margin-bottom:6px;border:1px solid var(--brd);background:rgba(0,0,0,0.22);color:var(--mut)';
+        verdictBox.textContent = '➖ Вердикт алгоритма: нейтрально (0 баллов, учитывается только текст)';
+      }
+    }
+    structEd.el.addEventListener('input', updateTraitVerdict);
+    structEd.el.addEventListener('change', updateTraitVerdict);
+    structEd.el.addEventListener('click', () => setTimeout(updateTraitVerdict, 10));
+    updateTraitVerdict();
     const saveBtn = el('button', {
       type: 'button', cls: 'btn-s',
       css: editingT ? 'background:#d19a66;color:#101822' : '',
@@ -3157,14 +3473,28 @@ body.appendChild(layout);
       onclick: () => {
         const name = fName.value.trim(); if (!name) return alert('Введи название!');
         const stData = structEd.getData();
-        const rawNote = editingT && editingT.desc === fDesc.value.trim() ? '' : fDesc.value.trim();
-        const desc = buildTraitAutoDesc(stData.statMods, stData.effects, rawNote || fDesc.value.trim(), stData.grantClass, stData.blockedSlot);
+        const rawNote = fDesc.value.trim();
+        const desc = buildTraitAutoDesc(stData.statMods, stData.effects, rawNote, stData.grantClass, stData.blockedSlot, stData.setName, stData.setEffect, stData.setEffects);
+        const savedId = editingT ? editingT.id : uid();
         if (editingT) {
-          editingT.type = tType; editingT.name = name; editingT.desc = desc;
-          editingT.statMods = stData.statMods; editingT.effects = stData.effects; editingT.grantClass = stData.grantClass; editingT.blockedSlot = stData.blockedSlot;
+          editingT.type = tType; editingT.name = name; editingT.desc = desc; editingT.manualNote = rawNote;
+          editingT.statMods = stData.statMods; editingT.effects = stData.effects; editingT.grantClass = stData.grantClass; editingT.blockedSlot = stData.blockedSlot; editingT.setName = stData.setName; editingT.setEffect = stData.setEffect; editingT.setEffects = stData.setEffects; editingT.setPartnerIds = stData.setPartnerIds;
           editTraitId = null;
         } else {
-          state.traits.push({ id: uid(), type: tType, name: name, desc: desc, statMods: stData.statMods, effects: stData.effects, grantClass: stData.grantClass, blockedSlot: stData.blockedSlot });
+          state.traits.push({ id: savedId, type: tType, name: name, desc: desc, manualNote: rawNote, statMods: stData.statMods, effects: stData.effects, grantClass: stData.grantClass, blockedSlot: stData.blockedSlot, setName: stData.setName, setEffect: stData.setEffect, setEffects: stData.setEffects, setPartnerIds: stData.setPartnerIds });
+        }
+        if (tType === 'par' && Array.isArray(stData.setPartnerIds) && stData.setPartnerIds.length) {
+          const allGroup = new Set(new Array(savedId).concat(stData.setPartnerIds));
+          allGroup.forEach(gid => {
+            const gt = state.traits.find(x => x.id === gid);
+            if (!gt) return;
+            gt.setPartnerIds = Array.from(allGroup).filter(x => x !== gid);
+            if (stData.setName) gt.setName = stData.setName;
+            if (Array.isArray(stData.setEffects) && stData.setEffects.length) {
+              gt.setEffects = stData.setEffects.map(x => Object.assign({}, x));
+              gt.setEffect = stData.setEffect;
+            }
+          });
         }
         save(); renderTraitsTab(body);
       }
@@ -3174,8 +3504,8 @@ body.appendChild(layout);
     trLeft.appendChild(el('div', { cls: 'box', css: 'margin-bottom:0;' + (editingT ? 'border-color:#e5c07b' : '') }, new Array(
       el('div', { css: 'font-weight:700;color:' + (editingT ? '#e5c07b' : 'var(--acc)') + ';margin-bottom:6px', txt: editingT ? '✏️ Редактирование: ' + editingT.name : 'Добавить новую мутацию / дефект / болезнь' }),
       el('div', { cls: 'grid2', css: 'margin-bottom:6px' }, new Array(el('div', null, new Array(el('label', { cls: 'lbl', txt: 'Категория' }), fType)), el('div', null, new Array(el('label', { cls: 'lbl', txt: 'Название' }), fName)))),
-      structEd.el,
-      el('div', { css: 'margin-bottom:6px' }, new Array(el('label', { cls: 'lbl', txt: 'Описание / доп. текст' }), fDesc)),
+      structEd.el, (() => { structEd.syncCat(tType); return null; })(),
+      el('div', { css: 'margin-bottom:6px' }, new Array(el('label', { cls: 'lbl', txt: 'Описание / доп. текст' }), fDesc)), verdictBox,
       el('div', { css: 'display:flex;gap:6px' }, new Array(saveBtn, cancelBtn))
     )));
 
@@ -3314,7 +3644,7 @@ body.appendChild(layout);
             e.stopPropagation();
             if (confirm('Удалить «' + t.name + '»?')) {
               state.traits = state.traits.filter(x => x.id !== t.id);
-              state.cats.forEach(c => { c.traitIds = (c.traitIds || new Array()).filter(id => id !== t.id); if (Array.isArray(c.parasiteIds)) c.parasiteIds = c.parasiteIds.filter(id => id !== t.id); if (c.parasiteId === t.id) delete c.parasiteId; });
+              state.cats.forEach(c => { c.traitIds = (c.traitIds || new Array()).filter(id => id !== t.id); if (Array.isArray(c.parasiteIds)) c.parasiteIds = c.parasiteIds.filter(id => id !== t.id); if (c.parasiteId === t.id) delete c.parasiteId; }); state.traits.forEach(x => { if (Array.isArray(x.setPartnerIds)) x.setPartnerIds = x.setPartnerIds.filter(id => id !== t.id); });
               if (editTraitId === t.id) editTraitId = null;
               save(); drawFilteredTraits();
             }
@@ -3331,7 +3661,7 @@ body.appendChild(layout);
               isUnfilledMut ? el('span', { css: 'padding:1px 6px;border-radius:4px;font-size:10px;font-weight:700;background:rgba(255,75,75,0.28);color:#ff8585;border:1.5px solid #ff5555', txt: '❗ Не заполнены поля' }) : null, hasInvalidTraitFields(t) ? el('span', { css: 'padding:1px 6px;border-radius:4px;font-size:10px;font-weight:700;background:rgba(255,50,50,0.34);color:#ff9c9c;border:1.5px solid #ff4d4d', txt: '⚠️ Неправильно заполнены поля ручного ввода' }) : null
             )),
             el('div', { cls: 'sub', css: 'margin-top:2px', txt: t.desc })
-          )), lockTag || el('button', { type: 'button', cls: 'c-del', txt: '×', title: 'Удалить', onclick: e => { e.stopPropagation(); if (confirm('Удалить «' + t.name + '»?')) { state.traits = state.traits.filter(x => x.id !== t.id); state.cats.forEach(c => { c.traitIds = (c.traitIds || new Array()).filter(id => id !== t.id); if (Array.isArray(c.parasiteIds)) c.parasiteIds = c.parasiteIds.filter(id => id !== t.id); if (c.parasiteId === t.id) delete c.parasiteId; }); if (editTraitId === t.id) editTraitId = null; save(); drawFilteredTraits(); } } }) )));
+          )), lockTag || el('button', { type: 'button', cls: 'c-del', txt: '×', title: 'Удалить', onclick: e => { e.stopPropagation(); if (confirm('Удалить «' + t.name + '»?')) { state.traits = state.traits.filter(x => x.id !== t.id); state.cats.forEach(c => { c.traitIds = (c.traitIds || new Array()).filter(id => id !== t.id); if (Array.isArray(c.parasiteIds)) c.parasiteIds = c.parasiteIds.filter(id => id !== t.id); if (c.parasiteId === t.id) delete c.parasiteId; }); state.traits.forEach(x => { if (Array.isArray(x.setPartnerIds)) x.setPartnerIds = x.setPartnerIds.filter(id => id !== t.id); }); if (editTraitId === t.id) editTraitId = null; save(); drawFilteredTraits(); } } }) )));
       });
     }
 
@@ -3377,6 +3707,23 @@ render();
 </script>
 </body>
 </html>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 
 
