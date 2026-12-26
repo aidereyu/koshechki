@@ -243,7 +243,7 @@
     if (st.includes('+Move Range') || st.includes('Jump/Shadowstep')) return weight * (['Вор', 'Воин', 'Монах', 'Мясник'].includes(clsName) ? 1.35 : 0.9);
     if (st.includes('Mana/Charge') || st.includes('Summon Familiar')) return weight * (isCaster ? 1.4 : 0.85);
     if (st.includes('Lifesteal/Heal') || st.includes('Health Regen')) return weight * (isFront ? 1.3 : 0.9);
-    if (st.includes('Loot Spawn') || st.includes('Level Up Reroll') || st.includes('Immunity')) return weight * 1.15;
+    if (st.includes('Loot Spawn') || st.includes('Parasite Spawn') || st.includes('Level Up Reroll') || st.includes('Immunity')) return weight * 1.15;
     return weight * 0.85;
   }
 
@@ -2608,7 +2608,7 @@ if (Array.isArray(state.activeExpedition) && state.activeExpedition.length > 0) 
       state.activeExpedition.forEach((entry, eIdx) => {
         const c = catById(entry.catId);
         if (!c) return;
-        if (!Array.isArray(entry.gainedTraitIds)) entry.gainedTraitIds = new Array(); if (!entry.gainedInjuries || typeof entry.gainedInjuries !== 'object') entry.gainedInjuries = {}; if (!entry.gainedLevelStats || typeof entry.gainedLevelStats !== 'object') entry.gainedLevelStats = {};
+        if (!Array.isArray(entry.gainedTraitIds)) entry.gainedTraitIds = new Array(); if (!Array.isArray(entry.gainedParasiteIds)) entry.gainedParasiteIds = new Array(); if (!entry.gainedInjuries || typeof entry.gainedInjuries !== 'object') entry.gainedInjuries = {}; if (!entry.gainedLevelStats || typeof entry.gainedLevelStats !== 'object') entry.gainedLevelStats = {};
         const gIco = c.gender === 'F' ? '♀' : c.gender === '?' ? '?' : '♂';
         const gCol = c.gender === 'F' ? '#f48fb1' : c.gender === '?' ? '#c678dd' : '#66c0f4';
 
@@ -2641,7 +2641,7 @@ if (Array.isArray(state.activeExpedition) && state.activeExpedition.length > 0) 
             pickerSlot.style.display = 'block';
             return;
           }
-          const typeTitle = tp === 'mut' ? '🧬 Добавить мутацию' : tp === 'def' ? '⚠️ Добавить дефект' : '🦠 Добавить расстройство';
+          const typeTitle = tp === 'mut' ? '🧬 Добавить мутацию' : tp === 'def' ? '⚠️ Добавить дефект' : tp === 'par' ? '🐛 Добавить паразита' : '🦠 Добавить расстройство';
           pickerSlot.appendChild(el('div', { css: 'font-size:11px;font-weight:700;color:var(--acc);margin-bottom:4px', txt: typeTitle }));
 
           const searchIn = el('input', { cls: 'inp', placeholder: '🔍 Поиск по названию...', css: 'margin-bottom:4px;font-size:11px;padding:4px 6px' });
@@ -2651,14 +2651,13 @@ if (Array.isArray(state.activeExpedition) && state.activeExpedition.length > 0) 
             chipsWrap.innerHTML = '';
             const q = searchIn.value.trim().toLowerCase();
             state.traits.filter(t => t.type === tp && (!q || t.name.toLowerCase().includes(q))).sort((a, b) => a.name.localeCompare(b.name, 'ru')).forEach(t => {
-              const already = (c.traitIds && c.traitIds.includes(t.id)) || entry.gainedTraitIds.includes(t.id);
+              const already = tp === 'par' ? (getCatParasiteIds(c).includes(t.id) || entry.gainedParasiteIds.includes(t.id)) : ((c.traitIds && c.traitIds.includes(t.id)) || entry.gainedTraitIds.includes(t.id));
               chipsWrap.appendChild(el('span', {
                 cls: 'chip' + (tp === 'dis' ? ' dis' : '') + (already ? ' on' : ''),
                 txt: t.name + (already ? ' ✓' : ''),
                 title: t.desc,
                 onclick: () => {
-                  if (!entry.gainedTraitIds.includes(t.id) && !(c.traitIds && c.traitIds.includes(t.id))) {
-                    entry.gainedTraitIds.push(t.id);
+                  if (!already) { if (tp === 'par') entry.gainedParasiteIds.push(t.id); else entry.gainedTraitIds.push(t.id);
                     save(); renderSquadTab(body);
                   }
                 }
@@ -2669,19 +2668,18 @@ if (Array.isArray(state.activeExpedition) && state.activeExpedition.length > 0) 
           drawList();
           pickerSlot.append(searchIn, chipsWrap);
 
-          if (tp === 'mut' || tp === 'def') {
+          if (tp === 'mut' || tp === 'def' || tp === 'par') {
             const quickRow = el('div', { css: 'display:flex;gap:4px;margin-top:5px;padding-top:5px;border-top:1px solid var(--brd)' });
-            const newNameInp = el('input', { cls: 'inp', placeholder: tp === 'mut' ? 'Новая мутация...' : 'Новый дефект...', css: 'font-size:11px;padding:3px 6px' });
+            const newNameInp = el('input', { cls: 'inp', placeholder: tp === 'mut' ? 'Новая мутация...' : tp === 'def' ? 'Новый дефект...' : 'Новый паразит...', css: 'font-size:11px;padding:3px 6px' });
             const doQuickCreate = () => {
               const nm = (newNameInp.value.trim() || searchIn.value.trim());
               if (!nm) { newNameInp.focus(); return; }
               let targetT = state.traits.find(x => x.type === tp && x.name.toLowerCase() === nm.toLowerCase());
               if (!targetT) {
-                targetT = { id: uid(), type: tp, name: nm, desc: 'Получено в приключении' };
+                targetT = tp === 'par' ? { id: uid(), type: 'par', name: nm, desc: 'Получено в приключении', statMods: { str: 0, rng: 0, hp: 0, int: 0, spd: 0, cha: 0, lck: 0 }, effects: new Array(), grantClass: 'none', blockedSlot: 'none' } : { id: uid(), type: tp, name: nm, desc: 'Получено в приключении' };
                 state.traits.push(targetT);
               }
-              if (!entry.gainedTraitIds.includes(targetT.id) && !(c.traitIds && c.traitIds.includes(targetT.id))) {
-                entry.gainedTraitIds.push(targetT.id);
+              if (tp === 'par') { if (!entry.gainedParasiteIds.includes(targetT.id) && !getCatParasiteIds(c).includes(targetT.id)) entry.gainedParasiteIds.push(targetT.id); } else if (!entry.gainedTraitIds.includes(targetT.id) && !(c.traitIds && c.traitIds.includes(targetT.id))) { entry.gainedTraitIds.push(targetT.id);
               }
               save(); renderSquadTab(body);
             };
@@ -2701,11 +2699,11 @@ if (Array.isArray(state.activeExpedition) && state.activeExpedition.length > 0) 
         const addBtnsRow = el('div', { css: 'display:flex;gap:4px;flex-wrap:wrap;margin-top:5px' }, new Array(
           el('button', { type: 'button', cls: 'btn-s sec', css: 'width:auto;padding:2px 7px;font-size:10px', txt: '+ 🧬 Мутация', onclick: () => toggleTraitPicker('mut') }),
           el('button', { type: 'button', cls: 'btn-s sec', css: 'width:auto;padding:2px 7px;font-size:10px', txt: '+ ⚠️ Дефект', onclick: () => toggleTraitPicker('def') }),
-          el('button', { type: 'button', cls: 'btn-s sec', css: 'width:auto;padding:2px 7px;font-size:10px', txt: '+ 🦠 Расстройство', onclick: () => toggleTraitPicker('dis') }), el('button', { type: 'button', cls: 'btn-s sec', css: 'width:auto;padding:2px 7px;font-size:10px;border-color:rgba(255,107,107,0.5);color:#ff9c9c', txt: '+ 🩹 Травма', onclick: () => toggleTraitPicker('inj') })
+          el('button', { type: 'button', cls: 'btn-s sec', css: 'width:auto;padding:2px 7px;font-size:10px', txt: '+ 🦠 Расстройство', onclick: () => toggleTraitPicker('dis') }), el('button', { type: 'button', cls: 'btn-s sec', css: 'width:auto;padding:2px 7px;font-size:10px;border-color:rgba(255,107,107,0.5);color:#ff9c9c', txt: '+ 🩹 Травма', onclick: () => toggleTraitPicker('inj') }), el('button', { type: 'button', cls: 'btn-s sec', css: 'width:auto;padding:2px 7px;font-size:10px;border-color:rgba(198,120,221,0.55);color:#e0aaff', txt: '+ 🐛 Паразит', onclick: () => toggleTraitPicker('par') })
         ));
 
         const injKeys = Object.keys(entry.gainedInjuries || {}).filter(k => Number(entry.gainedInjuries[k]) > 0);
-        const gainedChips = (entry.gainedTraitIds.length || injKeys.length) ? el('div', { cls: 'chips', css: 'margin-top:5px;margin-bottom:0' }, entry.gainedTraitIds.map(tid => {
+        const gainedChips = (entry.gainedTraitIds.length || entry.gainedParasiteIds.length || injKeys.length) ? el('div', { cls: 'chips', css: 'margin-top:5px;margin-bottom:0' }, entry.gainedTraitIds.map(tid => {
           const tr = state.traits.find(x => x.id === tid);
           if (!tr) return null;
           const ico = tr.type === 'mut' ? '🧬 ' : tr.type === 'def' ? '⚠️ ' : '🦠 ';
@@ -2715,7 +2713,7 @@ if (Array.isArray(state.activeExpedition) && state.activeExpedition.length > 0) 
             title: 'Убрать из итогов приключения',
             onclick: () => { entry.gainedTraitIds = entry.gainedTraitIds.filter(id => id !== tid); save(); renderSquadTab(body); }
           });
-        }).concat(injKeys.map(ik => { const ij = getInjuriesList().find(x => x.k === ik); const cnt = Number(entry.gainedInjuries[ik] || 0); return ij ? el('span', { cls: 'chip dis on', txt: '🩹 +' + cnt + ' ' + ij.name.split(' ')[0] + ' ×', title: 'Убрать травму из итогов похода', onclick: () => { delete entry.gainedInjuries[ik]; save(); renderSquadTab(body); } }) : null; }))) : null;
+        }).concat(entry.gainedParasiteIds.map(pid => { const pr = state.traits.find(x => x.id === pid); return pr ? el('span', { cls: 'chip on', css: 'background:rgba(198,120,221,0.25);border-color:#c678dd;color:#f0b8ff', txt: '🐛 ' + pr.name + ' ×', title: 'Убрать паразита из итогов похода', onclick: () => { entry.gainedParasiteIds = entry.gainedParasiteIds.filter(id => id !== pid); save(); renderSquadTab(body); } }) : null; })).concat(injKeys.map(ik => { const ij = getInjuriesList().find(x => x.k === ik); const cnt = Number(entry.gainedInjuries[ik] || 0); return ij ? el('span', { cls: 'chip dis on', txt: '🩹 +' + cnt + ' ' + ij.name.split(' ')[0] + ' ×', title: 'Убрать травму из итогов похода', onclick: () => { delete entry.gainedInjuries[ik]; save(); renderSquadTab(body); } }) : null; }))) : null;
 
         const lvlUpRow = !entry.isDefense ? (() => {
           const wrapL = el('div', { css: 'margin-top:6px;padding:5px 6px;background:rgba(102,192,244,0.08);border:1px solid rgba(102,192,244,0.3);border-radius:4px' });
@@ -2768,7 +2766,7 @@ if (Array.isArray(state.activeExpedition) && state.activeExpedition.length > 0) 
             const c = catById(entry.catId);
             if (!c) return;
             if (!Array.isArray(c.traitIds)) c.traitIds = new Array();
-            (entry.gainedTraitIds || new Array()).forEach(tid => { if (!c.traitIds.includes(tid)) c.traitIds.push(tid); }); if (!c.injuries || typeof c.injuries !== 'object') c.injuries = {}; if (!c.levelStats || typeof c.levelStats !== 'object') c.levelStats = {}; Object.keys(entry.gainedInjuries || {}).forEach(ik => { const addN = Math.max(0, Number(entry.gainedInjuries[ik] || 0)); if (addN > 0) c.injuries[ik] = (Number(c.injuries[ik] || 0)) + addN; }); if (!c.levelStats || typeof c.levelStats !== 'object') c.levelStats = {}; Object.keys(entry.gainedLevelStats || {}).forEach(sk => { const addL = Math.max(0, Number(entry.gainedLevelStats[sk] || 0)); if (addL > 0) c.levelStats[sk] = (Number(c.levelStats[sk] || 0)) + addL; });
+            (entry.gainedTraitIds || new Array()).forEach(tid => { if (!c.traitIds.includes(tid)) c.traitIds.push(tid); }); if (!Array.isArray(c.parasiteIds)) c.parasiteIds = getCatParasiteIds(c); (entry.gainedParasiteIds || new Array()).forEach(pid => { if (!c.parasiteIds.includes(pid)) c.parasiteIds.push(pid); }); if (!c.injuries || typeof c.injuries !== 'object') c.injuries = {}; if (!c.levelStats || typeof c.levelStats !== 'object') c.levelStats = {}; Object.keys(entry.gainedInjuries || {}).forEach(ik => { const addN = Math.max(0, Number(entry.gainedInjuries[ik] || 0)); if (addN > 0) c.injuries[ik] = (Number(c.injuries[ik] || 0)) + addN; }); if (!c.levelStats || typeof c.levelStats !== 'object') c.levelStats = {}; Object.keys(entry.gainedLevelStats || {}).forEach(sk => { const addL = Math.max(0, Number(entry.gainedLevelStats[sk] || 0)); if (addL > 0) c.levelStats[sk] = (Number(c.levelStats[sk] || 0)) + addL; });
             c.cls = entry.cls;
             if (entry.alive) { c.alive = true; c.vet = true; if (entry.isDefense) c.superVet = true; c.traitIds = c.traitIds.filter(id => id !== 'd_deja_vu' && id !== 'd_sev_deja_vu'); } else {
               c.alive = false;
@@ -3031,7 +3029,7 @@ body.appendChild(layout);
     'Вампиризм / Лечение (Lifesteal/Heal)', 'Регенерация ХП (Health Regen)', 'Мана / Заряд / Реген маны (Mana/Charge)',
     'Шанс крита (Crit Chance Up)', 'Шанс уклонения (Dodge Chance)', 'Отражение снарядов (Reflect)',
     'Контратака / Молния (Counter Attack)', 'Бонусная атака (Bonus Attack)', 'Бонусное движение (Bonus Move)', 'Доп. ход (Energized)',
-    'Призыв фамильяра / нежити (Summon Familiar)', 'Спавн предметов / монет / еды (Loot Spawn)',
+    'Призыв фамильяра / нежити (Summon Familiar)', 'Спавн предметов / монет / еды (Loot Spawn)', 'Поиск паразита в инвентарь (Parasite Spawn)',
     'Реролл левелапа (Level Up Reroll)', 'Иммунитет к клеткам / стихии (Immunity)',
     'Все статы вверх (All Stats Up)', 'Все статы вниз (All Stats Down)', 'Шанс промаха (Miss Chance)'
   );
@@ -3707,6 +3705,7 @@ render();
 </script>
 </body>
 </html>
+
 
 
 
