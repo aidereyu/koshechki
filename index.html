@@ -256,8 +256,7 @@
     pars.forEach(pr => {
       const partners = Array.isArray(pr.setPartnerIds) ? pr.setPartnerIds.filter(Boolean) : new Array();
       const sn = String(pr.setName || '').trim();
-      const hasSetEff = (Array.isArray(pr.setEffects) && pr.setEffects.length > 0) || Boolean(pr.setEffect && String(pr.setEffect).trim() !== '');
-      if (!partners.length && !sn && !hasSetEff) return;
+      if (!partners.length && !sn) return;
 
       const groupIds = new Set(new Array(pr.id).concat(partners));
       if (sn) {
@@ -424,7 +423,7 @@
       if (typeof c.alive !== 'boolean') c.alive = true; if (!c.injuries || typeof c.injuries !== 'object') c.injuries = {}; if (!c.levelStats || typeof c.levelStats !== 'object') c.levelStats = {};
       if (!c.codeNum) c.codeNum = nextFreeCode(data.cats);
     });
-    if (!data.attic) data.attic = { comfort: 0, catIds: new Array() }; if (!data.collars) data.collars = {}; if (!Array.isArray(data.injuryTypes) || !data.injuryTypes.length) data.injuryTypes = DEFAULT_INJURIES.map(x => Object.assign({}, x)); if (!Array.isArray(data.activeExpedition)) data.activeExpedition = new Array(); CLASSES.forEach(cl => { if (cl !== 'Без ошейника' && (!Array.isArray(data.collars[cl]) || typeof data.collars[cl].at(0) !== 'number')) data.collars[cl] = new Array(1, 0); }); if (typeof data.attic.comfort !== 'number') data.attic.comfort = 0; data.rooms.forEach(r => { if (typeof r.comfort !== 'number') r.comfort = 4; }); return data;
+    if (!data.attic) data.attic = { comfort: 0, catIds: new Array() }; data.traits.forEach(tr => { if (tr && tr.type === 'par' && !String(tr.setName || '').trim() && !(Array.isArray(tr.setPartnerIds) && tr.setPartnerIds.length) && Array.isArray(tr.setEffects) && tr.setEffects.length) { tr.effects = (tr.effects || new Array()).concat(tr.setEffects); tr.setEffects = new Array(); tr.setEffect = ''; if (tr.setEffect) tr.desc = tr.desc.replace(')', ' • ' + tr.setEffect + ')'); } }); if (!data.collars) data.collars = {}; if (!Array.isArray(data.injuryTypes) || !data.injuryTypes.length) data.injuryTypes = DEFAULT_INJURIES.map(x => Object.assign({}, x)); if (!Array.isArray(data.activeExpedition)) data.activeExpedition = new Array(); CLASSES.forEach(cl => { if (cl !== 'Без ошейника' && (!Array.isArray(data.collars[cl]) || typeof data.collars[cl].at(0) !== 'number')) data.collars[cl] = new Array(1, 0); }); if (typeof data.attic.comfort !== 'number') data.attic.comfort = 0; data.rooms.forEach(r => { if (typeof r.comfort !== 'number') r.comfort = 4; }); return data;
   }
 
   function save(manual) { kinMemo.clear(); depthMemo.clear();
@@ -3712,6 +3711,8 @@ render();
 </script>
 </body>
 </html>
+
+
 
 
 
